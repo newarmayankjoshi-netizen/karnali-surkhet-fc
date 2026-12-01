@@ -1,23 +1,26 @@
 /* lang.js: English / Nepali toggle for Karnali Surkhet FC */
 (() => {
+  const NAV_DELAY_MS = 10;
+  const PAUSED_PAGES = new Set(["kits.html", "members.html", "academy.html", "partners.html", "news.html"]);
   const NE = {
     // Navigation and common
     "Home":"गृहपृष्ठ","Club":"क्लब","Matches":"खेलहरू","Kits":"जर्सी","Membership":"सदस्यता",
-    "Academy":"एकेडेमी","News":"समाचार","Partners":"साझेदार",
-    "Join the Leopards ↗":"चितुवा परिवारमा सामेल हुनुहोस् ↗","MENU ☰":"मेनु ☰",
+    "Academy":"एकेडेमी","News":"समाचार","Contact":"सम्पर्क","Partners":"साझेदार","Owners":"मालिकहरू",
+    "Join the Leopards ↗":"लेपर्ड परिवारमा सामेल हुनुहोस् ↗","MENU ☰":"मेनु ☰","CLOSE ×":"बन्द ×",
     "KARNALI SURKHET FC":"कर्णाली सुर्खेत एफसी","Karnali Surkhet FC":"कर्णाली सुर्खेत एफसी",
-    "THE SNOW LEOPARDS":"हिउँ चितुवाहरू","The Snow Leopards":"हिउँ चितुवाहरू",
+    "THE SNOW LEOPARDS":"स्नो लेपर्ड्स","The Snow Leopards":"स्नो लेपर्ड्स",
     // Footer
     "Karnali ko shaan. Surkhet ko pahichaan.":"कर्णालीको शान। सुर्खेतको पहिचान।",
     "From Karnali to the world.":"कर्णालीदेखि विश्वसम्म।",
     "Explore the club":"क्लब चिनौँ","Our club":"हाम्रो क्लब","Match centre":"खेल केन्द्र",
-    "Our story":"हाम्रो कथा","Latest news":"ताजा समाचार","Get involved":"सहभागी हुनुहोस्",
+    "Our story":"हाम्रो कथा","Latest news":"ताजा समाचार","Our owners":"हाम्रा मालिकहरू","Get involved":"सहभागी हुनुहोस्",
     "Official kits":"आधिकारिक जर्सी","Supporter membership":"समर्थक सदस्यता","Partnerships":"साझेदारी",
+    "Information":"जानकारी","Privacy":"गोपनीयता","Legal & Terms":"कानुनी र सर्तहरू",
     "Surkhet · Karnali Province · Nepal":"सुर्खेत · कर्णाली प्रदेश · नेपाल",
-    "Join the Snow Leopards ↗":"हिउँ चितुवा परिवारमा सामेल हुनुहोस् ↗",
+    "Join the Snow Leopards ↗":"स्नो लेपर्ड परिवारमा सामेल हुनुहोस् ↗",
     // Home
     "One land.":"एउटै माटो।","One roar.":"एउटै गर्जन।",
-    "Born from the spirit of Karnali. Driven by the pride of Surkhet. We are the Snow Leopards — a club for our region, our people and every generation that dares to dream bigger.":"कर्णालीको आत्माबाट जन्मिएको। सुर्खेतको गौरवले अघि बढेको। हामी हिउँ चितुवाहरू — हाम्रो क्षेत्र, हाम्रा जनता र ठूलो सपना देख्ने हरेक पुस्ताको क्लब।",
+    "Born from the spirit of Karnali. Driven by the pride of Surkhet. We are the Snow Leopards — a club for our region, our people and every generation that dares to dream bigger.":"कर्णालीको आत्माबाट जन्मिएको। सुर्खेतको गौरवले अघि बढेको। हामी स्नो लेपर्ड्स — हाम्रो क्षेत्र, हाम्रा जनता र ठूलो सपना देख्ने हरेक पुस्ताको क्लब।",
     "Discover the club ↗":"क्लबलाई चिनौँ ↗","Explore the kits":"जर्सीहरू हेर्नुहोस्",
     "Our home":"हाम्रो घर","Surkhet, Nepal":"सुर्खेत, नेपाल","Our identity":"हाम्रो पहिचान",
     "Our spirit":"हाम्रो भावना","One Karnali":"एक कर्णाली",
@@ -26,7 +29,7 @@
     "SURKHET STANDS TOGETHER":"सुर्खेत एकजुट छ",
     // Club
     "More than ninety minutes":"नब्बे मिनेटभन्दा बढी","A club with":"एउटा क्लब, जसको","a home.":"आफ्नै घर छ।",
-    "Karnali Surkhet FC is built around belonging. The Snow Leopard represents resilience, patience and fearless ambition — values carried by the people and communities of Karnali.":"कर्णाली सुर्खेत एफसी अपनत्वको भावनामा बनेको हो। हिउँ चितुवाले सहनशीलता, धैर्य र निडर महत्त्वाकांक्षालाई प्रतिनिधित्व गर्छ — यी कर्णालीका जनता र समुदायले बोकेका मूल्यहरू हुन्।",
+    "Karnali Surkhet FC is built around belonging. The Snow Leopard represents resilience, patience and fearless ambition — values carried by the people and communities of Karnali.":"कर्णाली सुर्खेत एफसी अपनत्वको भावनामा बनेको हो। स्नो लेपर्डले सहनशीलता, धैर्य र निडर महत्त्वाकांक्षालाई प्रतिनिधित्व गर्छ — यी कर्णालीका जनता र समुदायले बोकेका मूल्यहरू हुन्।",
     "Rooted in Karnali":"कर्णालीमा जरा गाडेको",
     "Our badge carries the name of our region. Our ambition is to give its people a team they can call their own.":"हाम्रो प्रतीकले हाम्रो क्षेत्रको नाम बोक्छ। यहाँका जनतालाई आफ्नो भन्न सकिने टोली दिनु हाम्रो लक्ष्य हो।",
     "Surkhet is our home":"सुर्खेत हाम्रो घर",
@@ -39,27 +42,32 @@
     "Fixtures":"खेल तालिका","Season calendar":"सिजन पात्रो",
     "Upcoming league and cup fixtures will appear here.":"आगामी लिग र कप खेलहरू यहाँ देखिनेछन्।",
     "Results":"नतिजा","Latest scores":"ताजा स्कोर",
-    "Follow the Snow Leopards through every matchday.":"हरेक खेल दिन हिउँ चितुवाहरूलाई पछ्याउनुहोस्।",
+    "Follow the Snow Leopards through every matchday.":"हरेक खेल दिन स्नो लेपर्ड्सलाई पछ्याउनुहोस्।",
     "Matchday":"खेल दिन","Be there":"उपस्थित हुनुहोस्",
     "Venue, ticketing and supporter information will be added when available.":"स्थल, टिकट र समर्थकसम्बन्धी जानकारी उपलब्ध भएपछि थपिनेछ।",
+    "Fixtures pending.":"खेल तालिका प्रतिक्षामा।","Details soon.":"विवरण चाँडै।",
+    "Our first set of matches is not finalised yet. Official fixtures, kick-off times and venues will be published here as soon as they are confirmed.":"हाम्रो पहिलो खेल तालिका अझै अन्तिम भएको छैन। आधिकारिक तालिका, खेल सुरु हुने समय र स्थल पुष्टि हुनेबित्तिकै यहाँ प्रकाशित गरिनेछ।",
+    "Status":"स्थिति","Calendar in progress":"तालिका तयार हुँदैछ","League and cup dates are being finalised with organisers.":"लिग र कपका मितिहरू आयोजकसँग मिलाएर अन्तिम बनाइँदै छन्।",
+    "Updates":"अपडेट","Where to check":"कहाँ हेर्ने","Follow this page and our news section for confirmed schedule announcements.":"पुष्टि भएका तालिका सूचनाका लागि यो पृष्ठ र हाम्रो समाचार खण्ड हेर्नुहोस्।",
+    "Supporters":"समर्थकहरू","Plan your visit":"तपाईंको भ्रमण योजना बनाउनुहोस्","Ticketing and matchday guidance will be added once each fixture is locked.":"हरेक खेल तय भएपछि टिकट र खेल-दिवस मार्गदर्शन थपिनेछ।",
     // Kits
     "Wear the identity":"पहिचान लगाउनुहोस्","The official":"आधिकारिक","club kits.":"क्लब जर्सी।",
-    "The colours of the Snow Leopards. Explore the home and away shirt concepts and the visual identity created for Karnali Surkhet FC.":"हिउँ चितुवाहरूका रङहरू। कर्णाली सुर्खेत एफसीका लागि बनाइएका घरेलु र अवे जर्सीका अवधारणा र दृश्य पहिचान हेर्नुहोस्।",
+    "The colours of the Snow Leopards. Explore the home and away shirt concepts and the visual identity created for Karnali Surkhet FC.":"स्नो लेपर्ड्सका रङहरू। कर्णाली सुर्खेत एफसीका लागि बनाइएका घरेलु र अवे जर्सीका अवधारणा र दृश्य पहिचान हेर्नुहोस्।",
     "01 · Match collection":"०१ · म्याच कलेक्सन","02 · Match collection":"०२ · म्याच कलेक्सन",
     "Home shirt":"घरेलु जर्सी","Away shirt":"अवे जर्सी",
     "Enquire about the kit ↗":"जर्सीबारे सोधपुछ गर्नुहोस् ↗",
     // Membership
     "The supporters are the club":"समर्थकहरू नै क्लब हुन्","Your colours.":"तपाईंका रङ।","Your club.":"तपाईंको क्लब।",
-    "Be part of the Snow Leopards family. A future supporter programme can bring fans closer to the team through member updates, exclusive merchandise, matchday access and community events.":"हिउँ चितुवा परिवारको हिस्सा बन्नुहोस्। भविष्यको समर्थक कार्यक्रमले सदस्य अपडेट, विशेष सामग्री, खेल दिनको पहुँच र सामुदायिक कार्यक्रममार्फत समर्थकलाई टोलीसँग नजिक ल्याउन सक्छ।",
+    "Be part of the Snow Leopards family. A future supporter programme can bring fans closer to the team through member updates, exclusive merchandise, matchday access and community events.":"स्नो लेपर्ड परिवारको हिस्सा बन्नुहोस्। भविष्यको समर्थक कार्यक्रमले सदस्य अपडेट, विशेष सामग्री, खेल दिनको पहुँच र सामुदायिक कार्यक्रममार्फत समर्थकलाई टोलीसँग नजिक ल्याउन सक्छ।",
     "Register your interest ↗":"चासो दर्ता गर्नुहोस् ↗","Supporter identity":"समर्थक पहिचान",
-    "Your place in the Snow Leopards family":"हिउँ चितुवा परिवारमा तपाईंको स्थान",
+    "Your place in the Snow Leopards family":"स्नो लेपर्ड परिवारमा तपाईंको स्थान",
     "Club updates":"क्लब अपडेट","News, announcements and stories":"समाचार, घोषणा र कथाहरू",
     "Member offers":"सदस्य अफर","Future merchandise and partner benefits":"भविष्यका सामग्री र साझेदार सुविधाहरू",
     "Matchday access":"खेल दिनको पहुँच","Ticketing and events as they launch":"टिकट र कार्यक्रमहरू सुरु हुनेबित्तिकै",
     // Academy
-    "The future starts here":"भविष्य यहीँबाट सुरु हुन्छ","Tomorrow's":"भोलिका","Leopards.":"चितुवाहरू।",
+    "The future starts here":"भविष्य यहीँबाट सुरु हुन्छ","Tomorrow's":"भोलिका","Leopards.":"लेपर्ड्स।",
     "A strong club invests in the next generation. Youth football, coaching and pathways can help young players across Surkhet and Karnali grow with the game.":"बलियो क्लबले आउँदो पुस्तामा लगानी गर्छ। युवा फुटबल, प्रशिक्षण र अवसरका बाटाहरूले सुर्खेत र कर्णालीका युवा खेलाडीहरूलाई खेलसँगै अघि बढ्न मद्दत गर्न सक्छन्।",
-    "Snow Leopards Academy":"हिउँ चितुवा एकेडेमी","Dream here.":"यहीँ सपना देखौँ।","Rise from here.":"यहीँबाट माथि उठौँ।",
+    "Snow Leopards Academy":"स्नो लेपर्ड एकेडेमी","Dream here.":"यहीँ सपना देखौँ।","Rise from here.":"यहीँबाट माथि उठौँ।",
     "Developing confidence, skill and a love of football — with a pathway for the region's next generation.":"आत्मविश्वास, सीप र फुटबलप्रतिको माया विकास गर्दै — यस क्षेत्रको आगामी पुस्ताका लागि अघि बढ्ने बाटोसहित।",
     "Academy enquiries ↗":"एकेडेमी सम्बन्धी सोधपुछ ↗","Grassroots football":"तल्लो तहको फुटबल",
     "Welcoming young players into the game through fun, safe and structured football experiences.":"रमाइलो, सुरक्षित र व्यवस्थित फुटबल अनुभवमार्फत युवा खेलाडीहरूलाई खेलमा स्वागत गर्दै।",
@@ -70,38 +78,202 @@
     "The club's official milestones, founding story and achievements can be added here as they are confirmed. The timeline is designed to grow with the institution.":"क्लबका आधिकारिक कोसेढुङ्गा, स्थापना कथा र उपलब्धिहरू पुष्टि भएपछि यहाँ थप्न सकिन्छ। समयरेखा संस्थासँगै बढ्ने गरी बनाइएको हो।",
     "The region":"क्षेत्र","Karnali — a source of identity, resilience and inspiration.":"कर्णाली — पहिचान, सहनशीलता र प्रेरणाको स्रोत।",
     "The home":"घर","Surkhet — the place and people at the heart of the badge.":"सुर्खेत — प्रतीकको मुटुमा रहेको ठाउँ र मानिसहरू।",
-    "The club":"क्लब","The Snow Leopards bring the region together through football.":"हिउँ चितुवाहरूले फुटबलमार्फत क्षेत्रलाई एकताबद्ध गर्छन्।",
+    "The club":"क्लब","The Snow Leopards bring the region together through football.":"स्नो लेपर्ड्सले फुटबलमार्फत क्षेत्रलाई एकताबद्ध गर्छन्।",
     "The future":"भविष्य","A new chapter shaped by supporters, players and community.":"समर्थक, खेलाडी र समुदायले आकार दिने नयाँ अध्याय।",
     // News
     "Inside the den":"गुफाभित्रबाट","Latest from":"ताजा खबर","the club.":"क्लबबाट।",
     "Official club announcements, team updates, community stories and behind-the-scenes coverage will live here.":"आधिकारिक क्लब घोषणा, टोली अपडेट, सामुदायिक कथा र पर्दापछाडिका सामग्री यहीँ आउनेछन्।",
     "Club · Welcome":"क्लब · स्वागत","A new roar rises from Karnali":"कर्णालीबाट नयाँ गर्जन उठ्दैछ",
-    "The Snow Leopards' story begins with the people and pride of Surkhet.":"हिउँ चितुवाहरूको कथा सुर्खेतका जनता र गौरवबाट सुरु हुन्छ।",
+    "The Snow Leopards' story begins with the people and pride of Surkhet.":"स्नो लेपर्ड्सको कथा सुर्खेतका जनता र गौरवबाट सुरु हुन्छ।",
     "Our region. Our people.":"हाम्रो क्षेत्र। हाम्रा जनता।",
     "Stories celebrating the communities behind the badge.":"प्रतीकपछाडिका समुदायलाई उत्सव मनाउने कथाहरू।",
-    "Team":"टोली","Inside the Snow Leopards":"हिउँ चितुवाहरूभित्र","Training, preparation and club updates.":"अभ्यास, तयारी र क्लब अपडेट।",
+    "Team":"टोली","Inside the Snow Leopards":"स्नो लेपर्ड्सभित्र","Training, preparation and club updates.":"अभ्यास, तयारी र क्लब अपडेट।",
     // Partners
     "Grow with the club":"क्लबसँगै अघि बढ्नुहोस्","Partners in":"साझेदार","our journey.":"हाम्रो यात्रामा।",
     "Build meaningful connections with the people of Karnali through football, youth development, matchday experiences and community initiatives.":"फुटबल, युवा विकास, खेल दिनको अनुभव र सामुदायिक पहलमार्फत कर्णालीका जनतासँग अर्थपूर्ण सम्बन्ध बनाउनुहोस्।",
     "Principal partner":"प्रमुख साझेदार","Official technical partner":"आधिकारिक प्राविधिक साझेदार",
     "Community partners":"सामुदायिक साझेदार","Regional partners":"क्षेत्रीय साझेदार",
-    "Interested in supporting the Snow Leopards? Get in touch to discuss partnership opportunities.":"हिउँ चितुवाहरूलाई सहयोग गर्न चाहनुहुन्छ? साझेदारीका अवसरबारे कुरा गर्न सम्पर्क गर्नुहोस्।",
+    "Interested in supporting the Snow Leopards? Get in touch to discuss partnership opportunities.":"स्नो लेपर्ड्सलाई सहयोग गर्न चाहनुहुन्छ? साझेदारीका अवसरबारे कुरा गर्न सम्पर्क गर्नुहोस्।",
+    // Owners
+    
+    "Meet our owners":"हाम्रा मालिकहरूलाई भेट्नुहोस्","Our":"हाम्रा","owners.":"मालिकहरू।",
+    "United by football. Driven by ambition. Inspired by Karnali.":"फुटबलले जोडेको। महत्त्वाकांक्षाले डोर्‍याएको। कर्णालीबाट प्रेरित।",
+    "Behind Karnali Surkhet FC is an ownership team bringing together professional expertise from Nepal and Australia across business, technology, real estate and industrial leadership.":"कर्णाली सुर्खेत एफसीको पछाडि नेपाल र अस्ट्रेलियाबाट व्यवसाय, प्रविधि, घरजग्गा र औद्योगिक नेतृत्वको पेशागत विशेषज्ञता एकै ठाउँमा ल्याउने मालिक टोली छ।",
+    "With a shared vision of establishing a competitive and sustainable football institution, our owners aim to empower local talent, strengthen community pride and elevate Karnali's presence on the national football stage.":"प्रतिस्पर्धी र दिगो फुटबल संस्था स्थापना गर्ने साझा दृष्टिसहित हाम्रा मालिकहरूले स्थानीय प्रतिभालाई सशक्त बनाउने, सामुदायिक गौरव बलियो बनाउने र राष्ट्रिय फुटबल मञ्चमा कर्णालीको उपस्थिति उचाल्ने लक्ष्य राखेका छन्।",
+    "Club Owner":"क्लब मालिक",
+    "Real Estate":"घरजग्गा","Technology & Digital Innovation":"प्रविधि र डिजिटल नवप्रवर्तन",
+    "Industrial & Business Leadership":"औद्योगिक र व्यावसायिक नेतृत्व","Franchise Development":"फ्रेन्चाइज विकास",
+    "Sabin Shrestha":"सबिन श्रेष्ठ","Sujit Basnet":"सुजित बस्नेत","Digen Shrestha":"दिगेन श्रेष्ठ","Rachit Kumar Agrawal":"रचित कुमार अग्रवाल",
+    "Sabin Shrestha is an Australia-based real estate professional serving as Sales Manager at Raine & Horne, Melbourne. With a background in sales management, negotiation, residential development and client relationships, Sabin brings a business-focused perspective to Karnali Surkhet FC.":"सबिन श्रेष्ठ अस्ट्रेलियामा आधारित घरजग्गा पेशाकर्मी हुन्, जो मेलबर्नको Raine & Horne मा सेल्स म्यानेजरका रूपमा कार्यरत छन्। बिक्री व्यवस्थापन, वार्ता, आवासीय विकास र ग्राहक सम्बन्धको पृष्ठभूमिसहित सबिनले कर्णाली सुर्खेत एफसीमा व्यवसायकेन्द्रित दृष्टिकोण ल्याउँछन्।",
+    "His professional expertise provides a strong foundation for developing commercial partnerships, strengthening supporter relationships and connecting the club with the wider Nepalese community in Australia and beyond.":"उनको पेशागत विशेषज्ञताले व्यावसायिक साझेदारी विकास गर्न, समर्थकसँगको सम्बन्ध बलियो बनाउन र क्लबलाई अस्ट्रेलिया तथा बाहिरका व्यापक नेपाली समुदायसँग जोड्न बलियो आधार दिन्छ।",
+    "Sujit Basnet is a Melbourne-based technology professional with two decades of experience spanning information technology, systems analysis, marketing and digital operations. Associated with Tenzing Limited, he also holds professional certifications in Scrum product ownership and PRINCE2.":"सुजित बस्नेत मेलबर्नमा आधारित प्रविधि पेशाकर्मी हुन्, जससँग सूचना प्रविधि, प्रणाली विश्लेषण, मार्केटिङ र डिजिटल सञ्चालनमा दुई दशकको अनुभव छ। Tenzing Limited सँग आबद्ध उनीसँग Scrum प्रोडक्ट ओनरसिप र PRINCE2 का पेशागत प्रमाणपत्रहरू पनि छन्।",
+    "Sujit brings a technology-driven perspective to Karnali Surkhet FC, with expertise that can support digital transformation, operational efficiency, data-driven decision-making and innovative fan engagement as the club develops into a modern football institution.":"सुजितले कर्णाली सुर्खेत एफसीमा प्रविधिमुखी दृष्टिकोण ल्याउँछन्। क्लब आधुनिक फुटबल संस्थाका रूपमा विकसित हुँदै जाँदा उनको विशेषज्ञताले डिजिटल रूपान्तरण, सञ्चालन दक्षता, तथ्याङ्कमा आधारित निर्णय र नवीन समर्थक सहभागितामा सहयोग गर्न सक्छ।",
+    "Digen Shrestha is a business leader and Director of Nepal Hilltop Industries Pvt. Ltd. (Nepatop). His background in industrial leadership and business management brings valuable commercial and organisational expertise to Karnali Surkhet FC.":"दिगेन श्रेष्ठ एक व्यावसायिक अगुवा तथा नेपाल हिलटप इन्डस्ट्रिज प्रा. लि. (नेपाटप) का सञ्चालक हुन्। औद्योगिक नेतृत्व र व्यवसाय व्यवस्थापनको उनको पृष्ठभूमिले कर्णाली सुर्खेत एफसीमा महत्त्वपूर्ण व्यावसायिक र संगठनात्मक विशेषज्ञता ल्याउँछ।",
+    "As part of the ownership team, Digen brings a business perspective to the club's ambition of establishing a sustainable football organisation, building strong corporate relationships and creating meaningful opportunities for football development across Karnali Province.":"मालिक टोलीको सदस्यका रूपमा दिगेनले दिगो फुटबल संगठन स्थापना गर्ने, बलियो कर्पोरेट सम्बन्ध निर्माण गर्ने र कर्णाली प्रदेशभर फुटबल विकासका सार्थक अवसर सिर्जना गर्ने क्लबको महत्त्वाकांक्षामा व्यावसायिक दृष्टिकोण ल्याउँछन्।",
+    "Rachit Kumar Agrawal is a club owner of Karnali Surkhet FC and was part of the successful initiative to secure Surkhet's franchise in the inaugural Nepal Football League.":"रचित कुमार अग्रवाल कर्णाली सुर्खेत एफसीका मालिक टोली सदस्य हुन् र पहिलो संस्करणको नेपाल फुटबल लिगमा सुर्खेतको फ्रेन्चाइज सुरक्षित गर्ने सफल पहलका हिस्सा थिए।",
+    "As part of the club's ownership group, he contributes to a collective vision of building a professionally managed, commercially sustainable and community-focused football institution that represents the identity and aspirations of Karnali on Nepal's national sporting stage.":"क्लबको मालिक समूहको सदस्यका रूपमा उनले नेपालको राष्ट्रिय खेल मञ्चमा कर्णालीको पहिचान र आकांक्षाको प्रतिनिधित्व गर्ने, व्यावसायिक रूपमा व्यवस्थित, आर्थिक रूपमा दिगो र समुदायकेन्द्रित फुटबल संस्था निर्माण गर्ने सामूहिक दृष्टिमा योगदान गर्छन्।",
     // Contact
-    "Be part of the story":"कथाको हिस्सा बन्नुहोस्","Stand with":"साथ दिनुहोस्","the Leopards.":"चितुवाहरूलाई।",
-    "For supporter, academy, media and commercial enquiries, connect with the club through its official contact channels once published.":"समर्थक, एकेडेमी, मिडिया र व्यावसायिक सोधपुछका लागि क्लबका आधिकारिक सम्पर्क माध्यम प्रकाशित भएपछि सम्पर्क गर्नुहोस्।",
-    "Supporters":"समर्थकहरू","Join the family":"परिवारमा सामेल हुनुहोस्",
+    "Be part of the story":"कथाको हिस्सा बन्नुहोस्","Stand with":"साथ दिनुहोस्","the Leopards.":"लेपर्ड्सलाई।",
+    "For supporter, media, commercial and community enquiries, contact a member of the club team below.":"समर्थक, मिडिया, व्यावसायिक र सामुदायिक सोधपुछका लागि तलका क्लब टोली सदस्यलाई सम्पर्क गर्नुहोस्।",
+    "For supporter, media, commercial and community enquiries, contact the club team below.":"समर्थक, मिडिया, व्यावसायिक र सामुदायिक सोधपुछका लागि तलको क्लब टोलीलाई सम्पर्क गर्नुहोस्।",
+    "General enquiries":"सामान्य सोधपुछ","Club administration":"क्लब प्रशासन","Email the club ↗":"क्लबलाई इमेल गर्नुहोस् ↗",
+    "Primary contact":"मुख्य सम्पर्क",
+    "Club contact":"क्लब सम्पर्क",
+    "Email Sabin ↗":"सबिनलाई इमेल गर्नुहोस् ↗",
+    "Email Sujit ↗":"सुजितलाई इमेल गर्नुहोस् ↗",
+    "Email":"इमेल","WhatsApp":"व्हाट्सएप",
+    // 404 page
+    "Error 404":"त्रुटि ४०४","Page not":"पृष्ठ","found.":"फेला परेन।",
+    "The page you are looking for has moved or no longer exists.":"तपाईंले खोज्नुभएको पृष्ठ सारिएको छ वा अब उपलब्ध छैन।",
+    "Back to home ↗":"गृहपृष्ठमा फर्कनुहोस् ↗",
+    "Page not found | Karnali Surkhet FC":"पृष्ठ फेला परेन | कर्णाली सुर्खेत एफसी",
+    "This page could not be found on the Karnali Surkhet FC website.":"यो पृष्ठ कर्णाली सुर्खेत एफसीको वेबसाइटमा फेला परेन।",
+    "Get in touch":"सम्पर्क गर्नुहोस्",
+    "For supporter, partnership and community enquiries, email or message either club contact.":"समर्थक, साझेदारी र सामुदायिक सोधपुछका लागि कुनै पनि क्लब सम्पर्कलाई इमेल वा सन्देश गर्नुहोस्।",
+    "Join the family":"परिवारमा सामेल हुनुहोस्",
     "Follow the club's official channels for supporter news and membership updates.":"समर्थक समाचार र सदस्यता अपडेटका लागि क्लबका आधिकारिक च्यानलहरू पछ्याउनुहोस्।",
     "Commercial":"व्यावसायिक","Partner with us":"हामीसँग साझेदारी गर्नुहोस्",
     "Help build a lasting football institution for Karnali.":"कर्णालीका लागि दिगो फुटबल संस्था बनाउन सहयोग गर्नुहोस्।",
     "Community":"समुदाय","Grow the game":"खेललाई अघि बढाउनुहोस्",
-    "Connect with future academy and grassroots programmes.":"भविष्यका एकेडेमी र तल्लो तहका कार्यक्रमसँग जोडिनुहोस्।"
+    "Connect with future academy and grassroots programmes.":"भविष्यका एकेडेमी र तल्लो तहका कार्यक्रमसँग जोडिनुहोस्।",
+    // Privacy and legal pages
+    "Website information":"वेबसाइट जानकारी",
+    "Your privacy.":"तपाईंको गोपनीयता।","Simply explained.":"सजिलो रूपमा बुझाइएको।",
+    "This website does not currently collect form submissions, process payments, or run advertising and analytics tools.":"यस वेबसाइटले हाल फारम विवरण सङ्कलन गर्दैन, भुक्तानी प्रक्रिया गर्दैन, वा विज्ञापन र विश्लेषण उपकरण चलाउँदैन।",
+    "Language preference":"भाषा रोजाइ","Your selected language is stored in your browser using local storage. This keeps your choice between visits. You can remove it by clearing this site's browser data.":"तपाईंले रोज्नुभएको भाषा ब्राउजरको स्थानीय भण्डारणमा राखिन्छ। यसले भेटहरूबीच तपाईंको रोजाइ कायम राख्छ। वेबसाइटको ब्राउजर डेटा मेटाएर यसलाई हटाउन सकिन्छ।",
+    "Hosting and technical information":"होस्टिङ र प्राविधिक जानकारी","Firebase Hosting may process standard technical information such as IP address, browser type, requested page, and timestamps to deliver and protect the website. These logs are handled by Google/Firebase under its own terms and privacy practices.":"वेबसाइट सञ्चालन र सुरक्षा गर्न Firebase Hosting ले आईपी ठेगाना, ब्राउजर प्रकार, माग गरिएको पृष्ठ र समयजस्ता मानक प्राविधिक जानकारी प्रशोधन गर्न सक्छ। यी लगहरू Google/Firebase का आफ्नै सर्त र गोपनीयता अभ्यासअनुसार व्यवस्थापन हुन्छन्।",
+    "Fonts":"फन्ट","Google Fonts is currently used to display Devanagari text. Your browser connects to Google's font services when that font is needed, which may share technical information such as your IP address.":"देवनागरी अक्षर देखाउन अहिले Google Fonts प्रयोग गरिएको छ। फन्ट आवश्यक हुँदा तपाईंको ब्राउजर Google को फन्ट सेवासँग जडान हुन्छ, जसले तपाईंको आईपी ठेगानाजस्ता प्राविधिक जानकारी साझा गर्न सक्छ।",
+    "Cookies and third-party services":"कुकी र तेस्रो पक्षका सेवा","The site does not set its own analytics or advertising cookies. External services are limited to the font request described above and Firebase Hosting.":"वेबसाइटले आफ्नै विश्लेषण वा विज्ञापन कुकी सेट गर्दैन। बाह्य सेवा माथि उल्लेखित फन्ट अनुरोध र Firebase Hosting मा सीमित छन्।",
+    "Links to other sites":"अन्य साइटका लिङ्क","Links opened on another website are subject to that website's privacy practices. We do not control how third parties handle information.":"अर्को वेबसाइटमा खोलिने लिङ्क त्यस वेबसाइटको गोपनीयता अभ्यासअनुसार हुन्छ। तेस्रो पक्षले जानकारी कसरी व्यवस्थापन गर्छ त्यसमा हाम्रो नियन्त्रण हुँदैन।",
+    "Changes":"परिवर्तनहरू","This notice will be updated if the website begins collecting additional information or adds new services. The notice should be reviewed before launching registrations, enquiries, payments, or membership features.":"वेबसाइटले थप जानकारी सङ्कलन गरेमा वा नयाँ सेवा थपेमा यो सूचना अद्यावधिक गरिनेछ। दर्ता, सोधपुछ, भुक्तानी वा सदस्यता सुविधा सुरु गर्नुअघि यो सूचना समीक्षा गर्नुपर्छ।",
+    "For privacy questions, please use the contact details published on the club's Contact page when they become available.":"गोपनीयता सम्बन्धी प्रश्नका लागि उपलब्ध भएपछि क्लबको सम्पर्क पृष्ठमा प्रकाशित सम्पर्क विवरण प्रयोग गर्नुहोस्।",
+    "For privacy questions, please use the contact details published on the club's":"गोपनीयता सम्बन्धी प्रश्नका लागि क्लबको उपलब्ध सम्पर्क विवरण प्रयोग गर्नुहोस्—",
+    "Contact page":"सम्पर्क पृष्ठ","when they become available.":"जब उपलब्ध हुन्छ।",
+    "For privacy questions, contact Sabin Shrestha at":"गोपनीयता सम्बन्धी प्रश्नका लागि सबिन श्रेष्ठलाई सम्पर्क गर्नुहोस्:",
+    "For privacy questions, contact the club at":"गोपनीयता सम्बन्धी प्रश्नका लागि क्लबलाई सम्पर्क गर्नुहोस्:",
+    "Legal & terms.":"कानुनी र सर्तहरू।","Know the ground.":"आधार कुरा थाहा पाउनुहोस्।",
+    "By using this website, you agree to use it lawfully and responsibly. This notice is general website information, not legal advice.":"यो वेबसाइट प्रयोग गरेर तपाईं यसलाई कानुनी र जिम्मेवार रूपमा प्रयोग गर्न सहमत हुनुहुन्छ। यो सूचना सामान्य वेबसाइट जानकारी हो, कानुनी सल्लाह होइन।",
+    "Website content":"वेबसाइट सामग्री","Karnali Surkhet FC information is provided for general information. Fixtures, announcements, profiles, and other details may change and should not be treated as guaranteed until confirmed by the club through an official channel.":"कर्णाली सुर्खेत एफसीको जानकारी सामान्य उद्देश्यका लागि दिइएको हो। खेल तालिका, घोषणा, प्रोफाइल र अन्य विवरण परिवर्तन हुन सक्छन् र क्लबले आधिकारिक माध्यमबाट पुष्टि नगरुञ्जेल निश्चित नठान्नुहोस्।",
+    "Club and brand status":"क्लब र ब्रान्ड स्थिति","The club should only publish names, marks, images, and “official” claims that it is authorised to use. If any content is unauthorised or inaccurate, the club should review or remove it promptly.":"क्लबले प्रयोग गर्ने अनुमति भएको नाम, चिन्ह, तस्बिर र “आधिकारिक” दाबी मात्र प्रकाशित गर्नुपर्छ। कुनै सामग्री अनाधिकृत वा गलत भए क्लबले तुरुन्त समीक्षा वा हटाउनुपर्छ।",
+    "Copyright and trademarks":"प्रतिलिपि अधिकार र ट्रेडमार्क","Unless stated otherwise, the website's original text, design, club crest, photographs, and other brand assets should not be reproduced commercially or used to suggest endorsement without permission. Third-party rights remain with their respective owners.":"अन्यथा उल्लेख नभएसम्म वेबसाइटको मौलिक पाठ, डिजाइन, क्लब लोगो, तस्बिर र ब्रान्ड सामग्री अनुमति बिना व्यावसायिक पुनरुत्पादन वा समर्थनको दाबी गर्न प्रयोग गर्न हुँदैन। तेस्रो पक्षका अधिकार तिनका मालिकमै रहन्छन्।",
+    "Asset permissions and credits":"सामग्री अनुमति र श्रेय","Asset creators, source records, and licence terms should be retained by the website owner. Consent should be obtained before publishing identifiable people, owner profiles, or other personal details.":"सामग्री निर्माता, स्रोत अभिलेख र अनुमति सर्त वेबसाइट मालिकले सुरक्षित राख्नुपर्छ। पहिचान हुन सक्ने व्यक्ति, मालिकको प्रोफाइल वा अन्य व्यक्तिगत विवरण प्रकाशन गर्नुअघि सहमति लिनुपर्छ।",
+    "Acceptable use":"स्वीकार्य प्रयोग","Do not attempt to disrupt the website, access restricted systems, distribute malicious code, impersonate the club, or use the site in a way that infringes the rights of others.":"वेबसाइट अवरुद्ध गर्ने, प्रतिबन्धित प्रणालीमा प्रवेश गर्ने, हानिकारक कोड फैलाउने, क्लबको नक्कल गर्ने वा अरूको अधिकार उल्लङ्घन गर्ने गरी वेबसाइट प्रयोग नगर्नुहोस्।",
+    "External links":"बाह्य लिङ्क","Other websites linked from this site are controlled by their operators. Their availability and content are outside this site's control.":"यस साइटबाट जोडिएका अन्य वेबसाइटहरू तिनका सञ्चालकले नियन्त्रण गर्छन्। तिनको उपलब्धता र सामग्री यस साइटको नियन्त्रणबाहिर छन्।",
+    "Availability and liability":"उपलब्धता र दायित्व","The website is provided as available. Reasonable care is taken, but uninterrupted operation, completeness, and freedom from errors cannot be guaranteed. Nothing here limits rights or liabilities that cannot lawfully be excluded.":"वेबसाइट उपलब्ध अवस्थामा प्रदान गरिएको छ। उचित ध्यान दिइन्छ, तर निर्बाध सञ्चालन, पूर्णता र त्रुटिमुक्त हुने ग्यारेन्टी गर्न सकिँदैन। यहाँ कानुनी रूपमा हटाउन नमिल्ने अधिकार वा दायित्व सीमित गरिएको छैन।",
+    "These terms may be updated when the website, club services, or applicable requirements change. This notice should be reviewed before enabling sign-ups, membership, sales, payments, or youth-data collection.":"वेबसाइट, क्लब सेवा वा लागू आवश्यकताहरू परिवर्तन हुँदा यी सर्त अद्यावधिक हुन सक्छन्। दर्ता, सदस्यता, बिक्री, भुक्तानी वा बालबालिकाको डेटा सङ्कलन सुरु गर्नुअघि यो सूचना समीक्षा गर्नुपर्छ।",
+    "For permissions or legal questions, please use the details published on the club's Contact page when available.":"अनुमति वा कानुनी प्रश्नका लागि उपलब्ध भएपछि क्लबको सम्पर्क पृष्ठमा प्रकाशित विवरण प्रयोग गर्नुहोस्।",
+    "For permissions or legal questions, please use the details published on the club's":"अनुमति वा कानुनी प्रश्नका लागि क्लबको प्रकाशित विवरण प्रयोग गर्नुहोस्—",
+    "when available.":"जब उपलब्ध हुन्छ।",
+    "For permissions or legal questions, contact Sabin Shrestha at":"अनुमति वा कानुनी प्रश्नका लागि सबिन श्रेष्ठलाई सम्पर्क गर्नुहोस्:",
+    "For permissions or legal questions, contact the club at":"अनुमति वा कानुनी प्रश्नका लागि क्लबलाई सम्पर्क गर्नुहोस्:",
+    "U-12":"यू-१२","U-18":"यू-१८",
+    "Karnali Surkhet FC | The Snow Leopards":"कर्णाली सुर्खेत एफसी | स्नो लेपर्ड्स",
+    "The Club | Karnali Surkhet FC":"क्लब | कर्णाली सुर्खेत एफसी",
+    "Match Centre | Karnali Surkhet FC":"म्याच केन्द्र | कर्णाली सुर्खेत एफसी",
+    "Official Kits | Karnali Surkhet FC":"आधिकारिक जर्सी | कर्णाली सुर्खेत एफसी",
+    "Supporter Membership | Karnali Surkhet FC":"समर्थक सदस्यता | कर्णाली सुर्खेत एफसी",
+    "Snow Leopards Academy | Karnali Surkhet FC":"स्नो लेपर्ड एकेडेमी | कर्णाली सुर्खेत एफसी",
+    "News | Karnali Surkhet FC":"समाचार | कर्णाली सुर्खेत एफसी",
+    "Partners & Sponsors | Karnali Surkhet FC":"साझेदार र प्रायोजक | कर्णाली सुर्खेत एफसी",
+    "Owners | Karnali Surkhet FC":"मालिकहरू | कर्णाली सुर्खेत एफसी",
+    "Our History | Karnali Surkhet FC":"हाम्रो इतिहास | कर्णाली सुर्खेत एफसी",
+    "Contact | Karnali Surkhet FC":"सम्पर्क | कर्णाली सुर्खेत एफसी",
+    "Privacy | Karnali Surkhet FC":"गोपनीयता | कर्णाली सुर्खेत एफसी",
+    "Legal & Terms | Karnali Surkhet FC":"कानुनी र सर्तहरू | कर्णाली सुर्खेत एफसी",
+    "Privacy information for the Karnali Surkhet FC website.":"कर्णाली सुर्खेत एफसी वेबसाइटसम्बन्धी गोपनीयता जानकारी।",
+    "How this website stores language preferences and handles basic hosting information.":"यो वेबसाइटले भाषा रोजाइ कसरी भण्डारण गर्छ र आधारभूत होस्टिङ जानकारी कसरी व्यवस्थापन गर्छ।",
+    "Legal information and terms for using the Karnali Surkhet FC website.":"कर्णाली सुर्खेत एफसी वेबसाइट प्रयोगसम्बन्धी कानुनी जानकारी र सर्तहरू।",
+    "Terms of use, ownership information and important website notices.":"प्रयोगका सर्त, स्वामित्व जानकारी र महत्त्वपूर्ण वेबसाइट सूचनाहरू।",
+    "Official home of Karnali Surkhet FC, The Snow Leopards. Karnali ko shaan, Surkhet ko pahichaan. Football from Surkhet, Karnali Province, Nepal.":"कर्णाली सुर्खेत एफसीको आधिकारिक गृहपृष्ठ। स्नो लेपर्ड्सको क्लब। सुर्खेत, कर्णाली प्रदेश, नेपालबाट फुटबल।",
+    "Meet Karnali Surkhet FC, a football club with a home in Surkhet, Karnali Province, Nepal. Our identity, values and the Snow Leopards.":"कर्णाली सुर्खेत एफसीलाई चिनौँ—सुर्खेत, कर्णाली प्रदेश, नेपालको फुटबल क्लब। हाम्रो पहिचान, मूल्य र स्नो लेपर्ड्स।",
+    "Fixtures, results and matchday information for Karnali Surkhet FC, The Snow Leopards.":"कर्णाली सुर्खेत एफसी, स्नो लेपर्ड्सका खेल तालिका, नतिजा र खेल-दिवस जानकारी।",
+    "The home and away shirts of Karnali Surkhet FC. Forest green and ivory kits inspired by Surkhet and Karnali.":"कर्णाली सुर्खेत एफसीका घरेलु र अवे जर्सी। सुर्खेत र कर्णालीबाट प्रेरित वन-हरियो र आइभोरी डिजाइन।",
+    "Join the Snow Leopards family. Supporter membership, club updates, member offers and matchday access.":"स्नो लेपर्ड्स परिवारमा सामेल हुनुहोस्। समर्थक सदस्यता, क्लब अपडेट, सदस्य अफर र खेल-दिवस पहुँच।",
+    "Youth football, coaching and pathways for the next generation of players across Surkhet and Karnali.":"सुर्खेत र कर्णालीभरिका आगामी पुस्ताका खेलाडीका लागि युवा फुटबल, प्रशिक्षण र अघि बढ्ने बाटो।",
+    "Latest news and stories from inside the den at Karnali Surkhet FC.":"कर्णाली सुर्खेत एफसीबाट ताजा समाचार र कथाहरू।",
+    "Partner with Karnali Surkhet FC and grow with the Snow Leopards. Sponsorship and community partnership opportunities.":"कर्णाली सुर्खेत एफसीसँग साझेदारी गरी स्नो लेपर्ड्ससँगै बढ्नुहोस्। प्रायोजन र सामुदायिक साझेदारीका अवसरहरू।",
+    "Meet the owners of Karnali Surkhet FC: a team from Nepal and Australia bringing business, technology, real estate and industrial leadership to the club.":"कर्णाली सुर्खेत एफसीका मालिकहरूलाई भेट्नुहोस्: व्यवसाय, प्रविधि, घरजग्गा र औद्योगिक नेतृत्वको अनुभव क्लबमा ल्याउने नेपाल र अस्ट्रेलियाको टोली।",
+    "The roots and the journey of Karnali Surkhet FC, from Surkhet to the wider Karnali Province.":"सुर्खेतदेखि विस्तृत कर्णाली प्रदेशसम्मको कर्णाली सुर्खेत एफसीको जरा र यात्रा।",
+    "Get in touch with Karnali Surkhet FC for supporters, partners, academy and media enquiries.":"समर्थक, साझेदार, एकेडेमी र मिडिया सोधपुछका लागि कर्णाली सुर्खेत एफसीसँग सम्पर्क गर्नुहोस्।",
+    // Club page: vision, mission, values, pillars, promise
+    "Karnali Surkhet FC, The Snow Leopards: our vision, mission, core values and strategic pillars for building a professional football institution in Surkhet, Karnali Province, Nepal.":"कर्णाली सुर्खेत एफसी, स्नो लेपर्ड्स: सुर्खेत, कर्णाली प्रदेश, नेपालमा व्यावसायिक फुटबल संस्था निर्माण गर्ने हाम्रो दृष्टि, ध्येय, मूल मूल्य र रणनीतिक स्तम्भहरू।",
+    "Who we are":"हामी को हौं",
+    "More than a":"फुटबल क्लबभन्दा",
+    "football club.":"धेरै बढी।",
+    "Our identity. Our purpose. Our future.":"हाम्रो पहिचान। हाम्रो उद्देश्य। हाम्रो भविष्य।",
+    "Karnali Surkhet FC represents the pride, passion and ambition of Karnali. We are building more than a football team — we are building a professional football institution that connects communities, develops talent and inspires future generations.":"कर्णाली सुर्खेत एफसी कर्णालीको गौरव, जोश र महत्वाकांक्षाको प्रतिनिधित्व गर्छ। हामी फुटबल टोलीभन्दा धेरै बढी निर्माण गर्दैछौं — समुदायलाई जोड्ने, प्रतिभा विकास गर्ने र भावी पुस्तालाई प्रेरित गर्ने एउटा व्यावसायिक फुटबल संस्था।",
+    "Official club slogan":"क्लबको आधिकारिक नारा",
+    "Where we are going":"हामी कहाँ जाँदैछौं",
+    "Our vision":"हाम्रो दृष्टि",
+    "To become one of Nepal's most respected, competitive and sustainable professional football clubs, representing the pride of Karnali, inspiring future generations and earning recognition on the national and international stage.":"कर्णालीको गौरवको प्रतिनिधित्व गर्दै, भावी पुस्तालाई प्रेरित गर्दै र राष्ट्रिय तथा अन्तर्राष्ट्रिय मञ्चमा पहिचान कमाउँदै नेपालका सबैभन्दा सम्मानित, प्रतिस्पर्धी र दिगो व्यावसायिक फुटबल क्लबमध्ये एक बन्ने।",
+    "How we will get there":"हामी त्यहाँ कसरी पुग्नेछौं",
+    "Our mission":"हाम्रो ध्येय",
+    "To build a professional football institution that develops exceptional talent, competes with ambition, connects communities and creates lasting opportunities through football.":"असाधारण प्रतिभा विकास गर्ने, महत्वाकांक्षासहित प्रतिस्पर्धा गर्ने, समुदायलाई जोड्ने र फुटबलमार्फत दीर्घकालीन अवसर सिर्जना गर्ने एउटा व्यावसायिक फुटबल संस्था निर्माण गर्ने।",
+    "Our commitments":"हाम्रा प्रतिबद्धताहरू",
+    "Build a competitive and professionally managed football club.":"प्रतिस्पर्धी र व्यावसायिक रूपमा व्यवस्थित फुटबल क्लब निर्माण गर्ने।",
+    "Discover and develop emerging football talent, particularly from Karnali.":"उदीयमान फुटबल प्रतिभा, विशेष गरी कर्णालीका प्रतिभा, पहिचान र विकास गर्ने।",
+    "Create pathways for young players to pursue professional football.":"युवा खेलाडीहरूका लागि व्यावसायिक फुटबलतर्फ अघि बढ्ने मार्ग सिर्जना गर्ने।",
+    "Connect the people of Karnali across Nepal and around the world.":"नेपालभर र विश्वभरका कर्णालीवासीलाई एकआपसमा जोड्ने।",
+    "Establish meaningful partnerships with businesses and communities.":"व्यवसाय र समुदायहरूसँग अर्थपूर्ण साझेदारी स्थापना गर्ने।",
+    "Build a financially sustainable institution through innovation, responsible management and commercial excellence.":"नवप्रवर्तन, जिम्मेवार व्यवस्थापन र व्यावसायिक उत्कृष्टतामार्फत आर्थिक रूपमा दिगो संस्था निर्माण गर्ने।",
+    "What we stand for":"हामी केका पक्षमा उभिन्छौं",
+    "Our core":"हाम्रा मूल",
+    "values.":"मूल्यहरू।",
+    "Eight principles that shape how we play, how we lead and how we treat the people around us.":"हामी कसरी खेल्छौं, कसरी नेतृत्व गर्छौं र वरपरका मानिसलाई कस्तो व्यवहार गर्छौं भन्ने कुरा निर्धारण गर्ने आठ सिद्धान्त।",
+    "Pride & Identity":"गौरव र पहिचान",
+    "We proudly represent Surkhet and Karnali. Our heritage, culture and people are at the heart of everything we do.":"हामी गर्वका साथ सुर्खेत र कर्णालीको प्रतिनिधित्व गर्छौं। हाम्रो सम्पदा, संस्कृति र जनता हाम्रो हरेक कामको केन्द्रमा छन्।",
+    "Courage & Resilience":"साहस र दृढता",
+    "Inspired by the Snow Leopard, we face every challenge with courage, determination and an unwavering commitment to progress.":"हिउँ चितुवाबाट प्रेरित भएर हामी हरेक चुनौतीको सामना साहस, दृढ संकल्प र प्रगतिप्रतिको अटल प्रतिबद्धताका साथ गर्छौं।",
+    "Excellence":"उत्कृष्टता",
+    "We pursue the highest standards in football performance, player development, management and professionalism.":"हामी फुटबल प्रदर्शन, खेलाडी विकास, व्यवस्थापन र व्यावसायिकतामा उच्चतम स्तर हासिल गर्न प्रयासरत छौं।",
+    "Unity & Community":"एकता र समुदाय",
+    "We believe football has the power to unite people across generations, cultures and borders. Our supporters are an essential part of our journey.":"फुटबलमा पुस्ता, संस्कृति र सीमाभन्दा पर मानिसहरूलाई एकताबद्ध गर्ने शक्ति छ भन्ने हामी विश्वास गर्छौं। हाम्रा समर्थकहरू हाम्रो यात्राका अभिन्न अंग हुन्।",
+    "Integrity & Respect":"इमानदारी र सम्मान",
+    "We uphold honesty, accountability, fairness and respect in every decision, relationship and competition.":"हामी हरेक निर्णय, सम्बन्ध र प्रतिस्पर्धामा इमानदारी, जवाफदेहिता, निष्पक्षता र सम्मान कायम राख्छौं।",
+    "Development & Opportunity":"विकास र अवसर",
+    "We believe talent deserves opportunity, regardless of geographical location or background. We are committed to helping the next generation realise its potential.":"भौगोलिक स्थान वा पृष्ठभूमि जेसुकै होस्, प्रतिभाले अवसर पाउनुपर्छ भन्ने हामी विश्वास गर्छौं। नयाँ पुस्तालाई आफ्नो क्षमता साकार पार्न सहयोग गर्न हामी प्रतिबद्ध छौं।",
+    "Innovation & Ambition":"नवप्रवर्तन र महत्वाकांक्षा",
+    "We embrace technology, modern football intelligence and forward-thinking management to continuously improve and compete at the highest possible level.":"निरन्तर सुधार गर्न र सम्भव भएसम्मको उच्चतम स्तरमा प्रतिस्पर्धा गर्न हामी प्रविधि, आधुनिक फुटबल ज्ञान र अग्रगामी व्यवस्थापनलाई अँगाल्छौं।",
+    "Sustainability":"दिगोपन",
+    "We are building a club for generations, not just seasons. Responsible financial management and long-term development guide our decisions.":"हामी सिजनका लागि मात्र होइन, पुस्तौंका लागि क्लब निर्माण गर्दैछौं। जिम्मेवार आर्थिक व्यवस्थापन र दीर्घकालीन विकासले हाम्रा निर्णयलाई मार्गदर्शन गर्छन्।",
+    "Our strategic pillars":"हाम्रा रणनीतिक स्तम्भहरू",
+    "Building":"हाम्रो भविष्य",
+    "our future.":"निर्माण गर्दै।",
+    "Six long-term ambitions that will guide the club as it grows. They are the priorities we are working towards, not achievements we claim today.":"क्लब बढ्दै जाँदा यसलाई मार्गदर्शन गर्ने छवटा दीर्घकालीन महत्वाकांक्षा। यी हामी आज दाबी गर्ने उपलब्धि होइनन्, हामीले पूरा गर्न काम गरिरहेका प्राथमिकता हुन्।",
+    "Long-term ambition":"दीर्घकालीन लक्ष्य",
+    "Football Excellence":"फुटबल उत्कृष्टता",
+    "Building competitive squads, professional coaching structures and high-performance football environments.":"प्रतिस्पर्धी टोली, व्यावसायिक प्रशिक्षण संरचना र उच्च प्रदर्शनयुक्त फुटबल वातावरण निर्माण गर्ने।",
+    "Youth Development":"युवा विकास",
+    "Identifying regional talent and developing pathways towards professional football.":"क्षेत्रीय प्रतिभा पहिचान गर्ने र व्यावसायिक फुटबलतर्फका मार्ग विकास गर्ने।",
+    "Commercial Growth":"व्यावसायिक वृद्धि",
+    "Building sustainable revenue through sponsorships, merchandise, partnerships and commercial innovation.":"प्रायोजन, मर्चेन्डाइज, साझेदारी र व्यावसायिक नवप्रवर्तनमार्फत दिगो आम्दानी निर्माण गर्ने।",
+    "Community Impact":"सामुदायिक प्रभाव",
+    "Supporting grassroots football, regional engagement and meaningful community initiatives.":"आधारभूत तहको फुटबल, क्षेत्रीय सहभागिता र अर्थपूर्ण सामुदायिक पहललाई सहयोग गर्ने।",
+    "Digital & Football Intelligence":"डिजिटल र फुटबल विश्लेषण",
+    "Embracing technology, data-driven decision-making, modern recruitment and performance analysis.":"प्रविधि, तथ्यांकमा आधारित निर्णय, आधुनिक खेलाडी छनोट र प्रदर्शन विश्लेषणलाई अँगाल्ने।",
+    "Global Karnali":"विश्वव्यापी कर्णाली",
+    "Connecting supporters, businesses and Nepalese communities across the world with the club.":"विश्वभरका समर्थक, व्यवसाय र नेपाली समुदायलाई क्लबसँग जोड्ने।",
+    "A commitment to Karnali":"कर्णालीप्रतिको प्रतिबद्धता",
+    "Our promise":"हाम्रो वाचा",
+    "To our players, supporters, partners and the people of Karnali, we promise to represent our region with pride, compete with courage and build a football club that future generations can proudly call their own.":"हाम्रा खेलाडी, समर्थक, साझेदार र कर्णालीका जनतालाई हामी वाचा गर्छौं: हामी गर्वका साथ आफ्नो क्षेत्रको प्रतिनिधित्व गर्नेछौं, साहसका साथ प्रतिस्पर्धा गर्नेछौं र भावी पुस्ताले गर्वसाथ आफ्नो भन्न सक्ने फुटबल क्लब निर्माण गर्नेछौं।",
+    "Rooted in Karnali.":"कर्णालीमा जरा।",
+    "Driven by ambition.":"महत्वाकांक्षाले प्रेरित।",
+    "United by football.":"फुटबलले एकताबद्ध।",
   };
 
-  const TAG = " · कर्णालीको शान · सुर्खेतको पहिचान";
+  const TAG = "कर्णालीको शान · सुर्खेतको पहिचान";
 
   // 1. Nepali script beside the English tagline in the top bar (always shown)
   const top = document.querySelector(".topline");
-  if (top) top.textContent = top.textContent.trim() + TAG;
+  if (top && !top.querySelector('[lang="ne"]')) {
+    const sep = document.createElement("span");
+    sep.setAttribute("aria-hidden", "true");
+    sep.textContent = " · ";
+    const neTag = document.createElement("span");
+    neTag.lang = "ne";
+    neTag.textContent = TAG;
+    top.append(sep, neTag);
+  }
 
   // 2. Styles + Devanagari font
   const font = document.createElement("link");
@@ -110,14 +282,95 @@
   document.head.appendChild(font);
   const st = document.createElement("style");
   st.textContent = `
+    body{position:relative}
+    .skip-link{position:fixed;left:10px;top:-90px;z-index:10001;padding:10px 12px;background:#052c20;color:#e9f3ee;border:1px solid #2f6f54;text-decoration:none;font-size:12px;font-weight:700;border-radius:6px;transition:top .2s ease}
+    .skip-link:focus{top:10px}
+    .footbrand img{width:70px;height:70px;object-fit:contain}
+    #contact .contact-detail{margin:18px 0 2px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#496253}
+    #contact .contact-detail+p a{display:inline-block;max-width:100%;color:#08794d;font-size:14px;font-weight:700;overflow-wrap:anywhere}
+    #contact .contact-action{display:inline-flex!important;width:100%;max-width:220px;min-height:46px;align-items:center;justify-content:center;text-align:center;background:#a6d66c!important;color:#061d16!important;border:2px solid #a6d66c!important;font-weight:900;box-shadow:0 4px 16px rgba(166,214,108,.2)}
+    #contact .contact-action:hover,#contact .contact-action:focus-visible{background:#d7f3b8!important;border-color:#d7f3b8!important;color:#04160f!important}
+    @media(max-width:420px){#contact .card{padding:24px 20px}#contact .contact-action{max-width:none}}
+    .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+    body:after{content:"";position:fixed;inset:0;z-index:30;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='%23d6b86b' fill-opacity='.24'%3E%3Cellipse cx='35' cy='30' rx='17' ry='10' transform='rotate(-14 35 30)'/%3E%3Cellipse cx='104' cy='35' rx='14' ry='9' transform='rotate(20 104 35)'/%3E%3Cellipse cx='182' cy='44' rx='16' ry='10' transform='rotate(-24 182 44)'/%3E%3Cellipse cx='60' cy='104' rx='20' ry='12' transform='rotate(16 60 104)'/%3E%3Cellipse cx='142' cy='108' rx='14' ry='9' transform='rotate(-18 142 108)'/%3E%3Cellipse cx='205' cy='118' rx='13' ry='8' transform='rotate(22 205 118)'/%3E%3Cellipse cx='30' cy='176' rx='14' ry='9' transform='rotate(-20 30 176)'/%3E%3Cellipse cx='100' cy='186' rx='18' ry='11' transform='rotate(10 100 186)'/%3E%3Cellipse cx='176' cy='190' rx='14' ry='9' transform='rotate(-16 176 190)'/%3E%3C/g%3E%3Cg fill='%2308a65f' fill-opacity='.22'%3E%3Cellipse cx='35' cy='30' rx='8' ry='5' transform='rotate(-14 35 30)'/%3E%3Cellipse cx='104' cy='35' rx='7' ry='4' transform='rotate(20 104 35)'/%3E%3Cellipse cx='182' cy='44' rx='8' ry='5' transform='rotate(-24 182 44)'/%3E%3Cellipse cx='60' cy='104' rx='9' ry='5' transform='rotate(16 60 104)'/%3E%3Cellipse cx='142' cy='108' rx='7' ry='4' transform='rotate(-18 142 108)'/%3E%3Cellipse cx='205' cy='118' rx='6' ry='4' transform='rotate(22 205 118)'/%3E%3Cellipse cx='30' cy='176' rx='7' ry='4' transform='rotate(-20 30 176)'/%3E%3Cellipse cx='100' cy='186' rx='8' ry='5' transform='rotate(10 100 186)'/%3E%3Cellipse cx='176' cy='190' rx='7' ry='4' transform='rotate(-16 176 190)'/%3E%3C/g%3E%3C/svg%3E");background-size:240px 240px;opacity:.42;mix-blend-mode:soft-light}
+    main>section{position:relative;overflow:hidden}
+    main>section:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='%23d6b86b' fill-opacity='.18'%3E%3Cellipse cx='35' cy='30' rx='17' ry='10' transform='rotate(-14 35 30)'/%3E%3Cellipse cx='104' cy='35' rx='14' ry='9' transform='rotate(20 104 35)'/%3E%3Cellipse cx='182' cy='44' rx='16' ry='10' transform='rotate(-24 182 44)'/%3E%3Cellipse cx='60' cy='104' rx='20' ry='12' transform='rotate(16 60 104)'/%3E%3Cellipse cx='142' cy='108' rx='14' ry='9' transform='rotate(-18 142 108)'/%3E%3Cellipse cx='205' cy='118' rx='13' ry='8' transform='rotate(22 205 118)'/%3E%3Cellipse cx='30' cy='176' rx='14' ry='9' transform='rotate(-20 30 176)'/%3E%3Cellipse cx='100' cy='186' rx='18' ry='11' transform='rotate(10 100 186)'/%3E%3Cellipse cx='176' cy='190' rx='14' ry='9' transform='rotate(-16 176 190)'/%3E%3C/g%3E%3Cg fill='%2308a65f' fill-opacity='.16'%3E%3Cellipse cx='35' cy='30' rx='8' ry='5' transform='rotate(-14 35 30)'/%3E%3Cellipse cx='104' cy='35' rx='7' ry='4' transform='rotate(20 104 35)'/%3E%3Cellipse cx='182' cy='44' rx='8' ry='5' transform='rotate(-24 182 44)'/%3E%3Cellipse cx='60' cy='104' rx='9' ry='5' transform='rotate(16 60 104)'/%3E%3Cellipse cx='142' cy='108' rx='7' ry='4' transform='rotate(-18 142 108)'/%3E%3Cellipse cx='205' cy='118' rx='6' ry='4' transform='rotate(22 205 118)'/%3E%3Cellipse cx='30' cy='176' rx='7' ry='4' transform='rotate(-20 30 176)'/%3E%3Cellipse cx='100' cy='186' rx='8' ry='5' transform='rotate(10 100 186)'/%3E%3Cellipse cx='176' cy='190' rx='7' ry='4' transform='rotate(-16 176 190)'/%3E%3C/g%3E%3C/svg%3E");background-size:240px 240px;opacity:.5;mix-blend-mode:soft-light}
+    main>section>*{position:relative;z-index:1}
+    @media(max-width:900px){body:after{opacity:.34;background-size:190px 190px}main>section:before{opacity:.42;background-size:190px 190px}}
+    @media(max-width:1240px){.menu{display:block}.navcta{display:none}.links{display:none;position:absolute;top:82px;left:0;right:0;background:#061d16;padding:22px;flex-direction:column;align-items:flex-start;border-bottom:1px solid var(--line)}.links.open{display:flex}}
+    @media(max-width:600px){
+      .nav{width:calc(100% - 30px);min-width:0;gap:6px}
+      .nav>.brand{flex:1 1 auto;min-width:0;overflow:hidden}
+      .brand>span{min-width:0;overflow:hidden}
+      .brand strong,.brand small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .nav>.lang,.nav>.menu{flex:0 0 auto;white-space:nowrap}
+      .nav>.lang{padding:8px 9px;font-size:11px}
+      .nav>.menu{padding:8px 9px;font-size:11px}
+      .links{left:0;right:0;width:100%}
+    }
     .lang{background:transparent;color:var(--lime);border:1px solid var(--lime);padding:9px 14px;font:inherit;font-size:11px;font-weight:900;letter-spacing:.08em;cursor:pointer;transition:.2s}
     .lang:hover{background:var(--lime);color:#10291d}
-    html[lang="ne"] body{font-family:'Noto Sans Devanagari','Nirmala UI',Mangal,sans-serif}
+    .ticker{position:relative}
+    .ticker.paused .tk{animation-play-state:paused!important}
+    .ticker-pause{display:block;margin:10px auto 0;background:#103c2b;color:#d8e6de;border:1px solid #234c3a;padding:7px 12px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+    .ticker-pause:hover{background:#0c3325}
+    :where(.label,.topline,.mobile-cta,.copyright,.hero-meta small,footer small){font-size:12px}
+    html[lang="ne"] body{font-family:'Noto Sans Devanagari','Nirmala UI',Mangal,sans-serif;font-weight:500;text-rendering:optimizeLegibility}
     html[lang="ne"] *{letter-spacing:normal!important;text-transform:none!important}
-    html[lang="ne"] h1,html[lang="ne"] h2,html[lang="ne"] h3,html[lang="ne"] .title{line-height:1.25!important}
+    html[lang="ne"] :where(p,li,a,button,small,.label,.sub,.topline,.mobile-cta){font-size:max(1em,14px)!important;font-weight:550;line-height:1.65}
+    html[lang="ne"] h1,html[lang="ne"] h2,html[lang="ne"] h3,html[lang="ne"] .title{line-height:1.25!important;font-weight:700;text-shadow:0 1px 1px rgba(0,0,0,.35)}
+    html[lang="ne"] p,html[lang="ne"] li,html[lang="ne"] a,html[lang="ne"] .sub{line-height:1.6}
+    html[lang="ne"] .foot h2{text-shadow:none;line-height:inherit!important}
     html[lang="ne"] .hero h1{font-size:clamp(46px,7vw,92px)}
+    body.is-nav-delay main{opacity:.18;transition:opacity .25s ease}
+    .nav-delay-layer{position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:0;transition:opacity .28s ease;background:radial-gradient(circle at 30% 20%,rgba(214,184,107,.18),transparent 45%),radial-gradient(circle at 70% 80%,rgba(8,166,95,.2),transparent 48%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='%23d6b86b' fill-opacity='.34'%3E%3Cellipse cx='35' cy='30' rx='17' ry='10' transform='rotate(-14 35 30)'/%3E%3Cellipse cx='104' cy='35' rx='14' ry='9' transform='rotate(20 104 35)'/%3E%3Cellipse cx='182' cy='44' rx='16' ry='10' transform='rotate(-24 182 44)'/%3E%3Cellipse cx='60' cy='104' rx='20' ry='12' transform='rotate(16 60 104)'/%3E%3Cellipse cx='142' cy='108' rx='14' ry='9' transform='rotate(-18 142 108)'/%3E%3Cellipse cx='205' cy='118' rx='13' ry='8' transform='rotate(22 205 118)'/%3E%3Cellipse cx='30' cy='176' rx='14' ry='9' transform='rotate(-20 30 176)'/%3E%3Cellipse cx='100' cy='186' rx='18' ry='11' transform='rotate(10 100 186)'/%3E%3Cellipse cx='176' cy='190' rx='14' ry='9' transform='rotate(-16 176 190)'/%3E%3C/g%3E%3Cg fill='%2308a65f' fill-opacity='.28'%3E%3Cellipse cx='35' cy='30' rx='8' ry='5' transform='rotate(-14 35 30)'/%3E%3Cellipse cx='104' cy='35' rx='7' ry='4' transform='rotate(20 104 35)'/%3E%3Cellipse cx='182' cy='44' rx='8' ry='5' transform='rotate(-24 182 44)'/%3E%3Cellipse cx='60' cy='104' rx='9' ry='5' transform='rotate(16 60 104)'/%3E%3Cellipse cx='142' cy='108' rx='7' ry='4' transform='rotate(-18 142 108)'/%3E%3Cellipse cx='205' cy='118' rx='6' ry='4' transform='rotate(22 205 118)'/%3E%3Cellipse cx='30' cy='176' rx='7' ry='4' transform='rotate(-20 30 176)'/%3E%3Cellipse cx='100' cy='186' rx='8' ry='5' transform='rotate(10 100 186)'/%3E%3Cellipse cx='176' cy='190' rx='7' ry='4' transform='rotate(-16 176 190)'/%3E%3C/g%3E%3C/svg%3E");background-size:240px 240px}
+    body.is-nav-delay .nav-delay-layer{opacity:.9}
   `;
   document.head.appendChild(st);
+
+  const prunePausedLinks = () => {
+    document.querySelectorAll("a[href]").forEach((a) => {
+      try {
+        const url = new URL(a.getAttribute("href"), location.href);
+        const file = (url.pathname.split("/").pop() || "").toLowerCase();
+        if (!PAUSED_PAGES.has(file)) return;
+        const holder = a.parentElement;
+        if (holder && holder.children.length === 1 && holder.textContent.trim() === a.textContent.trim()) holder.remove();
+        else a.remove();
+      } catch (e) {}
+    });
+  };
+  prunePausedLinks();
+
+  // Contact details are stored reversed in data-r-href / data-r-text so that
+  // spam bots reading the raw HTML don't harvest them. Restore them for visitors.
+  const unreverse = (s) => [...s].reverse().join("");
+  document.querySelectorAll("[data-r-href]").forEach((a) => {
+    a.setAttribute("href", unreverse(a.dataset.rHref));
+    if (a.dataset.rText) a.textContent = unreverse(a.dataset.rText);
+    a.removeAttribute("data-r-href");
+    a.removeAttribute("data-r-text");
+  });
+
+  // Screen-reader copy of the scrolling ticker. The page script repeats the
+  // slogans 4 times inside .tk for the animation, so list each slogan once.
+  // Built before step 3 so each slogan gets translated with the rest of the page.
+  {
+    const tickerEl = document.querySelector(".ticker");
+    const track = tickerEl?.querySelector(".tk");
+    if (track && !tickerEl.querySelector(".ticker-static")) {
+      const phrases = [...new Set([...track.querySelectorAll("span")].map((s) => s.textContent.trim()).filter(Boolean))];
+      const staticCopy = document.createElement("span");
+      staticCopy.className = "sr-only ticker-static";
+      phrases.forEach((text, i) => {
+        const part = document.createElement("span");
+        part.textContent = text;
+        staticCopy.append(part);
+        if (i < phrases.length - 1) staticCopy.append(document.createTextNode(", "));
+      });
+      tickerEl.prepend(staticCopy);
+    }
+  }
 
   // 3. Collect every text node we can translate
   const items = [];
@@ -138,13 +391,113 @@
   if (menu) menu.parentNode.insertBefore(btn, menu);
   else document.querySelector(".nav")?.appendChild(btn);
 
+  const originalMeta = {
+    title: document.title,
+    description: document.querySelector('meta[name="description"]')?.getAttribute("content") || "",
+    ogTitle: document.querySelector('meta[property="og:title"]')?.getAttribute("content") || "",
+    ogDescription: document.querySelector('meta[property="og:description"]')?.getAttribute("content") || "",
+  };
+
+  const getMenuLabel = (isOpen, lang) => isOpen
+    ? (lang === "ne" ? "बन्द ×" : "CLOSE ×")
+    : (lang === "ne" ? "मेनु ☰" : "MENU ☰");
+  window.__ksfcGetMenuLabel = (isOpen) => getMenuLabel(!!isOpen, document.documentElement.lang === "ne" ? "ne" : "en");
+  const A11Y = {
+    en: {
+      skip: "Skip to content",
+      openMenu: "Open menu",
+      closeMenu: "Close menu",
+      pauseTicker: "Pause ticker",
+      resumeTicker: "Resume ticker",
+      pauseLabel: "Pause",
+      resumeLabel: "Resume",
+      tickerRegion: "Club ticker"
+    },
+    ne: {
+      skip: "मुख्य सामग्रीमा जानुहोस्",
+      openMenu: "मेनु खोल्नुहोस्",
+      closeMenu: "मेनु बन्द गर्नुहोस्",
+      pauseTicker: "टिकर रोक्नुहोस्",
+      resumeTicker: "टिकर चलाउनुहोस्",
+      pauseLabel: "रोक्नुहोस्",
+      resumeLabel: "चलाउनुहोस्",
+      tickerRegion: "क्लब टिकर"
+    }
+  };
+
+  const main = document.querySelector("main");
+  if (main && !main.id) main.id = "main-content";
+  let skipLink = document.querySelector(".skip-link");
+  if (!skipLink && main) {
+    skipLink = document.createElement("a");
+    skipLink.className = "skip-link";
+    skipLink.href = `#${main.id}`;
+    document.body.insertBefore(skipLink, document.body.firstChild);
+  }
+
+  if (menu) {
+    menu.setAttribute("aria-controls", "links");
+  }
+
+  const ticker = document.querySelector(".ticker");
+  const tickerTrack = ticker?.querySelector(".tk");
+  if (tickerTrack) tickerTrack.setAttribute("aria-hidden", "true");
+  if (ticker) {
+    ticker.setAttribute("role", "region");
+    ticker.setAttribute("aria-live", "off");
+  }
+  let tickerPause = document.querySelector(".ticker-pause");
+  if (ticker && !tickerPause) {
+    tickerPause = document.createElement("button");
+    tickerPause.type = "button";
+    tickerPause.className = "ticker-pause";
+    ticker.insertAdjacentElement("afterend", tickerPause);
+    tickerPause.addEventListener("click", () => {
+      ticker.classList.toggle("paused");
+      const lang = document.documentElement.lang === "ne" ? "ne" : "en";
+      const paused = ticker.classList.contains("paused");
+      tickerPause.textContent = paused ? A11Y[lang].resumeLabel : A11Y[lang].pauseLabel;
+      tickerPause.setAttribute("aria-label", paused ? A11Y[lang].resumeTicker : A11Y[lang].pauseTicker);
+      tickerPause.setAttribute("aria-pressed", paused ? "true" : "false");
+    });
+  }
+
+  const applyMenuA11y = (lang) => {
+    if (!menu) return;
+    const open = menu.getAttribute("aria-expanded") === "true";
+    menu.setAttribute("aria-label", open ? A11Y[lang].closeMenu : A11Y[lang].openMenu);
+  };
+
+  const applyTickerA11y = (lang) => {
+    if (!ticker) return;
+    const paused = ticker.classList.contains("paused");
+    ticker.setAttribute("aria-label", A11Y[lang].tickerRegion);
+    if (!tickerPause) return;
+    tickerPause.textContent = paused ? A11Y[lang].resumeLabel : A11Y[lang].pauseLabel;
+    tickerPause.setAttribute("aria-label", paused ? A11Y[lang].resumeTicker : A11Y[lang].pauseTicker);
+    tickerPause.setAttribute("aria-pressed", paused ? "true" : "false");
+  };
+
   function apply(lang) {
     items.forEach(({ node, orig }) => {
       node.nodeValue = lang === "ne" ? orig.replace(orig.trim(), NE[orig.trim()]) : orig;
     });
     document.documentElement.lang = lang;
+    document.title = lang === "ne" && NE[originalMeta.title] ? NE[originalMeta.title] : originalMeta.title;
+    const metaDesc = document.querySelector('meta[name="description"]');
+    if (metaDesc) metaDesc.setAttribute("content", lang === "ne" && NE[originalMeta.description] ? NE[originalMeta.description] : originalMeta.description);
+    const ogTitle = document.querySelector('meta[property="og:title"]');
+    if (ogTitle) ogTitle.setAttribute("content", lang === "ne" && NE[originalMeta.ogTitle] ? NE[originalMeta.ogTitle] : originalMeta.ogTitle);
+    const ogDesc = document.querySelector('meta[property="og:description"]');
+    if (ogDesc) ogDesc.setAttribute("content", lang === "ne" && NE[originalMeta.ogDescription] ? NE[originalMeta.ogDescription] : originalMeta.ogDescription);
     btn.textContent = lang === "ne" ? "English" : "नेपाली";
+    btn.lang = lang === "ne" ? "en" : "ne";
     btn.setAttribute("aria-label", lang === "ne" ? "Switch to English" : "नेपालीमा बदल्नुहोस्");
+    if (menu) menu.textContent = getMenuLabel(menu.getAttribute("aria-expanded") === "true", lang);
+    applyMenuA11y(lang);
+    applyTickerA11y(lang);
+    if (skipLink) skipLink.textContent = A11Y[lang].skip;
+    document.dispatchEvent(new CustomEvent("ksfc:lang-applied", { detail: { lang } }));
     try { localStorage.setItem("ksfc-lang", lang); } catch (e) {}
   }
 
@@ -153,4 +506,39 @@
   let start = "en";
   try { start = new URLSearchParams(location.search).get("lang") || localStorage.getItem("ksfc-lang") || "en"; } catch (e) {}
   apply(start === "ne" ? "ne" : "en");
+  if (menu) menu.addEventListener("click", () => {
+    const lang = document.documentElement.lang === "ne" ? "ne" : "en";
+    setTimeout(() => applyMenuA11y(lang), 0);
+  });
+
+  const navLayer = document.createElement("div");
+  navLayer.className = "nav-delay-layer";
+  document.body.appendChild(navLayer);
+
+  let navigating = false;
+  const shouldDelayLink = (a, e) => {
+    if (!a || navigating) return false;
+    if (a.hasAttribute("download") || a.target === "_blank" || e.defaultPrevented) return false;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return false;
+    const href = a.getAttribute("href") || "";
+    if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:") || href.startsWith("javascript:")) return false;
+    const url = new URL(a.href, location.href);
+    if (url.origin !== location.origin) return false;
+    if (url.pathname === location.pathname && url.search === location.search && url.hash) return false;
+    return true;
+  };
+
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a");
+    if (!shouldDelayLink(a, e)) return;
+    e.preventDefault();
+    navigating = true;
+    document.body.classList.add("is-nav-delay");
+    setTimeout(() => { location.href = a.href; }, NAV_DELAY_MS);
+  });
+
+  window.addEventListener("pageshow", (e) => {
+    navigating = false;
+    document.body.classList.remove("is-nav-delay");
+  });
 })();

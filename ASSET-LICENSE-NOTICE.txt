@@ -1,0 +1,15 @@
+Asset and licensing notice
+=========================
+
+This website intentionally avoids third-party hotlinked image assets.
+External image URLs were removed from page styles and replaced by local styling only.
+
+Current policy for this project:
+- Use only assets created by the project team, or
+- Use assets with a clear license that allows this website's use case, and
+- Keep attribution and license proof before publishing.
+
+Before adding any new photo, logo, illustration, or icon:
+1) Verify usage rights (commercial/public website use, modification rights, attribution requirements).
+2) Store the asset locally in the project.
+3) Record source URL, license name, and attribution text in this file (or a dedicated license register).
