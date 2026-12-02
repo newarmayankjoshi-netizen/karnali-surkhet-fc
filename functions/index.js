@@ -1,0 +1,107 @@
+const { onRequest } = require("firebase-functions/v2/https");
+const { defineJsonSecret } = require("firebase-functions/params");
+const nodemailer = require("nodemailer");
+
+const CONTACT_SMTP = defineJsonSecret("CONTACT_SMTP");
+const RECIPIENT = "admin@karnalisurkhetfc.com";
+const ENQUIRY_TYPES = new Map([
+  ["general", "General enquiries"],
+  ["supporter", "Supporter enquiries"],
+  ["media", "Media"],
+  ["partnership", "Partnerships"],
+  ["community", "Community"],
+]);
+const EMAIL = /^[^\s<>,;:@()\\"]+@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$/i;
+const HEADER_CONTROL = /[\x00-\x1f\x7f]/;
+const MAX_BODY_BYTES = 16 * 1024;
+const WINDOW_MS = 60_000;
+const MAX_PER_WINDOW = 20;
+
+// Cap mail attempts per warm instance in addition to the instance limit.
+let windowEndsAt = 0;
+let attempts = 0;
+let mailer;
+
+function readSubmission(body) {
+  if (!body || typeof body !== "object") return null;
+  const { name, email, type, subject, message, website } = body;
+  if (![name, email, type, subject, message].every(value => typeof value === "string")) return null;
+  if (website !== undefined && website !== "") return null;
+  if (name.length > 100 || email.length > 254 || subject.length > 120 || message.length > 3000) return null;
+  if ([name, email, subject].some(value => HEADER_CONTROL.test(value))) return null;
+  if (!name.trim() || !EMAIL.test(email.trim()) || !ENQUIRY_TYPES.has(type) || !subject.trim() || !message.trim()) return null;
+  return { name: name.trim(), email: email.trim(), type, subject: subject.trim(), message: message.trim() };
+}
+
+function getMailer() {
+  if (mailer) return mailer;
+  const { host, port, user, pass, from } = CONTACT_SMTP.value();
+  if (!host || ![465, 587, 2525].includes(port) || !user || !pass || !EMAIL.test(from || "")) {
+    throw new Error("Invalid contact SMTP configuration");
+  }
+  mailer = {
+    from,
+    smtp: nodemailer.createTransport({
+      host,
+      port,
+      secure: port === 465,
+      requireTLS: port !== 465,
+      auth: { user, pass },
+      connectionTimeout: 8_000,
+      greetingTimeout: 8_000,
+      socketTimeout: 10_000,
+      disableFileAccess: true,
+      disableUrlAccess: true,
+    }),
+  };
+  return mailer;
+}
+
+exports.sendContactMessage = onRequest({
+  region: "us-central1",
+  invoker: "public",
+  secrets: [CONTACT_SMTP],
+  timeoutSeconds: 30,
+  maxInstances: 2,
+  concurrency: 4,
+}, async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  if (req.method !== "POST") {
+    res.set("Allow", "POST");
+    return res.status(405).json({ sent: false });
+  }
+  if (!req.is("application/json")) return res.status(415).json({ sent: false });
+  if (req.rawBody?.length > MAX_BODY_BYTES) return res.status(413).json({ sent: false });
+
+  const submission = readSubmission(req.body);
+  if (!submission) return res.status(400).json({ sent: false });
+
+  const now = Date.now();
+  if (now >= windowEndsAt) {
+    windowEndsAt = now + WINDOW_MS;
+    attempts = 0;
+  }
+  if (attempts >= MAX_PER_WINDOW) {
+    res.set("Retry-After", String(Math.ceil((windowEndsAt - now) / 1000)));
+    return res.status(429).json({ sent: false });
+  }
+  attempts += 1;
+
+  try {
+    const { name, email, type, subject, message } = submission;
+    const { from, smtp } = getMailer();
+    const result = await smtp.sendMail({
+      from: { name: "Karnali Surkhet FC website", address: from },
+      to: RECIPIENT,
+      replyTo: { address: email },
+      subject: "[Website enquiry] " + subject,
+      text: ["Name: " + name, "Email: " + email, "Enquiry type: " + ENQUIRY_TYPES.get(type), "", message].join("\n"),
+    });
+    if (!result.accepted.includes(RECIPIENT)) throw new Error("Contact recipient declined");
+    return res.status(200).json({ sent: true });
+  } catch {
+    // Never log visitors' messages, addresses, or SMTP configuration.
+    console.error("Website contact email failed");
+    return res.status(503).json({ sent: false });
+  }
+});

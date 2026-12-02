@@ -109,6 +109,23 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline-offse
 
 .member-copy h1{font-size:clamp(44px,6vw,78px);line-height:.86;letter-spacing:-.08em;text-transform:uppercase;margin:15px 0}.member-copy h1 em{font-style:normal;color:var(--lime)}
 .academy-lead h1{font-size:clamp(35px,5vw,60px);line-height:.9;letter-spacing:-.08em;text-transform:uppercase;margin:25px 0}
+/* Contact form */
+.contact-form-card{margin-top:24px;background:#0b3023;color:var(--cream);border:1px solid #315344;border-radius:14px;padding:clamp(20px,4vw,36px)}
+.contact-form-card h2{margin:0 0 20px;font-size:clamp(24px,4vw,32px);line-height:1.2}
+.contact-form-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.contact-field{display:grid;gap:6px;font-size:14px;font-weight:700}
+.contact-field-wide{grid-column:1/-1}
+.contact-field input,.contact-field select,.contact-field textarea{width:100%;min-height:44px;padding:10px 14px;border:1px solid #557366;border-radius:10px;background:#061d16;color:inherit;color-scheme:dark;font:inherit}
+.contact-field textarea{min-height:110px;resize:vertical}
+.contact-field :is(input,select,textarea):focus-visible,.contact-submit:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.contact-submit{margin-top:16px;width:100%;min-height:48px;border:0;border-radius:10px;background:var(--lime);color:#10291d;font:inherit;font-weight:800;cursor:pointer}
+.contact-submit:hover:not(:disabled){background:#c4ed9b}
+.contact-submit:disabled{opacity:.65;cursor:default}
+.contact-form-note,.contact-form-status{margin:12px 0 0;color:#d1ded7;font-size:14px}
+.contact-form-note a{color:var(--lime)}
+.contact-form-status:empty{margin:0}
+.contact-form-status[data-state="error"],.contact-form-status[data-state="limited"]{color:#ffcfb9}
+@media(max-width:600px){.contact-form-fields{grid-template-columns:1fr}}
 </style>
 </head><body class="page-contact">
 
@@ -122,7 +139,40 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline-offse
 <a href="owners.html">Owners</a>
 </nav><button class="menu" id="menu" aria-expanded="false">MENU ☰</button></div></header>
 <main id="top">
-<section class="section" id="contact"><div class="wrap"><div class="section-head"><div><div class="label">Be part of the story</div><h1 class="title">Stand with<br><em>the Leopards.</em></h1></div><p class="sub">For supporter, media, commercial and community enquiries, contact the club team below.</p></div><div class="grid3"><article class="card"><div class="label">General enquiries</div><h2>Club administration</h2><p class="contact-detail">Email</p><p><a href="contact.html" data-r-href="moc.cftehkrusilanrak@nimda:otliam" data-r-text="moc.cftehkrusilanrak@nimda">Email the club</a></p><p><a class="btn alt contact-action" href="contact.html" data-r-href="moc.cftehkrusilanrak@nimda:otliam">Email the club ↗</a></p></article><article class="card"><div class="label">Primary contact</div><h2>Sabin Shrestha</h2><p class="contact-detail">Email</p><p><a href="contact.html" data-r-href="moc.liamtoh@001ahtserhsnibas:otliam" data-r-text="moc.liamtoh@001ahtserhsnibas">Email Sabin</a></p><p class="contact-detail">WhatsApp</p><p><a href="contact.html" data-r-href="49425910416/em.aw//:sptth" target="_blank" rel="noopener noreferrer" data-r-text="494 259 104 16+">WhatsApp Sabin</a></p><p><a class="btn alt contact-action" href="contact.html" data-r-href="moc.liamtoh@001ahtserhsnibas:otliam">Email Sabin ↗</a></p></article><article class="card"><div class="label">Club contact</div><h2>Sujit Basnet</h2><p class="contact-detail">Email</p><p><a href="contact.html" data-r-href="moc.liamtoh@tijustensab:otliam" data-r-text="moc.liamtoh@tijustensab">Email Sujit</a></p><p class="contact-detail">WhatsApp</p><p><a href="contact.html" data-r-href="07061440416/em.aw//:sptth" target="_blank" rel="noopener noreferrer" data-r-text="070 614 404 16+">WhatsApp Sujit</a></p><p><a class="btn alt contact-action" href="contact.html" data-r-href="moc.liamtoh@tijustensab:otliam">Email Sujit ↗</a></p></article></div></div></section>
+<section class="section" id="contact"><div class="wrap"><div class="section-head"><div><div class="label">Be part of the story</div><h1 class="title">Stand with<br><em>the Leopards.</em></h1></div><p class="sub">For supporter, media, commercial and community enquiries, contact the club team below.</p></div><div class="grid3"><article class="card"><div class="label">General enquiries</div><h2>Club administration</h2><p class="contact-detail">Email</p><p><a href="contact.html" data-r-href="moc.cftehkrusilanrak@nimda:otliam" data-r-text="moc.cftehkrusilanrak@nimda">Email the club</a></p><p><a class="btn alt contact-action" href="contact.html" data-r-href="moc.cftehkrusilanrak@nimda:otliam">Email the club ↗</a></p></article><article class="card"><div class="label">Primary contact</div><h2>Sabin Shrestha</h2><p class="contact-detail">Email</p><p><a href="contact.html" data-r-href="moc.liamtoh@001ahtserhsnibas:otliam" data-r-text="moc.liamtoh@001ahtserhsnibas">Email Sabin</a></p><p class="contact-detail">WhatsApp</p><p><a href="contact.html" data-r-href="49425910416/em.aw//:sptth" target="_blank" rel="noopener noreferrer" data-r-text="494 259 104 16+">WhatsApp Sabin</a></p><p><a class="btn alt contact-action" href="contact.html" data-r-href="moc.liamtoh@001ahtserhsnibas:otliam">Email Sabin ↗</a></p></article><article class="card"><div class="label">Club contact</div><h2>Sujit Basnet</h2><p class="contact-detail">Email</p><p><a href="contact.html" data-r-href="moc.liamtoh@tijustensab:otliam" data-r-text="moc.liamtoh@tijustensab">Email Sujit</a></p><p class="contact-detail">WhatsApp</p><p><a href="contact.html" data-r-href="07061440416/em.aw//:sptth" target="_blank" rel="noopener noreferrer" data-r-text="070 614 404 16+">WhatsApp Sujit</a></p><p><a class="btn alt contact-action" href="contact.html" data-r-href="moc.liamtoh@tijustensab:otliam">Email Sujit ↗</a></p></article></div>
+<article class="contact-form-card" aria-labelledby="contact-form-title">
+  <h2 id="contact-form-title">Send us a message</h2>
+  <form id="club-contact-form" action="/api/contact" method="post">
+    <div class="contact-form-fields">
+      <label class="contact-field"><span>Full name</span><input name="name" autocomplete="name" maxlength="100" required></label>
+      <label class="contact-field"><span>Email address</span><input type="email" name="email" autocomplete="email" maxlength="254" required></label>
+      <label class="contact-field contact-field-wide"><span>Enquiry type</span>
+        <select name="type" required>
+          <option value="" disabled selected>Select an enquiry type</option>
+          <option value="general">General enquiries</option>
+          <option value="supporter">Supporter enquiries</option>
+          <option value="media">Media</option>
+          <option value="partnership">Partnerships</option>
+          <option value="community">Community</option>
+        </select>
+      </label>
+      <label class="contact-field contact-field-wide"><span>Subject</span><input name="subject" maxlength="120" required></label>
+      <label class="contact-field contact-field-wide"><span>Message</span><textarea name="message" rows="5" maxlength="3000" required></textarea></label>
+    </div>
+    <div hidden><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <button class="contact-submit" type="submit" disabled>Send message</button>
+  </form>
+  <p id="contact-form-status" class="contact-form-status" role="status" aria-atomic="true"></p>
+  <p class="contact-form-note"><a href="privacy.html">Privacy notice</a></p>
+  <noscript><p class="contact-form-note"><a href="mailto:admin@karnalisurkhetfc.com">Email the club directly</a></p></noscript>
+  <div id="contact-form-messages" hidden>
+    <span data-state="sending">Sending your message…</span>
+    <span data-state="sent">Your message has been sent.</span>
+    <span data-state="error">We couldn’t send your message. Please try again or use the club administration email above.</span>
+    <span data-state="limited">Too many messages are being sent right now. Please try again in a minute.</span>
+  </div>
+</article>
+</div></section>
 </main>
 
 <footer><div class="wrap"><div class="foot"><div><div class="footbrand"><img src="crest-sm.webp" alt="" width="160" height="160" loading="lazy" decoding="async"><div><b>KARNALI SURKHET FC</b><div class="label" style="margin-top:5px">The Snow Leopards</div></div></div><p>Karnali ko shaan. Surkhet ko pahichaan.</p><p>From Karnali to the world.</p></div><div><h2>Explore the club</h2><div class="footlinks"><a href="club.html">Our club</a><a href="matches.html">Match centre</a><a href="history.html">Our story</a><a href="owners.html">Our owners</a></div></div><div><h2>Information</h2><div class="footlinks"><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Legal &amp; Terms</a></div></div></div><div class="copyright"><span>© <span id="year"></span> Karnali Surkhet FC</span><span>Surkhet · Karnali Province · Nepal</span></div></div></footer>
@@ -158,5 +208,6 @@ if(t&&!reduce){const h=t.innerHTML;t.innerHTML='<div class="tk">'+h+' ✦ '+h+' 
 (()=>{const m={club:'club',matches:'matches',owners:'owners',history:'history',contact:'contact'};
 const h=location.hash.slice(1);if(m[h]&&/(^|\/)(index\.html)?$/.test(location.pathname))location.replace(m[h]+'.html')})();
 </script>
-<script src="lang.js?v=20261202-owners"></script>
+<script src="contact-form.js?v=20261202-contact"></script>
+<script src="lang.js?v=20261202-contact"></script>
 </body></html>
