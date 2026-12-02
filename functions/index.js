@@ -59,7 +59,8 @@ function getMailer() {
 
 exports.sendContactMessage = onRequest({
   region: "us-central1",
-  invoker: "public",
+  // Public access is configured on the Cloud Run service for this function.
+  invoker: "private",
   secrets: [CONTACT_SMTP],
   timeoutSeconds: 30,
   maxInstances: 2,
