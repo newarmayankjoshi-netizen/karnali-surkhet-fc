@@ -46,3 +46,4 @@ Official website of Karnali Surkhet FC (The Snow Leopards), Surkhet, Karnali Pro
 10. **Test timing:** after a failed Cloudflare check the check re-runs and clears its message. Tests record every message shown instead of checking at one moment.
 11. **New agents and hooks in `.claude/` only load after restarting Claude Code** (or reopening the VS Code panel).
 12. **The review gate errs on the safe side:** a command containing the words "git push" or "firebase deploy" mid-way through quoted text (e.g. a commit message) is blocked even when it isn't a real push/deploy. Reword the text, or put scripts in a file. A test in `tests/review-gate.test.js` records this.
+13. **Full test runs can be flaky under load (3 Dec 2026):** 10 tests timed out during the pre-push run but passed when re-run alone. The suite now uses half the CPU, 10s per check and one retry; tests that pass only on retry show as "flaky" in the report: look into those rather than ignoring them.
