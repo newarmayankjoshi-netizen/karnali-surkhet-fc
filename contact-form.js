@@ -9,6 +9,13 @@
   let sending = false;
   let widgetId;
 
+  // Send an event to Google Analytics (contact.html defines gtag). If an ad
+  // blocker stops GA loading, the event is queued and never sent; that's fine.
+  // Never include name, email, subject or message: GA forbids personal data.
+  function track(name, params) {
+    if (typeof window.gtag === "function") window.gtag("event", name, params);
+  }
+
   function updateStatus(nextState) {
     state = nextState;
     const message = state ? messages.querySelector('[data-state="' + state + '"]') : null;
@@ -94,12 +101,15 @@
       if (response.ok && (await response.json()).sent === true) {
         form.reset();
         updateStatus("sent");
+        track("generate_lead", { form_id: form.id, enquiry_type: submission.type || "unknown" });
       } else {
         const statusByCode = { 403: "challenge", 409: "duplicate", 429: "limited" };
         updateStatus(statusByCode[response.status] ?? "error");
+        track("contact_form_error", { form_id: form.id, error_type: statusByCode[response.status] ?? "server_error" });
       }
     } catch {
       updateStatus("error");
+      track("contact_form_error", { form_id: form.id, error_type: "request_failed" });
     } finally {
       sending = false;
       token = "";
