@@ -44,7 +44,7 @@ test("pages have no inline scripts or inline event handlers (the security policy
 test("private files are never published", async ({ request }) => {
   for (const p of ["/.git/config", "/.git/HEAD", "/.gitignore", "/.firebaserc", "/firebase.json", "/package.json", "/package-lock.json",
     "/playwright.config.js", "/tests/server.js", "/functions/index.js", "/functions/.env.karnali-surkhet-fc-dbd7c", "/functions/package.json",
-    "/node_modules/@playwright/test/package.json", "/CLAUDE.md", "/.claude/settings.json", "/ASSET-LICENSE-NOTICE.txt", "/scripts/review-gate.js", "/.githooks/pre-push"]) {
+    "/node_modules/@playwright/test/package.json", "/CLAUDE.md", "/.claude/settings.json", "/.claude/agents/code-reviewer.md", "/.claude/review-approved.json", "/ASSET-LICENSE-NOTICE.txt", "/scripts/review-gate.js", "/.githooks/pre-push"]) {
     expect((await request.get(p)).status(), p).toBe(404);
   }
 });

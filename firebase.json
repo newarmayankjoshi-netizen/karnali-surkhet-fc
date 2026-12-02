@@ -9,6 +9,7 @@
       "private/**",
       "functions/**",
       "**/.*",
+      "**/.*/**",
       "**/node_modules/**",
       "kits.html",
       "members.html",

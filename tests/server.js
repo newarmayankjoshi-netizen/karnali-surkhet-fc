@@ -33,7 +33,10 @@ function globToRegExp(glob) {
   return new RegExp("^/?" + re + "$");
 }
 const ignored = config.ignore.map(globToRegExp);
-const isIgnored = rel => ignored.some(re => re.test(rel)) || rel.split("/").some(part => part.startsWith("."));
+// Match Firebase exactly: only the patterns in firebase.json hide files.
+// (Firebase's "**/.*" hides dot-files but NOT files inside dot-folders like
+// .claude/, so this must not add any extra hiding of its own.)
+const isIgnored = rel => ignored.some(re => re.test(rel));
 
 function headersFor(urlPath) {
   const out = {};

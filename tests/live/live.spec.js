@@ -35,7 +35,7 @@ test("real Google Analytics and Cloudflare scripts load on the contact page", as
 });
 
 test("private files are not published", async ({ request }) => {
-  for (const p of ["/.git/config", "/firebase.json", "/.firebaserc", "/package.json", "/functions/index.js", "/tests/server.js", "/CLAUDE.md", "/.claude/settings.json", "/playwright.config.js", "/scripts/review-gate.js"]) {
+  for (const p of ["/.git/config", "/firebase.json", "/.firebaserc", "/package.json", "/functions/index.js", "/tests/server.js", "/CLAUDE.md", "/.claude/settings.json", "/.claude/agents/code-reviewer.md", "/.claude/review-approved.json", "/.githooks/pre-push", "/playwright.config.js", "/scripts/review-gate.js"]) {
     expect((await request.get(p)).status(), p).toBe(404);
   }
 });
