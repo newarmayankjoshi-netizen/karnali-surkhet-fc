@@ -13,7 +13,18 @@
       "kits.html",
       "members.html",
       "academy.html",
-      "partners.html"
+      "partners.html",
+      "tests/**",
+      "scripts/**",
+      "package.json",
+      "package-lock.json",
+      "playwright.config.js",
+      "CLAUDE.md",
+      "README.md",
+      "**/*.log",
+      "logs/**",
+      "coverage/**",
+      "*.tgz"
     ],
     "headers": [
       {
@@ -21,7 +32,7 @@
         "headers": [
           {
             "key": "Content-Security-Policy",
-            "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' https://www.googletagmanager.com https://*.google-analytics.com https://*.google.com; upgrade-insecure-requests"
+            "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://www.googletagmanager.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://*.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://*.google.com; upgrade-insecure-requests"
           },
           {
             "key": "X-Content-Type-Options",
@@ -38,6 +49,10 @@
           {
             "key": "Permissions-Policy",
             "value": "camera=(), microphone=(), geolocation=()"
+          },
+          {
+            "key": "Cross-Origin-Opener-Policy",
+            "value": "same-origin"
           }
         ]
       },
@@ -58,9 +73,22 @@
             "value": "public, max-age=31536000, immutable"
           }
         ]
+      },
+      {
+        "source": "fonts/*.woff2",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
       }
     ],
     "rewrites": [
+      {
+        "source": "/.well-known/security.txt",
+        "destination": "/security.txt"
+      },
       {
         "source": "/api/contact",
         "function": {
@@ -75,6 +103,9 @@
           "region": "us-central1"
         }
       }
+    ],
+    "predeploy": [
+      "npm test"
     ]
   },
   "functions": {

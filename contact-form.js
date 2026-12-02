@@ -9,7 +9,7 @@
   let sending = false;
   let widgetId;
 
-  // Send an event to Google Analytics (contact.html defines gtag). If an ad
+  // Send an event to Google Analytics (prefs.js, loaded in <head>, defines gtag). If an ad
   // blocker stops GA loading, the event is queued and never sent; that's fine.
   // Never include name, email, subject or message: GA forbids personal data.
   function track(name, params) {

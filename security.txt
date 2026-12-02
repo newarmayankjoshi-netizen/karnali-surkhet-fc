@@ -1,0 +1,8 @@
+# Security contact for karnalisurkhetfc.com (RFC 9116)
+# If you have found a security problem with this website, please email us.
+# Please don't access data that isn't yours or disrupt the website.
+Contact: mailto:admin@karnalisurkhetfc.com
+Expires: 2027-12-01T00:00:00.000Z
+Preferred-Languages: en, ne
+Canonical: https://karnalisurkhetfc.com/.well-known/security.txt
+Policy: https://karnalisurkhetfc.com/terms.html

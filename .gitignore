@@ -67,3 +67,11 @@ node_modules/
 
 # dataconnect generated files
 .dataconnect
+
+# Automated test output
+tests/report/
+tests/results/
+# Code review approval stamp (local only)
+.claude/review-approved.json
+.claude/settings.local.json
+tests/results-live/

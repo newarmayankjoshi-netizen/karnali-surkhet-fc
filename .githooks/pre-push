@@ -1,0 +1,13 @@
+#!/bin/sh
+# Runs every automated test before anything is pushed to GitHub.
+# If any test fails, the push is cancelled.
+echo "Running automated tests before push (about 5 minutes)..."
+npm test --silent
+status=$?
+if [ $status -ne 0 ]; then
+  echo ""
+  echo "Push cancelled: automated tests failed. Fix them, then push again."
+  echo "See details with: npm run test:report"
+  exit 1
+fi
+echo "All tests passed."

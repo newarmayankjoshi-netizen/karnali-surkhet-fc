@@ -1,0 +1,48 @@
+# Karnali Surkhet FC website
+
+Official website of Karnali Surkhet FC (The Snow Leopards), Surkhet, Karnali Province, Nepal: https://karnalisurkhetfc.com
+
+- Static HTML pages in the repo root, served by **Firebase Hosting** (project `karnali-surkhet-fc-dbd7c`). Pages are English with Nepali translations in `lang.js` (keys = the exact English text).
+- Contact form: `contact.html` + `contact-form.js` → `/api/contact` → Cloud Function in `functions/` (Cloudflare Turnstile, rate limits, email via SMTP to admin@karnalisurkhetfc.com).
+- Google Analytics + EU/UK cookie consent: `prefs.js` (loaded first in every page's `<head>`). Page scripts: `site.js`, `club.js`, `nav.js`.
+- DNS is at Spaceship (not Cloudflare). Domain email is Google Workspace.
+- `kits.html`, `members.html`, `academy.html`, `partners.html` exist but are **not deployed** (see `hosting.ignore` in `firebase.json`).
+
+## Required workflow (every change)
+
+1. Make the change.
+2. **Tests**: use the `test-engineer` agent to add/update tests for any new page or feature, then run `npm test`. See `tests/README.md`.
+3. **Code review**: use the `code-reviewer` agent. It records approval with `node scripts/review-gate.js approve` only when no important problems remain. **Any change after approval needs a new review.**
+4. Commit, then push and deploy. These are enforced:
+   - Claude Code hook (`.claude/settings.json`) blocks `git push` / `firebase deploy` without a current review approval.
+   - `.githooks/pre-push` runs `npm test` before every push; `firebase.json` `predeploy` runs `npm test` before every deploy.
+5. **Before deploying**: `git fetch` and `git status` to make sure local code matches GitHub (see lesson 1). Deploy only from code that's on GitHub.
+6. **After deploying**: `npm run test:live` against the real site.
+7. **Record lessons**: when something new is learned (a mistake, a gotcha, a decision), add it to "Lessons learned" below in the same change.
+
+## Rules
+
+- Never send personal data (names, emails, messages, phone numbers) to Google Analytics or logs.
+- No inline `<script>`, `onclick=` or `javascript:` links: the Content Security Policy blocks them. Put code in `.js` files.
+- When a `.js` file changes, bump its `?v=` in **every** HTML page that loads it (`lang.js` is cached for a year).
+- New visible English text needs a Nepali translation in `lang.js`; removed text: remove its translation.
+- New cookies, data collection or third-party services must be added to `privacy.html` (English + Nepali) and to the CSP in `firebase.json`.
+- New files that must not be public: add them to `hosting.ignore` in `firebase.json` (dotfiles are already excluded).
+- Use root paths (`/file.js`) in `404.html`: it's served for missing URLs at any depth.
+- Publishing a person's photo or contact details needs their written consent (Sabin Shrestha and Sujit Basnet have given it).
+- Privacy notice promises: enquiry emails deleted 2 years after last reply; requests answered within 30 days. Update "Last updated" dates on `privacy.html`/`terms.html` when changing them.
+
+## Lessons learned
+
+1. **Live site ≠ GitHub (2 Dec 2026).** Someone deployed from another computer with code that wasn't pushed (the Cloudflare Turnstile check). A deploy from the GitHub copy wiped it out and could have broken the contact form. → Always compare local code with GitHub (and, if unsure, the live site) before deploying; everyone pushes to GitHub before deploying.
+2. **Windows line endings.** Some files use CRLF. Search-and-replace scripts must handle `\r\n`, or use the Edit tool.
+3. **Firebase `"**/.*"` ignore also hid `/.well-known/`.** `security.txt` is served from the root and mapped to `/.well-known/security.txt` with a rewrite instead of loosening the dotfile rule.
+4. **Relative script paths break on the 404 page** at deep URLs (e.g. `/news/2026/x`). Use root paths there.
+5. **Ad blockers block files named `analytics.js`**, so the consent code lives in `prefs.js`, and the Cookie settings button hides itself if it's blocked.
+6. **Loading Google Fonts sends visitors' IPs to Google** (ruled a GDPR breach in Germany). The Nepali font is self-hosted in `fonts/`.
+7. **Google Analytics "Recent events" takes up to 24-48 hours** to list a new event; Realtime shows it in minutes. Key events are marked with the star in Admin → Events.
+8. **Firebase CLI isn't installed globally**; use `npx --yes firebase-tools@latest ...`. Python isn't installed; use Node for scripts.
+9. **`$RESOURCE_DIR` doesn't expand on Windows** in Firebase predeploy commands; use plain commands run from the project folder.
+10. **Test timing:** after a failed Cloudflare check the check re-runs and clears its message. Tests record every message shown instead of checking at one moment.
+11. **New agents and hooks in `.claude/` only load after restarting Claude Code** (or reopening the VS Code panel).
+12. **The review gate errs on the safe side:** a command containing the words "git push" or "firebase deploy" mid-way through quoted text (e.g. a commit message) is blocked even when it isn't a real push/deploy. Reword the text, or put scripts in a file. A test in `tests/review-gate.test.js` records this.

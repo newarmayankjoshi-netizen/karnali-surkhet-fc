@@ -1,0 +1,3 @@
+const menu=document.getElementById('menu'),links=document.getElementById('links');menu.addEventListener('click',()=>{let open=links.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.textContent=window.__ksfcGetMenuLabel?window.__ksfcGetMenuLabel(open):open?'CLOSE ×':'MENU ☰'});links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{links.classList.remove('open');menu.setAttribute('aria-expanded','false')}));document.getElementById('year').textContent=new Date().getFullYear();
+// If prefs.js was blocked (some ad blockers do this), hide the button it powers.
+const cookieSettings=document.getElementById('cookie-settings');if(cookieSettings&&!window.ksfcConsent)cookieSettings.hidden=true;
