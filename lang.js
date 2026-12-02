@@ -331,6 +331,12 @@
       .nav>.menu{padding:8px 9px;font-size:11px}
       .links{left:0;right:0;width:100%}
     }
+    @media(max-width:359px){
+      .nav>.brand{gap:7px}
+      .nav>.brand img{width:36px;height:36px}
+      .brand strong{letter-spacing:.02em;line-height:1.3;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+      .brand small{letter-spacing:.08em}
+    }
     .lang{background:transparent;color:var(--lime);border:1px solid var(--lime);padding:9px 14px;font:inherit;font-size:11px;font-weight:900;letter-spacing:.08em;cursor:pointer;transition:.2s}
     .lang:hover{background:var(--lime);color:#10291d}
     .ticker{position:relative}

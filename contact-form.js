@@ -23,6 +23,18 @@
     status.dataset.state = state;
   }
 
+  // The result appears below the send button, which can be at the very bottom
+  // of the screen. Bring it into view, but only if it's hidden and the visitor
+  // is still looking at the form (not if they've scrolled elsewhere meanwhile).
+  function revealStatus() {
+    if (!status.scrollIntoView || !status.getBoundingClientRect || !form.getBoundingClientRect) return;
+    const box = status.getBoundingClientRect();
+    const formBox = form.getBoundingClientRect();
+    const hidden = box.bottom > window.innerHeight || box.top < 0;
+    const formOnScreen = formBox.bottom > 0 && formBox.top < window.innerHeight;
+    if (hidden && formOnScreen) status.scrollIntoView({ block: "nearest" });
+  }
+
   function syncButton() {
     button.disabled = sending || !token;
   }
@@ -115,6 +127,7 @@
       token = "";
       syncButton();
       form.removeAttribute("aria-busy");
+      revealStatus();
       window.turnstile.reset(widgetId);
     }
   });
