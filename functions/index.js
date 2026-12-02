@@ -1,8 +1,21 @@
 const { onRequest } = require("firebase-functions/v2/https");
-const { defineJsonSecret } = require("firebase-functions/params");
+const { defineJsonSecret, defineSecret, defineString } = require("firebase-functions/params");
+const { initializeApp } = require("firebase-admin/app");
+const { getFirestore } = require("firebase-admin/firestore");
 const nodemailer = require("nodemailer");
+const { isTurnstileToken, verifyTurnstile, reserveContactAttempt } = require("./contact-protection");
+
+initializeApp();
 
 const CONTACT_SMTP = defineJsonSecret("CONTACT_SMTP");
+const TURNSTILE_SECRET = defineSecret("CONTACT_TURNSTILE_SECRET");
+const TURNSTILE_SITE_KEY = defineString("CONTACT_TURNSTILE_SITE_KEY");
+const TURNSTILE_HOSTNAMES = new Set([
+  "karnalisurkhetfc.com",
+  "www.karnalisurkhetfc.com",
+  "karnali-surkhet-fc-dbd7c.web.app",
+  "karnali-surkhet-fc-dbd7c.firebaseapp.com",
+]);
 const RECIPIENT = "admin@karnalisurkhetfc.com";
 const ENQUIRY_TYPES = new Map([
   ["general", "General enquiries"],
@@ -13,24 +26,31 @@ const ENQUIRY_TYPES = new Map([
 ]);
 const EMAIL = /^[^\s<>,;:@()\\"]+@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$/i;
 const HEADER_CONTROL = /[\x00-\x1f\x7f]/;
+const MESSAGE_CONTROL = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/;
 const MAX_BODY_BYTES = 16 * 1024;
 const WINDOW_MS = 60_000;
 const MAX_PER_WINDOW = 20;
 
-// Cap mail attempts per warm instance in addition to the instance limit.
+// Bound Siteverify traffic on each warm instance before checking the shared mail limits.
 let windowEndsAt = 0;
 let attempts = 0;
 let mailer;
 
 function readSubmission(body) {
-  if (!body || typeof body !== "object") return null;
+  if (!body || typeof body !== "object" || Array.isArray(body)) return null;
   const { name, email, type, subject, message, website } = body;
   if (![name, email, type, subject, message].every(value => typeof value === "string")) return null;
   if (website !== undefined && website !== "") return null;
   if (name.length > 100 || email.length > 254 || subject.length > 120 || message.length > 3000) return null;
-  if ([name, email, subject].some(value => HEADER_CONTROL.test(value))) return null;
+  if ([name, email, subject].some(value => HEADER_CONTROL.test(value)) || MESSAGE_CONTROL.test(message)) return null;
   if (!name.trim() || !EMAIL.test(email.trim()) || !ENQUIRY_TYPES.has(type) || !subject.trim() || !message.trim()) return null;
-  return { name: name.trim(), email: email.trim(), type, subject: subject.trim(), message: message.trim() };
+  return {
+    name: name.trim().normalize("NFC"),
+    email: email.trim(),
+    type,
+    subject: subject.trim().normalize("NFC"),
+    message: message.trim().replace(/\r\n?/g, "\n").normalize("NFC"),
+  };
 }
 
 function getMailer() {
@@ -61,12 +81,21 @@ exports.sendContactMessage = onRequest({
   region: "us-central1",
   // Public access is configured on the Cloud Run service for this function.
   invoker: "private",
-  secrets: [CONTACT_SMTP],
+  secrets: [CONTACT_SMTP, TURNSTILE_SECRET],
   timeoutSeconds: 30,
   maxInstances: 2,
   concurrency: 4,
 }, async (req, res) => {
   res.set("Cache-Control", "no-store");
+  if (req.path === "/api/contact/config") {
+    if (req.method !== "GET") {
+      res.set("Allow", "GET");
+      return res.status(405).json({ sent: false });
+    }
+    const siteKey = TURNSTILE_SITE_KEY.value();
+    if (!siteKey) return res.status(503).json({ sent: false });
+    return res.json({ siteKey });
+  }
   if (req.method !== "POST") {
     res.set("Allow", "POST");
     return res.status(405).json({ sent: false });
@@ -76,6 +105,9 @@ exports.sendContactMessage = onRequest({
 
   const submission = readSubmission(req.body);
   if (!submission) return res.status(400).json({ sent: false });
+
+  const { turnstileToken } = req.body;
+  if (!isTurnstileToken(turnstileToken)) return res.status(403).json({ sent: false, code: "verification" });
 
   const now = Date.now();
   if (now >= windowEndsAt) {
@@ -87,6 +119,26 @@ exports.sendContactMessage = onRequest({
     return res.status(429).json({ sent: false });
   }
   attempts += 1;
+
+  try {
+    const secret = TURNSTILE_SECRET.value();
+    if (!secret) throw new Error("Turnstile secret is unavailable");
+    if (!await verifyTurnstile(turnstileToken, secret, TURNSTILE_HOSTNAMES)) {
+      return res.status(403).json({ sent: false, code: "verification" });
+    }
+
+    const reservation = await reserveContactAttempt(getFirestore(), secret, submission, turnstileToken);
+    if (reservation.status === "duplicate") {
+      return res.status(409).json({ sent: false, code: "duplicate" });
+    }
+    if (reservation.status === "limited") {
+      res.set("Retry-After", String(reservation.retryAfter));
+      return res.status(429).json({ sent: false });
+    }
+  } catch {
+    console.error("Website contact verification or rate limiter unavailable");
+    return res.status(503).json({ sent: false });
+  }
 
   try {
     const { name, email, type, subject, message } = submission;

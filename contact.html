@@ -118,6 +118,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline-offse
 .contact-field input,.contact-field select,.contact-field textarea{width:100%;min-height:44px;padding:10px 14px;border:1px solid #557366;border-radius:10px;background:#061d16;color:inherit;color-scheme:dark;font:inherit}
 .contact-field textarea{min-height:110px;resize:vertical}
 .contact-field :is(input,select,textarea):focus-visible,.contact-submit:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.contact-verification{margin-top:16px;max-width:100%}
 .contact-submit{margin-top:16px;width:100%;min-height:48px;border:0;border-radius:10px;background:var(--lime);color:#10291d;font:inherit;font-weight:800;cursor:pointer}
 .contact-submit:hover:not(:disabled){background:#c4ed9b}
 .contact-submit:disabled{opacity:.65;cursor:default}
@@ -160,16 +161,21 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline-offse
       <label class="contact-field contact-field-wide"><span>Message</span><textarea name="message" rows="5" maxlength="3000" required></textarea></label>
     </div>
     <div hidden><label>Website<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <div id="contact-verification" class="contact-verification"></div>
     <button class="contact-submit" type="submit" disabled>Send message</button>
   </form>
   <p id="contact-form-status" class="contact-form-status" role="status" aria-atomic="true"></p>
   <p class="contact-form-note"><a href="privacy.html">Privacy notice</a></p>
   <noscript><p class="contact-form-note"><a href="mailto:admin@karnalisurkhetfc.com">Email the club directly</a></p></noscript>
   <div id="contact-form-messages" hidden>
+    <span data-state="loading">Loading the spam check…</span>
+    <span data-state="challenge">Complete the spam check to send your message.</span>
+    <span data-state="unavailable">The spam check is unavailable. Refresh the page or use the club administration email above.</span>
+    <span data-state="duplicate">This enquiry was submitted recently. If it is urgent, use the club administration email above.</span>
     <span data-state="sending">Sending your message…</span>
     <span data-state="sent">Your message has been sent.</span>
     <span data-state="error">We couldn’t send your message. Please try again or use the club administration email above.</span>
-    <span data-state="limited">Too many messages are being sent right now. Please try again in a minute.</span>
+    <span data-state="limited">Too many messages have been submitted recently. Please wait up to 10 minutes and try again.</span>
   </div>
 </article>
 </div></section>
@@ -208,6 +214,6 @@ if(t&&!reduce){const h=t.innerHTML;t.innerHTML='<div class="tk">'+h+' ✦ '+h+' 
 (()=>{const m={club:'club',matches:'matches',owners:'owners',history:'history',contact:'contact'};
 const h=location.hash.slice(1);if(m[h]&&/(^|\/)(index\.html)?$/.test(location.pathname))location.replace(m[h]+'.html')})();
 </script>
-<script src="contact-form.js?v=20261202-contact"></script>
-<script src="lang.js?v=20261202-contact"></script>
+<script src="contact-form.js?v=20261202-turnstile"></script>
+<script src="lang.js?v=20261202-turnstile"></script>
 </body></html>

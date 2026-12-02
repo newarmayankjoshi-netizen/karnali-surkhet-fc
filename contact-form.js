@@ -1,9 +1,13 @@
 (() => {
   const form = document.getElementById("club-contact-form");
   const button = form.querySelector('button[type="submit"]');
+  const widget = document.getElementById("contact-verification");
   const status = document.getElementById("contact-form-status");
   const messages = document.getElementById("contact-form-messages");
   let state = "";
+  let token = "";
+  let sending = false;
+  let widgetId;
 
   function updateStatus(nextState) {
     state = nextState;
@@ -12,12 +16,72 @@
     status.dataset.state = state;
   }
 
+  function syncButton() {
+    button.disabled = sending || !token;
+  }
+
+  function loseToken() {
+    token = "";
+    syncButton();
+    if (!sending && ["", "loading", "challenge"].includes(state)) updateStatus("challenge");
+  }
+
+  function loadTurnstile() {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+      script.async = true;
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+  }
+
+  async function initVerification() {
+    updateStatus("loading");
+    try {
+      const response = await fetch("/api/contact/config", {
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(8_000),
+      });
+      if (!response.ok) throw new Error("Turnstile configuration unavailable");
+      const { siteKey } = await response.json();
+      if (typeof siteKey !== "string" || !siteKey) throw new Error("Missing Turnstile site key");
+      await loadTurnstile();
+      widgetId = window.turnstile.render(widget, {
+        sitekey: siteKey,
+        action: "contact_submit",
+        theme: "dark",
+        size: widget.clientWidth < 300 ? "compact" : "flexible",
+        "response-field": false,
+        callback(value) {
+          token = value;
+          syncButton();
+          if (!sending && ["loading", "challenge", "unavailable"].includes(state)) updateStatus("");
+        },
+        "expired-callback": loseToken,
+        "timeout-callback": loseToken,
+        "error-callback"() {
+          loseToken();
+          if (!sending && state === "challenge") updateStatus("unavailable");
+          return true;
+        },
+      });
+      if (state === "loading") updateStatus("challenge");
+    } catch {
+      updateStatus("unavailable");
+    }
+  }
+
   document.addEventListener("ksfc:lang-applied", () => updateStatus(state));
   form.addEventListener("submit", async event => {
     event.preventDefault();
-    if (button.disabled) return;
-    const submission = Object.fromEntries(new FormData(form));
-    button.disabled = true;
+    if (button.disabled || !token) return;
+
+    const submission = { ...Object.fromEntries(new FormData(form)), turnstileToken: token };
+    sending = true;
+    token = "";
+    syncButton();
     form.setAttribute("aria-busy", "true");
     updateStatus("sending");
 
@@ -27,19 +91,23 @@
         headers: { "Content-Type": "application/json", Accept: "application/json" },
         body: JSON.stringify(submission),
       });
-      if (!response.ok || (await response.json()).sent !== true) {
-        updateStatus(response.status === 429 ? "limited" : "error");
-        return;
+      if (response.ok && (await response.json()).sent === true) {
+        form.reset();
+        updateStatus("sent");
+      } else {
+        const statusByCode = { 403: "challenge", 409: "duplicate", 429: "limited" };
+        updateStatus(statusByCode[response.status] ?? "error");
       }
-      form.reset();
-      updateStatus("sent");
     } catch {
       updateStatus("error");
     } finally {
-      button.disabled = false;
+      sending = false;
+      token = "";
+      syncButton();
       form.removeAttribute("aria-busy");
+      window.turnstile.reset(widgetId);
     }
   });
 
-  button.disabled = false;
+  initVerification();
 })();
