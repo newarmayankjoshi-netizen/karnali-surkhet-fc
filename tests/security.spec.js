@@ -35,9 +35,19 @@ test("security policy blocks inline scripts and only allows known outside servic
 
 test("pages have no inline scripts or inline event handlers (the security policy would block them)", () => {
   for (const [file, s] of Object.entries(html)) {
-    expect(s.match(/<script(?![^>]*\bsrc=)[^>]*>/g), `${file} inline <script>`).toBeNull();
+    // JSON-LD (type="application/ld+json") is a data block for search engines, not code, so the policy allows it.
+    expect(s.match(/<script(?![^>]*\bsrc=)(?![^>]*\btype=["']application\/ld\+json["'])[^>]*>/g), `${file} inline <script>`).toBeNull();
     expect(s.match(/\son[a-z]+\s*=\s*["']/gi), `${file} onclick= style handlers`).toBeNull();
     expect(s, `${file} javascript: links`).not.toMatch(/href=["']javascript:/i);
+  }
+});
+
+test("structured data (JSON-LD) blocks are valid JSON and contain no code", () => {
+  for (const [file, s] of Object.entries(html)) {
+    for (const [, body] of s.matchAll(/<script[^>]*\btype=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/g)) {
+      expect(() => JSON.parse(body), `${file} JSON-LD is not valid JSON`).not.toThrow();
+      expect(body, `${file} JSON-LD must not close the script early`).not.toMatch(/<\/?script/i);
+    }
   }
 });
 
@@ -69,8 +79,13 @@ test("no page loads Google Fonts or other unexpected outside services", () => {
   const sources = [...Object.values(html), fs.readFileSync(path.join(ROOT, "lang.js"), "utf8"), fs.readFileSync(path.join(ROOT, "prefs.js"), "utf8")].join("\n");
   expect(sources).not.toMatch(/fonts\.googleapis\.com|fonts\.gstatic\.com/);
   const external = new Set([...sources.matchAll(/(?:src|href)=["'](https?:\/\/[^/"']+)/g)].map(m => m[1]));
-  const allowed = ["https://www.googletagmanager.com", "https://challenges.cloudflare.com", "https://commons.wikimedia.org", "https://creativecommons.org", "https://karnalisurkhetfc.com"];
+  const allowed = ["https://www.googletagmanager.com", "https://challenges.cloudflare.com", "https://commons.wikimedia.org", "https://creativecommons.org", "https://karnalisurkhetfc.com",
+    // Plain links to the club's social media pages (nothing is loaded from them).
+    "https://www.facebook.com", "https://www.instagram.com"];
   expect([...external].filter(o => !allowed.includes(o))).toEqual([]);
+  // Social media is linked only: no Facebook/Instagram scripts, pixels, embeds or images that would track visitors.
+  expect(sources).not.toMatch(/src=["']https?:\/\/[^"']*(facebook|instagram|fbcdn|connect\.facebook)/i);
+  expect(csp).not.toMatch(/facebook|instagram|fbcdn/i);
 });
 
 test("every page loads prefs.js (analytics + consent) exactly once, first in <head>", () => {

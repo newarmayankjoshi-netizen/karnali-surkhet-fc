@@ -30,8 +30,9 @@ npm --prefix functions install
 | `navigation.spec.js` | Mobile menu, language switching, 404 page on deep links |
 | `contact.spec.js` | Contact form: Cloudflare check, sending, every error message, Google Analytics events, no personal data sent to Google |
 | `consent.spec.js` | Google Analytics setup on every page, EU/UK consent banner by time zone, accept/decline remembered, Cookie settings button, declining removes existing Google Analytics cookies |
-| `accessibility-and-legal.spec.js` | WCAG 2.2 AA (axe) on every page in both languages; privacy notice and terms contain what the law requires; legal pages fully translated |
-| `security.spec.js` | Security headers, strict Content Security Policy, no inline scripts, private files never published, security.txt valid, no unexpected outside services, self-hosted font |
+| `accessibility-and-legal.spec.js` | WCAG 2.2 AA (axe) on every page in both languages; privacy notice and terms contain what the law requires (incl. Facebook/Instagram/Meta links, English + Nepali, matching Last updated dates); legal pages fully translated |
+| `social.spec.js` | Facebook/Instagram links in every page footer and on the contact page (address, new tab, screen reader names, Nepali, fits small phones, each link only as wide as its icon and name); club details for search engines (JSON-LD) |
+| `security.spec.js` | Security headers, strict Content Security Policy, no inline scripts (JSON-LD data allowed and must be valid), private files never published, security.txt valid, no unexpected outside services, self-hosted font |
 | `review-gate.test.js` | (plain Node, `npm run test:gate`) the code review hook blocks real pushes/deploys but not commands that only mention them |
 | `live/live.spec.js` | (`npm run test:live`) the real deployed site |
 | `functions/test/` | Contact form server: input checks, Cloudflare verification, rate limits |

@@ -34,6 +34,32 @@ test.describe("legal pages", () => {
     }
   });
 
+  test("privacy notice explains the Facebook and Instagram links and that Meta's privacy practices apply", async ({ page }) => {
+    await open(page, "privacy.html");
+    const section = page.locator("main h2", { hasText: "Links to other sites" }).locator("xpath=following-sibling::p[contains(., 'Facebook')][1]");
+    await expect(section).toHaveText("This website links to the club's Facebook and Instagram pages. Nothing is loaded from Facebook or Instagram while you browse this website. If you open those links, Meta's privacy practices apply.");
+    const text = await page.locator("main").innerText();
+    for (const required of [/Facebook/, /Instagram/, /Meta's privacy practices/, /Nothing is loaded from Facebook or Instagram/]) {
+      expect(text, `privacy notice should mention ${required}`).toMatch(required);
+    }
+  });
+
+  test("privacy notice explains the Facebook and Instagram links in Nepali", async ({ page }) => {
+    await open(page, "privacy.html", "ne");
+    const main = page.locator("main");
+    await expect(main.getByText("यो वेबसाइटमा क्लबको फेसबुक र इन्स्टाग्राम पेजका लिङ्क छन्। यो वेबसाइट हेर्दा फेसबुक वा इन्स्टाग्रामबाट केही पनि लोड हुँदैन। ती लिङ्क खोलेमा मेटाको गोपनीयता अभ्यास लागू हुन्छ।", { exact: true })).toBeVisible();
+    // The English sentence must be gone once translated.
+    await expect(main.getByText("Meta's privacy practices apply")).toHaveCount(0);
+  });
+
+  test("privacy notice shows the same last updated date in English and Nepali", async ({ page }) => {
+    await open(page, "privacy.html");
+    const [, day, year] = (await page.locator("main").innerText()).match(/Last updated: (\d{1,2}) \w+ (\d{4})/);
+    const nepaliDigits = s => s.replace(/\d/g, d => "०१२३४५६७८९"[d]);
+    await open(page, "privacy.html", "ne");
+    await expect(page.locator("main")).toContainText(new RegExp(`अन्तिम अद्यावधिक: ${nepaliDigits(day)} \\S+ ${nepaliDigits(year)}।`));
+  });
+
   test("terms name the operator and governing law", async ({ page }) => {
     await open(page, "terms.html");
     const text = await page.locator("main").innerText();
