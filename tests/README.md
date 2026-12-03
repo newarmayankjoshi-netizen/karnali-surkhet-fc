@@ -33,6 +33,9 @@ npm --prefix functions install
 | `accessibility-and-legal.spec.js` | WCAG 2.2 AA (axe) on every page in both languages; privacy notice and terms contain what the law requires (incl. Facebook/Instagram/Meta links, English + Nepali, matching Last updated dates); legal pages fully translated |
 | `social.spec.js` | Facebook/Instagram links in every page footer and on the contact page (address, new tab, screen reader names, Nepali, fits small phones, each link only as wide as its icon and name); club details for search engines (JSON-LD) |
 | `security.spec.js` | Security headers, strict Content Security Policy, no inline scripts (JSON-LD data allowed and must be valid), private files never published, security.txt valid, no unexpected outside services, self-hosted font |
+| `countdown.spec.js` | League kick-off countdown on the Matches page: exact days/hours/minutes/seconds for a given moment (fake clock), counts to midnight Nepal time whatever the visitor's time zone, ticking, the "under way" message after kick-off, Nepali digits and Bikram Sambat date, language switching, screen reader timer, kick-off date still shown without JavaScript, fits small phones, `countdown.js` loaded only on Matches and published |
+| `news.spec.js` | News list (newest first, featured card, category filters with `?category=`, empty message, works without JavaScript), article pages (content, English/Nepali switch incl. title/date/photo description, share links, search/social preview details and JSON-LD, nothing missing from the `/news/` subfolder, fits phones), `share` Google Analytics event (not counted as a contact click), News link in every header/footer, news pages published and `news-src/` not, sitemap entries |
+| `build-news.test.js` | (plain Node, `npm run test:news-build`) the news build: generated pages are up to date (`build-news.js --check`), every bad-article case is refused without writing anything, Markdown subset, each template builds once filled in. Runs on a temporary copy, never the real files |
 | `review-gate.test.js` | (plain Node, `npm run test:gate`) the code review hook blocks real pushes/deploys but not commands that only mention them |
 | `live/live.spec.js` | (`npm run test:live`) the real deployed site |
 | `functions/test/` | Contact form server: input checks, Cloudflare verification, rate limits |
@@ -47,6 +50,7 @@ Every test also fails if the page throws a JavaScript error or the browser block
 
 ## Adding tests
 
+- **New news article**: add it to `news-src/articles/` and run `npm run build:news` (see `news-src/README.md`); the build adds it to `sitemap.xml`, so it is tested like any page.
 - **New page**: add it to `sitemap.xml`. It's then tested automatically on every device and in both languages.
 - **New feature**: add a `*.spec.js` file here using `const { test, expect, open } = require("./helpers")`.
 - See failures in detail: `npm run test:report`.

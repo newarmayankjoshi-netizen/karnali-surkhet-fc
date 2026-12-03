@@ -6,6 +6,7 @@ Official website of Karnali Surkhet FC (The Snow Leopards), Surkhet, Karnali Pro
 - Contact form: `contact.html` + `contact-form.js` → `/api/contact` → Cloud Function in `functions/` (Cloudflare Turnstile, rate limits, email via SMTP to admin@karnalisurkhetfc.com).
 - Google Analytics + EU/UK cookie consent: `prefs.js` (loaded first in every page's `<head>`). Page scripts: `site.js`, `club.js`, `nav.js`.
 - DNS is at Spaceship (not Cloudflare). Domain email is Google Workspace.
+- **News**: articles are Markdown files in `news-src/articles/` (format and templates: `news-src/README.md`). `npm run build:news` generates `news.html`, `news/<slug>.html` and the news entries in `sitemap.xml`, copying the page shell from `matches.html`. Never edit the generated files by hand. `news-src/` is not published.
 - `kits.html`, `members.html`, `academy.html`, `partners.html` exist but are **not deployed** (see `hosting.ignore` in `firebase.json`).
 
 ## Required workflow (every change)
@@ -24,7 +25,7 @@ Official website of Karnali Surkhet FC (The Snow Leopards), Surkhet, Karnali Pro
 
 - Never send personal data (names, emails, messages, phone numbers) to Google Analytics or logs.
 - No inline `<script>`, `onclick=` or `javascript:` links: the Content Security Policy blocks them. Put code in `.js` files.
-- When a `.js` file changes, bump its `?v=` in **every** HTML page that loads it (`lang.js` is cached for a year).
+- When a `.js` file changes, bump its `?v=` in **every** HTML page that loads it (`lang.js` is cached for a year). Then run `npm run build:news` so the news pages pick up the change too (a test fails if they're out of date). The same applies after any header, footer or `matches.html` change.
 - New visible English text needs a Nepali translation in `lang.js`; removed text: remove its translation.
 - New cookies, data collection or third-party services must be added to `privacy.html` (English + Nepali) and to the CSP in `firebase.json`.
 - New files that must not be public: add them to `hosting.ignore` in `firebase.json` (dotfiles are already excluded).
@@ -53,3 +54,4 @@ Official website of Karnali Surkhet FC (The Snow Leopards), Surkhet, Karnali Pro
 17. **The pre-push test hook was silently skipped on Mac (4 Dec 2026).** `.githooks/pre-push` had been committed without the "executable" flag (Windows doesn't record it), so git printed a hint and pushed without running tests. Fixed with `git update-index --chmod=+x .githooks/pre-push`. → If a push finishes instantly with an "ignored hook" hint, the tests did not run.
 18. **`lang.js` is cached for a year even in local previews (4 Dec 2026).** `tests/server.js` sends the same `immutable` header as Firebase, so after changing a translation a browser kept showing the old text, even on refresh. → Bump `lang.js?v=` on every page after each translation change, also during previews.
 19. **Nepali dates use Bikram Sambat (4 Dec 2026).** In Nepali mode, dates are shown in BS (e.g. 13 February 2027 = २०८३ फागुन १ गते). Check each conversion against Hamro Patro (hamropatro.com); don't calculate it.
+20. **Share buttons must not count as contacts (4 Dec 2026).** `prefs.js` counts every `wa.me` link click as a WhatsApp contact, so news share buttons (`a.share-link`) send a separate GA `share` event instead. Any new share or WhatsApp link that isn't a real contact needs the same treatment.

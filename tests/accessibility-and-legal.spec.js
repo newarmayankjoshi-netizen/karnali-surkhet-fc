@@ -44,6 +44,14 @@ test.describe("legal pages", () => {
     }
   });
 
+  test("privacy notice says Google Analytics records which news share button is used, in English and Nepali", async ({ page }) => {
+    await open(page, "privacy.html");
+    await expect(page.locator("main")).toContainText("which share button is used on a news article");
+    await open(page, "privacy.html", "ne");
+    await expect(page.locator("main")).toContainText("समाचार लेखमा कुन सेयर बटन प्रयोग भयो");
+    await expect(page.locator("main")).not.toContainText("share button");
+  });
+
   test("privacy notice explains the Facebook and Instagram links in Nepali", async ({ page }) => {
     await open(page, "privacy.html", "ne");
     const main = page.locator("main");

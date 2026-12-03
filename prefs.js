@@ -33,7 +33,17 @@
 
   // Count email and WhatsApp clicks on any page. Only the method, whether it
   // was the club address, and the page are sent, never the address itself.
+  // News share buttons are counted as "share" (which button, which article), not as contacts.
   document.addEventListener("click", e => {
+    const share = e.target.closest && e.target.closest("a.share-link");
+    if (share) {
+      gtag("event", "share", {
+        method: share.dataset.share,
+        content_type: "article",
+        item_id: location.pathname.replace(/^\/|\.html$/g, ""),
+      });
+      return;
+    }
     const link = e.target.closest && e.target.closest('a[href^="mailto:"], a[href^="https://wa.me/"]');
     if (!link) return;
     const email = link.href.indexOf("mailto:") === 0;

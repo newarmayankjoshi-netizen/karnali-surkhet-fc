@@ -54,7 +54,8 @@ test("structured data (JSON-LD) blocks are valid JSON and contain no code", () =
 test("private files are never published", async ({ request }) => {
   for (const p of ["/.git/config", "/.git/HEAD", "/.gitignore", "/.firebaserc", "/firebase.json", "/package.json", "/package-lock.json",
     "/playwright.config.js", "/tests/server.js", "/functions/index.js", "/functions/.env.karnali-surkhet-fc-dbd7c", "/functions/package.json",
-    "/node_modules/@playwright/test/package.json", "/CLAUDE.md", "/.claude/settings.json", "/.claude/agents/code-reviewer.md", "/.claude/review-approved.json", "/ASSET-LICENSE-NOTICE.txt", "/scripts/review-gate.js", "/.githooks/pre-push"]) {
+    "/node_modules/@playwright/test/package.json", "/CLAUDE.md", "/.claude/settings.json", "/.claude/agents/code-reviewer.md", "/.claude/review-approved.json", "/ASSET-LICENSE-NOTICE.txt", "/scripts/review-gate.js", "/.githooks/pre-push",
+    "/scripts/build-news.js", "/news-src/README.md", "/news-src/templates/player-signing.md"]) {
     expect((await request.get(p)).status(), p).toBe(404);
   }
 });
@@ -63,7 +64,7 @@ test("log files, test coverage and package archives would never be published", (
   for (const f of ["npm-debug.log", "firebase-debug.log", "functions/firebase-debug.log", "logs/x.log", "coverage/index.html", "a.tgz"]) {
     expect(isIgnored(f), f).toBe(true);
   }
-  for (const f of ["index.html", "prefs.js", "fonts/OFL.txt", "sitemap.xml"]) expect(isIgnored(f), f).toBe(false);
+  for (const f of ["index.html", "prefs.js", "fonts/OFL.txt", "sitemap.xml", "news.html", "news/a-new-era-for-football-in-karnali.html", "img/news/share-default.jpg"]) expect(isIgnored(f), f).toBe(false);
 });
 
 test("security.txt is published and not expired", async ({ request }) => {
@@ -81,11 +82,15 @@ test("no page loads Google Fonts or other unexpected outside services", () => {
   const external = new Set([...sources.matchAll(/(?:src|href)=["'](https?:\/\/[^/"']+)/g)].map(m => m[1]));
   const allowed = ["https://www.googletagmanager.com", "https://challenges.cloudflare.com", "https://commons.wikimedia.org", "https://creativecommons.org", "https://karnalisurkhetfc.com",
     // Plain links to the club's social media pages (nothing is loaded from them).
-    "https://www.facebook.com", "https://www.instagram.com"];
+    "https://www.facebook.com", "https://www.instagram.com",
+    // News share buttons: plain links to WhatsApp's share page (Facebook's sharer is on www.facebook.com above).
+    "https://wa.me"];
   expect([...external].filter(o => !allowed.includes(o))).toEqual([]);
   // Social media is linked only: no Facebook/Instagram scripts, pixels, embeds or images that would track visitors.
   expect(sources).not.toMatch(/src=["']https?:\/\/[^"']*(facebook|instagram|fbcdn|connect\.facebook)/i);
   expect(csp).not.toMatch(/facebook|instagram|fbcdn/i);
+  expect(sources, "WhatsApp is only linked to, never loaded").not.toMatch(/src=["']https?:\/\/[^"']*(wa\.me|whatsapp)/i);
+  expect(csp).not.toMatch(/wa\.me|whatsapp/i);
 });
 
 test("every page loads prefs.js (analytics + consent) exactly once, first in <head>", () => {

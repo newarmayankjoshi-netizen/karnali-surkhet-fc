@@ -1,11 +1,15 @@
 /* lang.js: English / Nepali toggle for Karnali Surkhet FC */
 (() => {
   const NAV_DELAY_MS = 10;
-  const PAUSED_PAGES = new Set(["kits.html", "members.html", "academy.html", "partners.html", "news.html"]);
+  const PAUSED_PAGES = new Set(["kits.html", "members.html", "academy.html", "partners.html"]);
   const NE = {
     // Navigation and common
     "Home":"गृहपृष्ठ","Club":"क्लब","Matches":"खेलहरू","Kits":"जर्सी","Membership":"सदस्यता",
-    "Academy":"एकेडेमी","News":"समाचार","Contact":"सम्पर्क","Partners":"साझेदार","Owners":"संचालकहरू",
+    "Academy":"एकेडेमी","News":"समाचार","Contact":"सम्पर्क","Partners":"साझेदार",
+    // News
+    "Club news":"क्लब समाचार","Latest":"ताजा","news.":"समाचार।","Announcements, signings and updates from Karnali Surkhet FC.":"कर्णाली सुर्खेत एफसीका घोषणा, खेलाडी अनुबन्ध र अद्यावधिकहरू।",
+    "Filter by category":"वर्गअनुसार छान्नुहोस्","All":"सबै","Club announcements":"क्लब घोषणा","Players":"खेलाडी","Coaching staff":"प्रशिक्षक टोली",
+    "Read article":"पूरा पढ्नुहोस्","No articles in this category yet.":"यस वर्गमा अहिलेसम्म कुनै लेख छैन।","← All news":"← सबै समाचार","Share this article":"यो लेख सेयर गर्नुहोस्","Owners":"संचालकहरू",
     "Join the Leopards ↗":"लेपर्ड परिवारमा सामेल हुनुहोस् ↗","MENU ☰":"मेनु ☰","CLOSE ×":"बन्द ×",
     "KARNALI SURKHET FC":"कर्णाली सुर्खेत एफसी","Karnali Surkhet FC":"कर्णाली सुर्खेत एफसी",
     "THE SNOW LEOPARDS":"स्नो लेपर्ड्स","The Snow Leopards":"स्नो लेपर्ड्स",
@@ -170,7 +174,7 @@
     "Language preference":"भाषा रोजाइ",
     "Hosting and technical information":"होस्टिङ र प्राविधिक जानकारी","Firebase Hosting may process standard technical information such as IP address, browser type, requested page, and timestamps to deliver and protect the website. These logs are handled by Google/Firebase under its own terms and privacy practices.":"वेबसाइट सञ्चालन र सुरक्षा गर्न Firebase Hosting ले आईपी ठेगाना, ब्राउजर प्रकार, माग गरिएको पृष्ठ र समयजस्ता मानक प्राविधिक जानकारी प्रशोधन गर्न सक्छ। यी लगहरू Google/Firebase का आफ्नै सर्त र गोपनीयता अभ्यासअनुसार व्यवस्थापन हुन्छन्।",
     "Fonts":"फन्ट",
-    "Cookies and third-party services":"कुकी र तेस्रो पक्षका सेवा","Google Analytics may use cookies to measure visits and interactions across this website. It records clicks on email or WhatsApp links and, on the contact page, whether an enquiry was sent or failed and the enquiry type you chose. Your name, email address, subject and message are never sent to Google Analytics. Google processes this information under its privacy practices. You can manage cookies through your browser settings.":"यो वेबसाइटका भ्रमण र अन्तरक्रिया मापन गर्न Google Analytics ले कुकीहरू प्रयोग गर्न सक्छ। यसले इमेल वा WhatsApp लिङ्कमा गरिएका क्लिकहरू र सम्पर्क पृष्ठमा सोधपुछ पठाइयो वा असफल भयो र तपाईंले छानेको सोधपुछको प्रकार रेकर्ड गर्छ। तपाईंको नाम, इमेल ठेगाना, विषय र सन्देश कहिल्यै Google Analytics मा पठाइँदैन। Google ले आफ्ना गोपनीयता अभ्यासअनुसार यो जानकारी प्रशोधन गर्छ। कुकीहरू आफ्नो ब्राउजरको सेटिङबाट व्यवस्थापन गर्न सक्नुहुन्छ।",
+    "Cookies and third-party services":"कुकी र तेस्रो पक्षका सेवा","Google Analytics may use cookies to measure visits and interactions across this website. It records clicks on email or WhatsApp links, which share button is used on a news article and, on the contact page, whether an enquiry was sent or failed and the enquiry type you chose. Your name, email address, subject and message are never sent to Google Analytics. Google processes this information under its privacy practices. You can manage cookies through your browser settings.":"यो वेबसाइटका भ्रमण र अन्तरक्रिया मापन गर्न Google Analytics ले कुकीहरू प्रयोग गर्न सक्छ। यसले इमेल वा WhatsApp लिङ्कमा गरिएका क्लिकहरू, समाचार लेखमा कुन सेयर बटन प्रयोग भयो, र सम्पर्क पृष्ठमा सोधपुछ पठाइयो वा असफल भयो र तपाईंले छानेको सोधपुछको प्रकार रेकर्ड गर्छ। तपाईंको नाम, इमेल ठेगाना, विषय र सन्देश कहिल्यै Google Analytics मा पठाइँदैन। Google ले आफ्ना गोपनीयता अभ्यासअनुसार यो जानकारी प्रशोधन गर्छ। कुकीहरू आफ्नो ब्राउजरको सेटिङबाट व्यवस्थापन गर्न सक्नुहुन्छ।",
     "Visitors from the European Union, the United Kingdom and Switzerland are asked before analytics cookies are used. Anyone can change their choice at any time.":"युरोपेली संघ, बेलायत र स्विट्जरल्यान्डका आगन्तुकहरूलाई एनालिटिक्स कुकी प्रयोग गर्नुअघि सोधिन्छ। जोसुकैले जुनसुकै बेला आफ्नो छनोट बदल्न सक्नुहुन्छ।",
     "Cookie settings":"कुकी सेटिङ",
     "This website is run by Karnali Surkhet FC, Surkhet, Karnali Province, Nepal. The club is responsible for the personal information described in this notice. You can contact us using the details at the end of this notice.":"यो वेबसाइट कर्णाली सुर्खेत एफसी, सुर्खेत, कर्णाली प्रदेश, नेपालले सञ्चालन गर्छ। यस सूचनामा उल्लेख गरिएका व्यक्तिगत जानकारीको जिम्मेवारी क्लबको हो। यस सूचनाको अन्त्यमा दिइएको विवरणमार्फत हामीलाई सम्पर्क गर्न सक्नुहुन्छ।",
@@ -554,9 +558,16 @@
       node.nodeValue = lang === "ne" ? orig.replace(orig.trim(), NE[orig.trim()]) : orig;
     });
     document.documentElement.lang = lang;
-    document.title = lang === "ne" && NE[originalMeta.title] ? NE[originalMeta.title] : originalMeta.title;
+    // Pages with both languages written out (news articles) show the block for the current language.
+    document.querySelectorAll("[data-lang-only]").forEach((el) => { el.hidden = el.dataset.langOnly !== lang; });
+    document.querySelectorAll("img[data-alt-ne]").forEach((img) => {
+      if (img.dataset.altEn === undefined) img.dataset.altEn = img.alt;
+      img.alt = lang === "ne" ? img.dataset.altNe : img.dataset.altEn;
+    });
+    const pageNe = (name) => document.querySelector(`meta[name="${name}"]`)?.getAttribute("content") || "";
+    document.title = lang === "ne" ? NE[originalMeta.title] || pageNe("ksfc-title-ne") || originalMeta.title : originalMeta.title;
     const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) metaDesc.setAttribute("content", lang === "ne" && NE[originalMeta.description] ? NE[originalMeta.description] : originalMeta.description);
+    if (metaDesc) metaDesc.setAttribute("content", lang === "ne" ? NE[originalMeta.description] || pageNe("ksfc-description-ne") || originalMeta.description : originalMeta.description);
     const ogTitle = document.querySelector('meta[property="og:title"]');
     if (ogTitle) ogTitle.setAttribute("content", lang === "ne" && NE[originalMeta.ogTitle] ? NE[originalMeta.ogTitle] : originalMeta.ogTitle);
     const ogDesc = document.querySelector('meta[property="og:description"]');

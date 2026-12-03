@@ -17,6 +17,7 @@
       "partners.html",
       "tests/**",
       "scripts/**",
+      "news-src/**",
       "package.json",
       "package-lock.json",
       "playwright.config.js",
