@@ -49,7 +49,9 @@
     "Venue, ticketing and supporter information will be added when available.":"स्थल, टिकट र समर्थकसम्बन्धी जानकारी उपलब्ध भएपछि थपिनेछ।",
     "Fixtures pending.":"खेल तालिका प्रतिक्षामा।","Details soon.":"विवरण चाँडै।",
     "Our first set of matches is not finalised yet. Official fixtures, kick-off times and venues will be published here as soon as they are confirmed.":"हाम्रो पहिलो खेल तालिका अझै अन्तिम भएको छैन। आधिकारिक तालिका, खेल सुरु हुने समय र स्थल पुष्टि हुनेबित्तिकै यहाँ प्रकाशित गरिनेछ।",
-    "Status":"स्थिति","Calendar in progress":"तालिका तयार हुँदैछ","League and cup dates are being finalised with organisers.":"लिग र कपका मितिहरू आयोजकसँग मिलाएर अन्तिम बनाइँदै छन्।",
+    "Status":"स्थिति","Calendar in progress":"तालिका तयार हुँदैछ","The league starts on 13 February 2027. Fixture dates, kick-off times and venues are being finalised with organisers.":"लिग २०८३ फागुन १ गते (१३ फेब्रुअरी २०२७) देखि सुरु हुँदैछ। खेलका मिति, सुरु हुने समय र स्थान आयोजकसँग मिलाएर अन्तिम बनाइँदै छन्।",
+    "League kick-off":"लिगको सुरुवात","13 February 2027":"२०८३ फागुन १ गते","Days":"दिन","Hours":"घण्टा","Minutes":"मिनेट","Seconds":"सेकेन्ड",
+    "The league is under way.":"लिग सुरु भइसकेको छ।",
     "Updates":"अपडेट","Where to check":"कहाँ हेर्ने","Follow this page and our news section for confirmed schedule announcements.":"पुष्टि भएका तालिका सूचनाका लागि यो पृष्ठ र हाम्रो समाचार खण्ड हेर्नुहोस्।",
     "Supporters":"समर्थकहरू","Plan your visit":"तपाईंको भ्रमण योजना बनाउनुहोस्","Ticketing and matchday guidance will be added once each fixture is locked.":"हरेक खेल तय भएपछि टिकट र खेल-दिवस मार्गदर्शन थपिनेछ।",
     // Kits
