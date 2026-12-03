@@ -91,6 +91,32 @@ function markdown(src, name) {
   return out.join("\n");
 }
 
+// Width and height of a PNG, JPEG or WebP file, read from its header, so pages can reserve the right space.
+function imageSize(rel) {
+  const b = fs.readFileSync(path.join(ROOT, rel));
+  try { return readSize(b); } catch (e) { /* a cut-off file: fall through to the clear error below */ }
+  fail(`${rel}: can't read the image size (use PNG, JPEG or WebP)`);
+}
+function readSize(b) {
+  if (b.toString("ascii", 1, 4) === "PNG") return [b.readUInt32BE(16), b.readUInt32BE(20)];
+  if (b.toString("ascii", 0, 4) === "RIFF" && b.toString("ascii", 8, 12) === "WEBP") {
+    const kind = b.toString("ascii", 12, 16);
+    if (kind === "VP8 ") return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+    if (kind === "VP8L") { const v = b.readUInt32LE(21); return [(v & 0x3fff) + 1, ((v >> 14) & 0x3fff) + 1]; }
+    if (kind === "VP8X") return [b.readUIntLE(24, 3) + 1, b.readUIntLE(27, 3) + 1];
+  }
+  if (b[0] === 0xff && b[1] === 0xd8) {
+    for (let i = 2; i + 9 < b.length;) {
+      if (b[i] !== 0xff) { i++; continue; }
+      const marker = b[i + 1];
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)];
+      i += 2 + b.readUInt16BE(i + 2);
+    }
+  }
+  throw new Error("unknown format");
+}
+const sizeAttrs = (rel) => { const [w, h] = imageSize(rel); return `width="${w}" height="${h}"`; };
+
 const enDate = (iso) => { const [y, m, d] = iso.split("-").map(Number); return `${d} ${MONTHS[m - 1]} ${y}`; };
 const both = (tag, en, ne, cls = "") => {
   const c = cls ? ` class="${cls}"` : "";
@@ -140,7 +166,7 @@ function card(a, i) {
   const img = a.image || "/crest.webp";
   return `<article class="news-card${i === 0 ? " news-featured" : ""}" data-category="${a.category}">` +
     `<a class="news-card-link" href="news/${a.slug}.html">` +
-    `<div class="news-card-media"><img src="${img.slice(1)}" alt="" width="640" height="640" loading="${i === 0 ? "eager" : "lazy"}" decoding="async"></div>` +
+    `<div class="news-card-media"><img src="${img.slice(1)}" alt="" ${sizeAttrs(img)} loading="${i === 0 ? "eager" : "lazy"}" decoding="async"></div>` +
     `<div class="news-card-body"><div class="label news-meta"><span>${CATEGORIES[a.category]}</span> · ${dateHtml(a)}</div>` +
     both("h2", esc(a.title), esc(a.title_ne)) +
     both("p", esc(a.summary), esc(a.summary_ne), "news-summary") +
@@ -178,7 +204,7 @@ function articlePage(sh, a) {
   const wa = `https://wa.me/?text=${encodeURIComponent(`${a.title} ${url}`)}`;
   const newTab = '<span class="sr-only"> (opens in a new tab)</span>';
   const figure = a.image
-    ? `<figure class="news-figure"><img src="${a.image}" alt="${esc(a.image_alt)}" data-alt-ne="${esc(a.image_alt_ne)}" loading="eager" decoding="async"></figure>`
+    ? `<figure class="news-figure"><img src="${a.image}" alt="${esc(a.image_alt)}" data-alt-ne="${esc(a.image_alt_ne)}" ${sizeAttrs(a.image)} loading="eager" decoding="async"></figure>`
     : "";
   const ld = {
     "@context": "https://schema.org",
@@ -260,4 +286,4 @@ function main() {
 }
 
 if (require.main === module) main();
-module.exports = { build, markdown, parseArticle };
+module.exports = { build, markdown, parseArticle, imageSize };

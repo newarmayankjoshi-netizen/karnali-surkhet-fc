@@ -75,4 +75,22 @@ test.describe("legal pages", () => {
     expect(text).toMatch(/governed by the laws of Nepal/i);
     expect(text).toMatch(/Last updated: \d{1,2} \w+ \d{4}/);
   });
+
+  test("the sitemap tells search engines about the latest change to the privacy notice and terms", ({}, testInfo) => {
+    test.skip(!isDesktopChrome(testInfo), "file check runs once");
+    const fs = require("node:fs");
+    const path = require("node:path");
+    const { ROOT } = require("./helpers");
+    const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+    const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    for (const file of ["privacy.html", "terms.html"]) {
+      const [, d, month, y] = fs.readFileSync(path.join(ROOT, file), "utf8").match(/Last updated: (\d{1,2}) (\w+) (\d{4})/);
+      expect(MONTHS, file).toContain(month);
+      const updated = `${y}-${String(MONTHS.indexOf(month) + 1).padStart(2, "0")}-${d.padStart(2, "0")}`;
+      const lastmod = sitemap.match(new RegExp(`<loc>https://karnalisurkhetfc\\.com/${file.replace(".", "\\.")}</loc><lastmod>([\\d-]+)</lastmod>`));
+      expect(lastmod, `${file} is in the sitemap`).toBeTruthy();
+      expect(lastmod[1] >= updated, `${file}: sitemap lastmod ${lastmod[1]} should not be older than "Last updated" ${updated}`).toBe(true);
+    }
+    expect(sitemap).toContain("<loc>https://karnalisurkhetfc.com/privacy.html</loc><lastmod>2026-12-04</lastmod>");
+  });
 });

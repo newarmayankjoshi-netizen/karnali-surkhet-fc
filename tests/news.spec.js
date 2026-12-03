@@ -5,7 +5,7 @@
 const { test, expect, PAGES, ROOT, open, isDesktopChrome } = require("./helpers");
 const fs = require("node:fs");
 const path = require("node:path");
-const { parseArticle } = require("../scripts/build-news.js");
+const { parseArticle, imageSize } = require("../scripts/build-news.js");
 const { isIgnored } = require("./server");
 
 const SITE = "https://karnalisurkhetfc.com";
@@ -47,6 +47,22 @@ function jpegSize(file) {
   throw new Error("not a JPEG: " + file);
 }
 
+/** An image's width/height attributes, the picture's real size, and the box it is shown in. */
+const sizes = img => img.evaluate(i => ({
+  attrs: [Number(i.getAttribute("width")), Number(i.getAttribute("height"))],
+  natural: [i.naturalWidth, i.naturalHeight],
+  box: [i.getBoundingClientRect().width, i.getBoundingClientRect().height],
+}));
+
+/** Checks the img's width/height attributes are the loaded picture's real size, and it is shown unstretched. */
+async function expectRealSize(img, what) {
+  await img.scrollIntoViewIfNeeded();
+  await expect.poll(() => img.evaluate(i => i.complete && i.naturalWidth), what).toBeGreaterThan(0);
+  const { attrs, natural, box } = await sizes(img);
+  expect(attrs, `${what}: width/height attributes = picture size`).toEqual(natural);
+  expect(box[0] / box[1], `${what}: shown in the picture's proportions`).toBeCloseTo(natural[0] / natural[1], 1);
+}
+
 // ---- News list -----------------------------------------------------------------
 
 test.describe("news list", () => {
@@ -76,6 +92,11 @@ test.describe("news list", () => {
       await img.scrollIntoViewIfNeeded();
       await expect.poll(() => img.evaluate(i => i.complete && i.naturalWidth)).toBeGreaterThan(0);
     }
+  });
+
+  test("each card photo reserves exactly its picture's size, so the list doesn't jump while it loads", async ({ page }) => {
+    await open(page, "news.html");
+    for (const [i, a] of ARTICLES.entries()) await expectRealSize(cards(page).nth(i).locator(".news-card-media img"), a.slug);
   });
 
   test("clicking a card opens the article", async ({ page }) => {
@@ -254,6 +275,19 @@ test.describe("article page", () => {
     await expect(img).toHaveAttribute("alt", FIRST.image_alt_ne);
     await page.locator(".lang").first().click();
     await expect(img).toHaveAttribute("alt", FIRST.image_alt);
+  });
+
+  test("every article photo reserves exactly its picture's size, so the text doesn't jump while it loads", async ({ page }) => {
+    const withPhoto = ARTICLES.filter(a => a.image);
+    expect(withPhoto.length).toBeGreaterThan(0);
+    for (const a of withPhoto) {
+      await open(page, `news/${a.slug}.html`);
+      await expectRealSize(page.locator("figure.news-figure img"), a.slug);
+    }
+    // The poster is known to be 1092 × 1440.
+    await open(page, FIRST_FILE);
+    await expect(page.locator("figure.news-figure img")).toHaveAttribute("width", "1092");
+    await expect(page.locator("figure.news-figure img")).toHaveAttribute("height", "1440");
   });
 
   test("switching to Nepali swaps headline, summary, text, date, page title and description, and back again", async ({ page }) => {
@@ -480,6 +514,26 @@ test.describe("publishing", () => {
     for (const f of ["/img/news/share-default.jpg", ...ARTICLES.map(a => a.share_image).filter(Boolean)]) {
       expect(f).toMatch(/\.(jpe?g|png)$/);
       expect(jpegSize(path.join(ROOT, f)), f).toEqual({ width: 1200, height: 630 });
+    }
+  });
+
+  test("the news build reads the same size as the browser for every picture on the site", async ({ page }) => {
+    const pictures = [];
+    const walk = dir => {
+      for (const e of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
+        const rel = path.posix.join(dir, e.name);
+        if (e.isDirectory() && dir === "" ? /^(img|fonts)$/.test(e.name) : e.isDirectory()) walk(rel);
+        else if (e.isFile() && /\.(png|jpe?g|webp)$/i.test(e.name)) pictures.push("/" + rel);
+      }
+    };
+    walk("");
+    expect(pictures).toEqual(expect.arrayContaining(["/crest.webp", "/crest-sm.webp", "/favicon.png", "/img/news/share-default.jpg", "/img/surkhet-clock-tower-800.webp", "/img/news/a-new-era-poster.webp"]));
+    await open(page, "news.html");
+    for (const rel of pictures) {
+      const decoded = await page.evaluate(src => new Promise((ok, no) => {
+        const i = new Image(); i.onload = () => ok([i.naturalWidth, i.naturalHeight]); i.onerror = () => no(new Error("can't load " + src)); i.src = src;
+      }), rel);
+      expect(imageSize(rel), rel).toEqual(decoded);
     }
   });
 

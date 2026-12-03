@@ -10,7 +10,7 @@ const { spawnSync } = require("node:child_process");
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
-const { markdown } = require("../scripts/build-news.js");
+const { markdown, imageSize } = require("../scripts/build-news.js");
 
 const ROOT = path.join(__dirname, "..");
 const SCRIPT = path.join(ROOT, "scripts", "build-news.js");
@@ -34,7 +34,7 @@ function tempSite(articles) {
   temps.push(dir);
   for (const d of ["scripts", "news-src/articles", "img/news"]) fs.mkdirSync(path.join(dir, d), { recursive: true });
   fs.copyFileSync(SCRIPT, path.join(dir, "scripts", "build-news.js"));
-  for (const f of ["matches.html", "sitemap.xml", "img/news/share-default.jpg"]) fs.copyFileSync(path.join(ROOT, f), path.join(dir, f));
+  for (const f of ["matches.html", "sitemap.xml", "img/news/share-default.jpg", "crest.webp"]) fs.copyFileSync(path.join(ROOT, f), path.join(dir, f));
   for (const [name, text] of Object.entries(articles)) fs.writeFileSync(path.join(dir, "news-src", "articles", name), text);
   return dir;
 }
@@ -240,4 +240,152 @@ describe("templates", () => {
       assert.match(read(dir, "sitemap.xml"), new RegExp(`/news/${pages[0].replace(".", "\\.")}<`));
     });
   }
+});
+
+// ---- Image sizes ---------------------------------------------------------------
+// Cards and article photos carry the picture's real width and height (read by
+// imageSize from the file's header) so the page doesn't jump while it loads.
+
+/** A WebP file header of the given kind ("VP8 " lossy, "VP8L" lossless, "VP8X" extended) for a width × height picture. */
+function webpHeader(kind, width, height) {
+  const b = Buffer.alloc(40);
+  b.write("RIFF", 0, "ascii"); b.writeUInt32LE(32, 4); b.write("WEBP", 8, "ascii"); b.write(kind, 12, "ascii"); b.writeUInt32LE(20, 16);
+  if (kind === "VP8 ") {
+    b.set([0x9d, 0x01, 0x2a], 23);
+    b.writeUInt16LE(width | 0x4000, 26); b.writeUInt16LE(height | 0x8000, 28); // top 2 bits = upscaling hint, not part of the size
+  } else if (kind === "VP8L") {
+    b[20] = 0x2f;
+    b.writeUInt32LE(((width - 1) | ((height - 1) << 14) | (1 << 28)) >>> 0, 21); // + "has alpha" bit
+  } else {
+    b[20] = 0x10; // alpha flag
+    b.writeUIntLE(width - 1, 24, 3); b.writeUIntLE(height - 1, 27, 3);
+  }
+  return b;
+}
+
+/** A minimal JPEG header: segments before the frame header (SOFn) that gives the size. */
+function jpegHeader(sof, width, height, { before = [] } = {}) {
+  const seg = (marker, body) => { const h = Buffer.from([0xff, marker, 0, 0]); h.writeUInt16BE(body.length + 2, 2); return Buffer.concat([h, body]); };
+  const frame = Buffer.alloc(15); frame[0] = 8; frame.writeUInt16BE(height, 1); frame.writeUInt16BE(width, 3); frame[5] = 3;
+  return Buffer.concat([Buffer.from([0xff, 0xd8]), ...before.map(([m, body]) => seg(m, body)), seg(sof, frame), Buffer.from([0xff, 0xd9])]);
+}
+
+/** A temporary site whose build script reads pictures from it; returns imageSize for that folder. */
+function imageSite(files) {
+  const dir = tempSite({});
+  for (const [rel, data] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
+    fs.writeFileSync(path.join(dir, rel), data);
+  }
+  return { dir, imageSize: require(path.join(dir, "scripts", "build-news.js")).imageSize };
+}
+
+const hasTool = (cmd) => spawnSync(cmd, ["-version"], { encoding: "utf8" }).status === 0;
+
+describe("image sizes (imageSize)", () => {
+  // Expected values are the files' known sizes (checked with an image viewer); news.spec.js also
+  // compares imageSize with what the browser decodes for every picture on the site.
+  const known = {
+    "/crest.webp": [640, 640], "/crest-sm.webp": [160, 160], "/favicon.png": [48, 48],
+    "/img/news/share-default.jpg": [1200, 630], "/img/news/a-new-era-share.jpg": [1200, 630],
+    "/img/surkhet-clock-tower-800.webp": [800, 600], "/img/news/a-new-era-poster.webp": [1092, 1440],
+  };
+  for (const [rel, size] of Object.entries(known)) {
+    test(`reads ${rel} as ${size.join(" × ")}`, () => assert.deepStrictEqual(imageSize(rel), size));
+  }
+
+  test("reads lossy, lossless and extended WebP headers, including the largest sizes", () => {
+    const { imageSize: size } = imageSite({
+      "img/lossy.webp": webpHeader("VP8 ", 301, 157), "img/lossy-max.webp": webpHeader("VP8 ", 16383, 16383),
+      "img/lossless.webp": webpHeader("VP8L", 301, 157), "img/lossless-max.webp": webpHeader("VP8L", 16384, 16384),
+      "img/extended.webp": webpHeader("VP8X", 301, 157), "img/extended-big.webp": webpHeader("VP8X", 20000, 1),
+    });
+    assert.deepStrictEqual(size("/img/lossy.webp"), [301, 157]);
+    assert.deepStrictEqual(size("/img/lossy-max.webp"), [16383, 16383]);
+    assert.deepStrictEqual(size("/img/lossless.webp"), [301, 157]);
+    assert.deepStrictEqual(size("/img/lossless-max.webp"), [16384, 16384]);
+    assert.deepStrictEqual(size("/img/extended.webp"), [301, 157]);
+    assert.deepStrictEqual(size("/img/extended-big.webp"), [20000, 1]);
+  });
+
+  test("reads baseline and progressive JPEGs, skipping the segments before the size (incl. Huffman tables)", () => {
+    const exif = Buffer.concat([Buffer.from("Exif\0\0"), Buffer.alloc(200, 0xff)]); // 0xff bytes inside a segment must not be read as markers
+    const { imageSize: size } = imageSite({
+      "img/baseline.jpg": jpegHeader(0xc0, 640, 480, { before: [[0xe0, Buffer.from("JFIF\0")], [0xe1, exif], [0xc4, Buffer.alloc(20)]] }),
+      "img/progressive.jpeg": jpegHeader(0xc2, 300, 1000, { before: [[0xdb, Buffer.alloc(65)], [0xc4, Buffer.alloc(30)], [0xcc, Buffer.alloc(4)]] }),
+    });
+    assert.deepStrictEqual(size("/img/baseline.jpg"), [640, 480]);
+    assert.deepStrictEqual(size("/img/progressive.jpeg"), [300, 1000]);
+  });
+
+  test("reads WebP files made by the real encoder (lossless, and extended with metadata)", (t) => {
+    if (!hasTool("cwebp") || !hasTool("webpmux")) return t.skip("cwebp/webpmux not installed");
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ksfc-webp-"));
+    temps.push(dir);
+    const out = (f) => path.join(dir, f);
+    const ok = (cmd, args) => assert.strictEqual(spawnSync(cmd, args, { encoding: "utf8" }).status, 0, `${cmd} ${args.join(" ")}`);
+    ok("cwebp", ["-quiet", "-lossless", "-resize", "301", "157", path.join(ROOT, "favicon.png"), "-o", out("lossless.webp")]);
+    ok("cwebp", ["-quiet", "-q", "50", "-resize", "301", "157", path.join(ROOT, "favicon.png"), "-o", out("lossy.webp")]);
+    fs.writeFileSync(out("exif.bin"), "Exif\0\0test");
+    ok("webpmux", ["-set", "exif", out("exif.bin"), out("lossy.webp"), "-o", out("extended.webp")]);
+    const kinds = { "lossless.webp": "VP8L", "lossy.webp": "VP8 ", "extended.webp": "VP8X" };
+    const files = {};
+    for (const [f, kind] of Object.entries(kinds)) {
+      const data = fs.readFileSync(out(f));
+      assert.strictEqual(data.toString("ascii", 12, 16), kind, `${f} is a ${kind} WebP`);
+      files[`img/${f}`] = data;
+    }
+    const { imageSize: size } = imageSite(files);
+    for (const f of Object.keys(kinds)) assert.deepStrictEqual(size(`/img/${f}`), [301, 157], f);
+  });
+
+  test("refuses files it can't read, with a clear message", () => {
+    const { imageSize: size } = imageSite({
+      "img/anim.gif": Buffer.from("GIF89a\x10\x00\x10\x00", "latin1"),
+      "img/drawing.svg": '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>',
+      "img/empty.png": Buffer.alloc(0),
+      "img/riff-wav.webp": Buffer.concat([Buffer.from("RIFF\0\0\0\0WAVEfmt "), Buffer.alloc(30)]),
+      "img/webp-unknown-chunk.webp": Buffer.concat([Buffer.from("RIFF\0\0\0\0WEBPALPH"), Buffer.alloc(30)]),
+      "img/jpeg-no-size.jpg": jpegHeader(0xc4, 1, 1).subarray(0, 30), // only a Huffman table, no frame header
+    });
+    for (const f of ["anim.gif", "drawing.svg", "empty.png", "riff-wav.webp", "webp-unknown-chunk.webp", "jpeg-no-size.jpg"]) {
+      assert.throws(() => size(`/img/${f}`), new RegExp(`/img/${f.replace(".", "\\.")}: can't read the image size \\(use PNG, JPEG or WebP\\)`), f);
+    }
+  });
+});
+
+describe("image sizes in the built pages", () => {
+  test("the card and the article photo carry the picture's real width and height", () => {
+    const dir = tempSite({ "a.md": article({ image: "/img/news/share-default.jpg", image_alt: "x", image_alt_ne: "x" }) });
+    assert.strictEqual(run(dir).status, 0);
+    assert.match(read(dir, "news.html"), /<img src="img\/news\/share-default\.jpg" alt="" width="1200" height="630" /);
+    assert.match(read(dir, "news/test-article.html"), /<figure class="news-figure"><img src="\/img\/news\/share-default\.jpg" [^>]* width="1200" height="630" /);
+  });
+
+  test("a lossless or extended WebP photo gets its size too", () => {
+    for (const kind of ["VP8L", "VP8X"]) {
+      const dir = tempSite({ "a.md": article({ image: "/img/news/photo.webp", image_alt: "x", image_alt_ne: "x" }) });
+      fs.writeFileSync(path.join(dir, "img/news/photo.webp"), webpHeader(kind, 900, 1200));
+      assert.strictEqual(run(dir).status, 0, kind);
+      assert.match(read(dir, "news.html"), /<img src="img\/news\/photo\.webp" alt="" width="900" height="1200" /, kind);
+      assert.match(read(dir, "news/test-article.html"), /<img src="\/img\/news\/photo\.webp" [^>]* width="900" height="1200" /, kind);
+    }
+  });
+
+  test("an article without a photo shows the crest card at the crest's size (640 × 640)", () => {
+    const dir = tempSite({ "a.md": article() });
+    assert.strictEqual(run(dir).status, 0);
+    assert.match(read(dir, "news.html"), /<img src="crest\.webp" alt="" width="640" height="640" /);
+  });
+
+  test("a photo whose size can't be read is refused and nothing is written", () => {
+    const dir = tempSite({ "a.md": article({ image: "/img/news/fake.png", image_alt: "x", image_alt_ne: "x" }) });
+    fs.writeFileSync(path.join(dir, "img/news/fake.png"), "GIF89a not really a PNG");
+    const sitemapBefore = read(dir, "sitemap.xml");
+    const r = run(dir);
+    assert.strictEqual(r.status, 1, r.out);
+    assert.match(r.out, /News build failed: \/img\/news\/fake\.png: can't read the image size \(use PNG, JPEG or WebP\)/);
+    assert.ok(!fs.existsSync(path.join(dir, "news.html")), "nothing should be written");
+    assert.strictEqual(read(dir, "sitemap.xml"), sitemapBefore);
+  });
 });
