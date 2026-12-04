@@ -125,10 +125,6 @@
     "For supporter, media, commercial and community enquiries, contact a member of the club team below.":"समर्थक, मिडिया, व्यावसायिक र सामुदायिक सोधपुछका लागि तलका क्लब टोली सदस्यलाई सम्पर्क गर्नुहोस्।",
     "For supporter, media, commercial and community enquiries, contact the club team below.":"समर्थक, मिडिया, व्यावसायिक र सामुदायिक सोधपुछका लागि तलको क्लब टोलीलाई सम्पर्क गर्नुहोस्।",
     "General enquiries":"सामान्य सोधपुछ","Club administration":"क्लब प्रशासन","Email the club ↗":"क्लबलाई इमेल गर्नुहोस् ↗",
-    "Primary contact":"मुख्य सम्पर्क",
-    "Club contact":"क्लब सम्पर्क",
-    "Email Sabin ↗":"सबिनलाई इमेल गर्नुहोस् ↗",
-    "Email Sujit ↗":"सुजितलाई इमेल गर्नुहोस् ↗",
     "Email":"इमेल","WhatsApp":"व्हाट्सएप",
     // 404 page
     "Error 404":"त्रुटि ४०४","Page not":"पृष्ठ","found.":"फेला परेन।",
@@ -206,7 +202,6 @@
     "For privacy questions, please use the contact details published on the club's Contact page when they become available.":"गोपनीयता सम्बन्धी प्रश्नका लागि उपलब्ध भएपछि क्लबको सम्पर्क पृष्ठमा प्रकाशित सम्पर्क विवरण प्रयोग गर्नुहोस्।",
     "For privacy questions, please use the contact details published on the club's":"गोपनीयता सम्बन्धी प्रश्नका लागि क्लबको उपलब्ध सम्पर्क विवरण प्रयोग गर्नुहोस्—",
     "Contact page":"सम्पर्क पृष्ठ","when they become available.":"जब उपलब्ध हुन्छ।",
-    "For privacy questions, contact Sabin Shrestha at":"गोपनीयता सम्बन्धी प्रश्नका लागि सबिन श्रेष्ठलाई सम्पर्क गर्नुहोस्:",
     "For privacy questions, contact the club at":"गोपनीयता सम्बन्धी प्रश्नका लागि क्लबलाई सम्पर्क गर्नुहोस्:",
     "Legal & terms.":"कानुनी र सर्तहरू।","Know the ground.":"आधार कुरा थाहा पाउनुहोस्।",
     
@@ -221,7 +216,6 @@
     "For permissions or legal questions, please use the details published on the club's Contact page when available.":"अनुमति वा कानुनी प्रश्नका लागि उपलब्ध भएपछि क्लबको सम्पर्क पृष्ठमा प्रकाशित विवरण प्रयोग गर्नुहोस्।",
     "For permissions or legal questions, please use the details published on the club's":"अनुमति वा कानुनी प्रश्नका लागि क्लबको प्रकाशित विवरण प्रयोग गर्नुहोस्—",
     "when available.":"जब उपलब्ध हुन्छ।",
-    "For permissions or legal questions, contact Sabin Shrestha at":"अनुमति वा कानुनी प्रश्नका लागि सबिन श्रेष्ठलाई सम्पर्क गर्नुहोस्:",
     "For permissions or legal questions, contact the club at":"अनुमति वा कानुनी प्रश्नका लागि क्लबलाई सम्पर्क गर्नुहोस्:",
     "U-12":"यू-१२","U-18":"यू-१८",
     "Karnali Surkhet FC | The Snow Leopards":"कर्णाली सुर्खेत एफसी | स्नो लेपर्ड्स",

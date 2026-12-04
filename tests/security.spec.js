@@ -1,6 +1,6 @@
 // Security and privacy settings: headers, hidden files, third parties.
 // These don't need a real browser, so they run once (desktop Chrome only).
-const { test, expect, PAGES, ROOT, isDesktopChrome } = require("./helpers");
+const { test, expect, PAGES, LANGS, ROOT, open, isDesktopChrome } = require("./helpers");
 const fs = require("node:fs");
 const path = require("node:path");
 const { isIgnored } = require("./server");
@@ -91,6 +91,46 @@ test("no page loads Google Fonts or other unexpected outside services", () => {
   expect(csp).not.toMatch(/facebook|instagram|fbcdn/i);
   expect(sources, "WhatsApp is only linked to, never loaded").not.toMatch(/src=["']https?:\/\/[^"']*(wa\.me|whatsapp)/i);
   expect(csp).not.toMatch(/wa\.me|whatsapp/i);
+});
+
+// Personal contact details: only the club's own address is published. Team
+// members' emails and WhatsApp numbers were removed (5 Dec 2026); this stops
+// them (or anyone else's) coming back on any published page.
+const CLUB_EMAIL = "admin@karnalisurkhetfc.com";
+const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi;
+const PHONE = /\+\s?\d[\d\s()-]{7,}\d|\b9[78]\d{8}\b/;
+
+test("no personal email addresses or phone numbers are in any published page's HTML", () => {
+  for (const [file, s] of Object.entries(html)) {
+    // Contact details are stored reversed (data-r-href / data-r-text) to hide them from spam bots, so check both ways.
+    for (const text of [s, [...s].reverse().join("")]) {
+      expect([...new Set(text.match(EMAIL) || [])].filter(e => e !== CLUB_EMAIL), `${file}: email addresses other than the club's`).toEqual([]);
+      expect(text.match(PHONE), `${file}: phone number`).toBeNull();
+    }
+    expect(s, `${file}: tel: link`).not.toMatch(/href=["']tel:/i);
+    for (const [, r] of s.matchAll(/data-r-href="([^"]*)"/g)) {
+      expect([...r].reverse().join(""), `${file}: hidden (reversed) contact link`).toBe(`mailto:${CLUB_EMAIL}`);
+    }
+    // WhatsApp links are only the news share buttons (no phone number in the address).
+    for (const [a] of s.matchAll(/<a\b[^>]*wa\.me[^>]*>/g)) {
+      expect(a, `${file}: WhatsApp link that isn't a share button`).toMatch(/class="share-link"[^>]*data-share="whatsapp"[^>]*href="https:\/\/wa\.me\/\?text=/);
+    }
+  }
+});
+
+test("published pages show no personal contact links once their scripts have run (English and Nepali)", async ({ page }) => {
+  test.slow();
+  for (const file of PAGES) for (const lang of LANGS) {
+    await open(page, file, lang);
+    const where = `${file} (${lang})`;
+    const links = await page.locator("a[href]").evaluateAll(as => as.map(a => ({ href: a.getAttribute("href"), share: a.matches("a.share-link") })));
+    for (const { href } of links.filter(l => /^mailto:/i.test(l.href))) expect(href, `${where}: email link`).toBe(`mailto:${CLUB_EMAIL}`);
+    expect(links.filter(l => /^tel:/i.test(l.href)), `${where}: phone links`).toEqual([]);
+    expect(links.filter(l => /wa\.me|whatsapp\.com/i.test(l.href) && !(l.share && /^https:\/\/wa\.me\/\?text=/.test(l.href))), `${where}: WhatsApp contact links`).toEqual([]);
+    const text = await page.locator("body").innerText();
+    expect([...new Set(text.match(EMAIL) || [])].filter(e => e !== CLUB_EMAIL), `${where}: email addresses shown`).toEqual([]);
+    expect(text.match(PHONE), `${where}: phone number shown`).toBeNull();
+  }
 });
 
 test("every page loads prefs.js (analytics + consent) exactly once, first in <head>", () => {

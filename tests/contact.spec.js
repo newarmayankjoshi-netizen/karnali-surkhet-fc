@@ -64,12 +64,47 @@ test("Google Analytics gets the enquiry type, never personal details", async ({ 
   expect(JSON.stringify(ev)).not.toMatch(/Test Person|test@example\.com|Test subject|Test message/);
 });
 
-test("email and WhatsApp clicks are counted without sending the address", async ({ page }) => {
-  await page.evaluate(() => document.addEventListener("click", e => { if (e.target.closest('a[href^="mailto:"], a[href^="https://wa.me/"]')) e.preventDefault(); }, true));
-  await page.locator('a[href="mailto:admin@karnalisurkhetfc.com"]').first().click();
-  await page.locator('a[href^="https://wa.me/"]').first().click();
-  const ev = (await events(page)).filter(e => e.name === "contact_click");
-  expect(ev).toContainEqual({ name: "contact_click", params: { contact_method: "email", contact_recipient: "club", link_location: "contact" } });
-  expect(ev).toContainEqual({ name: "contact_click", params: { contact_method: "whatsapp", contact_recipient: "individual", link_location: "contact" } });
-  expect(JSON.stringify(ev)).not.toMatch(/@|wa\.me|\d{6,}/);
+for (const lang of ["en", "ne"]) {
+  test(`clicking the club email is counted as a club contact without sending the address (${lang})`, async ({ page }) => {
+    if (lang === "ne") await open(page, "contact.html", "ne");
+    await page.evaluate(() => document.addEventListener("click", e => { if (e.target.closest('a[href^="mailto:"]')) e.preventDefault(); }, true));
+    await page.locator("main .contact-single a.contact-action").click();
+    await expect.poll(async () => (await events(page)).filter(e => e.name === "contact_click"))
+      .toEqual([{ name: "contact_click", params: { contact_method: "email", contact_recipient: "club", link_location: "contact" } }]);
+    expect(JSON.stringify((await events(page)).filter(e => e.name === "contact_click"))).not.toMatch(/@|mailto|wa\.me|\d{6,}/);
+  });
+}
+
+// Only the club's own address is published: individual team members'
+// emails and WhatsApp numbers were taken off the contact page (5 Dec 2026).
+test.describe("contact details", () => {
+  const ADMIN = "admin@karnalisurkhetfc.com";
+  for (const lang of ["en", "ne"]) {
+    test(`shows only the club administration contact (${lang})`, async ({ page }) => {
+      if (lang === "ne") await open(page, "contact.html", "ne");
+      const section = page.locator("main #contact");
+      const cards = section.locator("article.card");
+      await expect(cards).toHaveCount(1);
+      await expect(section.locator(".contact-single > article.card")).toHaveCount(1);
+      await expect(cards.locator("h2")).toHaveText(lang === "ne" ? "क्लब प्रशासन" : "Club administration");
+      const main = await page.locator("main").innerText();
+      expect(main).not.toMatch(/Sabin|Sujit|सबिन|सुजित|Primary contact|Club contact|मुख्य सम्पर्क|क्लब सम्पर्क/);
+      await expect(page.locator('main a[href^="https://wa.me/"], main a[href^="tel:"], main a[href*="whatsapp" i]')).toHaveCount(0);
+    });
+
+    test(`the club email link opens an email to the club (${lang})`, async ({ page }) => {
+      if (lang === "ne") await open(page, "contact.html", "ne");
+      const card = page.locator("main .contact-single article.card");
+      const address = card.locator(`a[href="mailto:${ADMIN}"]`, { hasText: ADMIN });
+      await expect(address).toBeVisible();
+      const button = card.locator("a.contact-action");
+      await expect(button).toBeVisible();
+      await expect(button).toHaveAttribute("href", `mailto:${ADMIN}`);
+      await expect(button).toHaveText(lang === "ne" ? "क्लबलाई इमेल गर्नुहोस् ↗" : "Email the club ↗");
+      // Every email link on the page (incl. the no-JavaScript fallback) goes to the club.
+      const mailtos = await page.locator('a[href^="mailto:"]').evaluateAll(as => as.map(a => a.getAttribute("href")));
+      expect(mailtos.length).toBeGreaterThan(0);
+      expect(new Set(mailtos)).toEqual(new Set([`mailto:${ADMIN}`]));
+    });
+  }
 });
