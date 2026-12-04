@@ -40,6 +40,49 @@ const overflowing = page => page.evaluate(() => {
   }).map(e => `${e.tagName.toLowerCase()}.${e.className}: ${(e.textContent || "").trim().slice(0, 40)}`);
 });
 
+/** Columns in the news list for a screen width (news.css: 3, 2 at 900px and below, 1 at 600px and below). */
+const columnsFor = width => width > 900 ? 3 : width > 600 ? 2 : 1;
+
+/**
+ * What's wrong with the layout of the visible news cards (empty when all is well):
+ * every card is one column wide (so all are the same width, and the featured card
+ * doesn't span the row), the list has the expected number of columns, and cards
+ * sharing a row are the same height. Positions come from the layout (offsetTop/Left),
+ * so the hover lift doesn't count.
+ */
+const cardLayoutProblems = page => page.evaluate(columns => {
+  const list = document.querySelector(".news-list");
+  const style = getComputedStyle(list);
+  const inner = list.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+  const gap = parseFloat(style.columnGap) || 0;
+  const column = (inner - gap * (columns - 1)) / columns;
+  const cards = [...list.querySelectorAll(".news-card")].filter(c => c.checkVisibility()).map(c => {
+    const r = c.getBoundingClientRect();
+    return { id: c.id || c.querySelector("a")?.getAttribute("href"), featured: c.classList.contains("news-featured"), left: c.offsetLeft, top: c.offsetTop, width: r.width, height: r.height };
+  });
+  const problems = [];
+  if (!cards.length) return ["no cards visible"];
+  for (const c of cards) {
+    if (Math.abs(c.width - column) > 1) problems.push(`${c.id}${c.featured ? " (featured)" : ""} is ${c.width.toFixed(1)}px wide, one column is ${column.toFixed(1)}px`);
+  }
+  const lefts = new Set(cards.map(c => Math.round(c.left)));
+  if (lefts.size !== Math.min(columns, cards.length)) problems.push(`cards are in ${lefts.size} columns, expected ${Math.min(columns, cards.length)}`);
+  const rows = new Map();
+  for (const c of cards) {
+    const row = [...rows.keys()].find(t => Math.abs(t - c.top) <= 1) ?? c.top;
+    rows.set(row, [...(rows.get(row) || []), c]);
+  }
+  for (const row of rows.values()) {
+    const heights = row.map(c => c.height);
+    if (Math.max(...heights) - Math.min(...heights) > 1) problems.push(`cards in one row have different heights: ${row.map(c => `${c.id} ${c.height.toFixed(1)}px`).join(", ")}`);
+    if (row.length > columns) problems.push(`${row.length} cards in one row, expected at most ${columns}`);
+  }
+  const featured = cards.filter(c => c.featured);
+  if (featured.length !== 1) problems.push(`${featured.length} visible featured cards, expected 1`);
+  if (columns > 1 && featured.some(c => c.width >= inner - 1)) problems.push("the featured card spans the full row");
+  return problems;
+}, columnsFor(page.viewportSize().width));
+
 /** Reads width × height from a JPEG file's header. */
 function jpegSize(file) {
   const b = fs.readFileSync(file);
@@ -146,6 +189,14 @@ test.describe("news list", () => {
     await expect(page).toHaveTitle("समाचार | कर्णाली सुर्खेत एफसी");
   });
 
+  test("all cards are the same size, and the newest (featured) card no longer fills the whole row, in English and Nepali", async ({ page }) => {
+    for (const lang of ["en", "ne"]) {
+      await open(page, "news.html", lang);
+      await expect(cards(page).first()).toHaveClass(/news-featured/);
+      await expect.poll(() => cardLayoutProblems(page), `${lang}, ${page.viewportSize().width}px wide`).toEqual([]);
+    }
+  });
+
   test("fits phone screens in English and Nepali", async ({ page }, testInfo) => {
     test.skip(!isPhone(testInfo), "phones only");
     for (const lang of ["en", "ne"]) {
@@ -174,7 +225,9 @@ test.describe("news list filters (with several categories)", () => {
     const real = fs.readFileSync(path.join(ROOT, "news.html"), "utf8");
     const card = real.match(/<article class="news-card[^"]*" data-category="[a-z]+">[\s\S]*?<\/article>/)[0];
     const make = (id, category) => card.replace(/<article class="news-card[^"]*" data-category="[a-z]+">/, `<article class="news-card${id === "c1" ? " news-featured" : ""}" data-category="${category}" id="${id}">`);
-    const list = [make("c1", "club"), make("c2", "players"), make("c3", "players"), make("c4", "club")].join("\n");
+    // c3 gets a summary three times as long, so equal card heights in a row are really checked.
+    const long = html => html.replace(/(<p class="news-summary"[^>]*>)([^<]+)/g, "$1$2 $2 $2");
+    const list = [make("c1", "club"), make("c2", "players"), long(make("c3", "players")), make("c4", "club")].join("\n");
     const html = real
       .replace(/<div class="news-list">[\s\S]*?<\/div><p class="news-empty"/, `<div class="news-list">${list}</div><p class="news-empty"`)
       .replace(/(<button[^>]*data-filter="all"[^>]*>All<\/button>)[\s\S]*?<\/div>/,
@@ -237,6 +290,30 @@ test.describe("news list filters (with several categories)", () => {
     await expect(filter(page, "All")).toHaveAttribute("aria-pressed", "false");
     await expect.poll(() => visibleIds(page)).toEqual(["c2", "c3"]);
     expect(await featuredIds(page)).toEqual(["c2"]);
+  });
+
+  test("cards stay the same size (one column each, equal heights in a row) after every filter, in English and Nepali", async ({ page }) => {
+    await useFixture(page);
+    const layoutIsEven = what => expect.poll(() => cardLayoutProblems(page), `${what}, ${page.viewportSize().width}px wide`).toEqual([]);
+    await gotoNews(page);
+    await layoutIsEven("All");
+    await filter(page, "Players").click();
+    await expect.poll(() => visibleIds(page)).toEqual(["c2", "c3"]);
+    await layoutIsEven("Players (c2 featured)");
+    await filter(page, "Club announcements").click();
+    await expect.poll(() => visibleIds(page)).toEqual(["c1", "c4"]);
+    await layoutIsEven("Club announcements");
+    await filter(page, "All").click();
+    await expect.poll(() => visibleIds(page)).toEqual(["c1", "c2", "c3", "c4"]);
+    await layoutIsEven("back to All");
+
+    await gotoNews(page, "category=players", "ne");
+    await expect(page.locator("html")).toHaveAttribute("lang", "ne");
+    await expect.poll(() => visibleIds(page)).toEqual(["c2", "c3"]);
+    await layoutIsEven("Nepali, opened with ?category=players");
+    await filter(page, "सबै").click();
+    await expect.poll(() => visibleIds(page)).toEqual(["c1", "c2", "c3", "c4"]);
+    await layoutIsEven("Nepali, All");
   });
 
   test("an unknown ?category= falls back to All", async ({ page }) => {

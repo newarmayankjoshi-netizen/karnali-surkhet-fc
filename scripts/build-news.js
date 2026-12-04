@@ -17,7 +17,7 @@ const SRC = path.join(ROOT, "news-src", "articles");
 const SITE = "https://karnalisurkhetfc.com";
 const SHARE_IMAGE = "/img/news/share-default.jpg";
 const NEWS_JS = "news.js?v=20261204-news";
-const NEWS_CSS = "news.css?v=20261204-news";
+const NEWS_CSS = "news.css?v=20261205-cards";
 
 const CATEGORIES = {
   club: "Club announcements",
