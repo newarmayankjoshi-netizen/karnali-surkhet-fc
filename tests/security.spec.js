@@ -64,7 +64,7 @@ test("log files, test coverage and package archives would never be published", (
   for (const f of ["npm-debug.log", "firebase-debug.log", "functions/firebase-debug.log", "logs/x.log", "coverage/index.html", "a.tgz"]) {
     expect(isIgnored(f), f).toBe(true);
   }
-  for (const f of ["index.html", "prefs.js", "fonts/OFL.txt", "sitemap.xml", "news.html", "news/a-new-era-for-football-in-karnali.html", "img/news/share-default.jpg"]) expect(isIgnored(f), f).toBe(false);
+  for (const f of ["index.html", "prefs.js", "fonts/OFL.txt", "sitemap.xml", "news.html", "news/a-new-era-for-football-in-karnali.html", "news/welcome-bal-gopal-shahukhala.html", "img/news/share-default.jpg"]) expect(isIgnored(f), f).toBe(false);
 });
 
 test("security.txt is published and not expired", async ({ request }) => {

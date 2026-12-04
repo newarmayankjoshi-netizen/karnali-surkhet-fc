@@ -21,6 +21,10 @@ const enDate = iso => { const [y, m, d] = iso.split("-").map(Number); return `${
 const FIRST = ARTICLES.find(a => a.slug === "a-new-era-for-football-in-karnali");
 const FIRST_FILE = `news/${FIRST.slug}.html`;
 const FIRST_URL = `${SITE}/${FIRST_FILE}`;
+// The head coach's welcome (5 Dec 2026), the newest article and the first in "coaching".
+const COACH = ARTICLES.find(a => a.slug === "welcome-bal-gopal-shahukhala");
+const COACH_FILE = `news/${COACH.slug}.html`;
+const COACH_URL = `${SITE}/${COACH_FILE}`;
 const NEW_TAB = { en: "(opens in a new tab)", ne: "(नयाँ ट्याबमा खुल्छ)" };
 
 const cards = page => page.locator(".news-list .news-card");
@@ -162,7 +166,7 @@ test.describe("news list", () => {
   });
 });
 
-// The real list may have only one category, so filtering is also tested on a
+// The real list changes with every article, so filtering is also tested on a fixed
 // made-up list: the real news.html (same headers, scripts and styles) with
 // four cards in two categories, plus a filter for a category with no articles.
 test.describe("news list filters (with several categories)", () => {
@@ -423,6 +427,170 @@ test.describe("article page", () => {
   });
 });
 
+// ---- Several articles: the head coach's welcome ------------------------------------------
+
+test.describe("news list with several articles", () => {
+  test("the head coach's welcome (5 Dec) is listed first and featured, above the 3 Dec article", async ({ page }) => {
+    expect(ARTICLES.length).toBeGreaterThanOrEqual(2);
+    expect(ARTICLES[0].slug, "newest article in the sources").toBe(COACH.slug);
+    await open(page, "news.html");
+    const hrefs = await cards(page).locator("a.news-card-link").evaluateAll(as => as.map(a => a.getAttribute("href")));
+    expect(hrefs.indexOf(COACH_FILE)).toBe(0);
+    expect(hrefs.indexOf(FIRST_FILE)).toBeGreaterThan(0);
+    const coach = cards(page).first();
+    await expect(coach).toHaveClass(/news-featured/);
+    await expect(page.locator(".news-card.news-featured")).toHaveCount(1);
+    await expect(coach).toHaveAttribute("data-category", "coaching");
+    await expect(coach.locator("h2:visible")).toHaveText("Welcome Bal Gopal Shahukhala to Karnali Surkhet FC");
+    await expect(coach.locator(".news-meta")).toContainText("Coaching staff");
+    await expect(coach.locator(".news-meta time span:visible")).toHaveText("5 December 2026");
+    // Only the featured card is loaded straight away; the rest wait until scrolled to.
+    await expect(coach.locator(".news-card-media img")).toHaveAttribute("loading", "eager");
+    for (const card of (await cards(page).all()).slice(1)) await expect(card.locator(".news-card-media img")).toHaveAttribute("loading", "lazy");
+  });
+
+  test("the coach's card photo is the 450 × 600 poster, with matching width and height", async ({ page }) => {
+    await open(page, "news.html");
+    const img = cards(page).first().locator(".news-card-media img");
+    await expect(img).toHaveAttribute("src", "img/news/bal-gopal-shahukhala-poster.webp");
+    await expect(img).toHaveAttribute("width", "450");
+    await expect(img).toHaveAttribute("height", "600");
+    await expectRealSize(img, "coach card");
+  });
+
+  test("the Coaching staff filter shows only the coach's welcome, featured; Club announcements shows only the 3 Dec article, featured", async ({ page }) => {
+    await open(page, "news.html");
+    await expect(page.locator(".news-filter")).toContainText(["All", "Club announcements", "Coaching staff"]);
+    const visibleHrefs = () => page.locator(".news-card:visible a.news-card-link").evaluateAll(as => as.map(a => a.getAttribute("href")));
+    const featuredHrefs = () => page.locator(".news-card.news-featured a.news-card-link").evaluateAll(as => as.map(a => a.getAttribute("href")));
+    const inCategory = c => ARTICLES.filter(a => a.category === c).map(a => `news/${a.slug}.html`);
+
+    await filter(page, "Coaching staff").click();
+    await expect(filter(page, "Coaching staff")).toHaveAttribute("aria-pressed", "true");
+    await expect(page).toHaveURL(/[?&]category=coaching(&|$)/);
+    await expect.poll(visibleHrefs).toEqual(inCategory("coaching"));
+    expect(await visibleHrefs()).toContain(COACH_FILE);
+    expect(await visibleHrefs()).not.toContain(FIRST_FILE);
+    expect(await featuredHrefs()).toEqual([inCategory("coaching")[0]]);
+    await expect(page.locator(".news-empty")).toBeHidden();
+
+    await filter(page, "Club announcements").click();
+    await expect(page).toHaveURL(/[?&]category=club(&|$)/);
+    await expect.poll(visibleHrefs).toEqual(inCategory("club"));
+    expect(await visibleHrefs()).toContain(FIRST_FILE);
+    expect(await visibleHrefs()).not.toContain(COACH_FILE);
+    expect(await featuredHrefs()).toEqual([inCategory("club")[0]]);
+
+    await filter(page, "All").click();
+    await expect.poll(visibleHrefs).toEqual(ARTICLES.map(a => `news/${a.slug}.html`));
+    expect(await featuredHrefs()).toEqual([COACH_FILE]);
+  });
+
+  test("a link with ?category=coaching opens on the coach's welcome, in English and Nepali", async ({ page }) => {
+    for (const [lang, name, title] of [["en", "Coaching staff", COACH.title], ["ne", "प्रशिक्षक टोली", COACH.title_ne]]) {
+      await page.goto(`/news.html?category=coaching&lang=${lang}`);
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      await expect(filter(page, name), lang).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator(".news-card:visible"), lang).toHaveCount(ARTICLES.filter(a => a.category === "coaching").length);
+      await expect(page.locator(".news-card:visible").first().locator("h2:visible"), lang).toHaveText(title);
+      await expect(page.locator(".news-card:visible").first(), lang).toHaveClass(/news-featured/);
+    }
+  });
+});
+
+test.describe("the head coach's welcome article", () => {
+  test("opens in English with its headline, Coaching staff category, date, summary and text", async ({ page }) => {
+    await open(page, COACH_FILE);
+    const main = page.locator("main");
+    await expect(page).toHaveTitle(`${COACH.title} | Karnali Surkhet FC`);
+    await expect(main.locator("h1:visible")).toHaveText(COACH.title);
+    await expect(main.locator(".news-meta")).toContainText("Coaching staff");
+    await expect(main.locator(".news-meta time")).toHaveAttribute("datetime", "2026-12-05");
+    await expect(main.locator(".news-meta time span:visible")).toHaveText("5 December 2026");
+    await expect(main.locator(".news-lede:visible")).toHaveText(COACH.summary);
+    await expect(main.locator(".news-body:visible")).toContainText("AFC Pro Licence");
+    await expect(main.locator(".news-body:visible strong").first()).toHaveText("Bal Gopal Shahukhala");
+    await expect(main.locator(".news-body[data-lang-only=ne]")).toBeHidden();
+    await expect(main.locator("a.share-link")).toHaveCount(2);
+  });
+
+  test("opens in Nepali with the Nepali headline, text and Bikram Sambat date २०८३ मंसिर १९", async ({ page }) => {
+    await open(page, COACH_FILE, "ne");
+    const main = page.locator("main");
+    await expect(page).toHaveTitle(`${COACH.title_ne} | कर्णाली सुर्खेत एफसी`);
+    await expect(main.locator("h1:visible")).toHaveText(COACH.title_ne);
+    await expect(main.locator(".news-meta time span:visible")).toHaveText("२०८३ मंसिर १९");
+    await expect(main.locator(".news-meta")).toContainText("प्रशिक्षक टोली");
+    await expect(main.locator(".news-lede:visible")).toHaveText(COACH.summary_ne);
+    await expect(main.locator(".news-body:visible")).toHaveAttribute("lang", "ne");
+    await expect(main.locator(".news-body:visible")).toContainText("एएफसी प्रो लाइसेन्स");
+    await expect(page.locator("main [data-lang-only=en]:visible")).toHaveCount(0);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", COACH.summary_ne);
+    await expect(main.locator("figure.news-figure img")).toHaveAttribute("alt", COACH.image_alt_ne);
+  });
+
+  test("switching language on the page swaps the date and photo description both ways", async ({ page }) => {
+    await open(page, COACH_FILE);
+    const date = page.locator("main .news-meta time span:visible");
+    const img = page.locator("figure.news-figure img");
+    await expect(img).toHaveAttribute("alt", COACH.image_alt);
+    await page.locator(".lang").first().click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "ne");
+    await expect(date).toHaveText("२०८३ मंसिर १९");
+    await expect(img).toHaveAttribute("alt", COACH.image_alt_ne);
+    await page.locator(".lang").first().click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(date).toHaveText("5 December 2026");
+    await expect(img).toHaveAttribute("alt", COACH.image_alt);
+  });
+
+  test("the poster is 450 × 600 and its width/height attributes match", async ({ page }) => {
+    await open(page, COACH_FILE);
+    const img = page.locator("figure.news-figure img");
+    await expect(img).toHaveAttribute("src", "/img/news/bal-gopal-shahukhala-poster.webp");
+    await expect(img).toHaveAttribute("width", "450");
+    await expect(img).toHaveAttribute("height", "600");
+    await expect.poll(() => img.evaluate(i => i.complete && i.naturalWidth)).toBe(450);
+    expect(await img.evaluate(i => i.naturalHeight)).toBe(600);
+    await expectRealSize(img, "coach poster");
+  });
+
+  test("social previews and JSON-LD use the coach's 1200 × 630 share picture and this article's address", async ({ page }) => {
+    await open(page, COACH_FILE);
+    const share = `${SITE}/img/news/bal-gopal-shahukhala-share.jpg`;
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", share);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", COACH_URL);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", COACH_URL);
+    await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "article");
+    await expect(page.locator('meta[property="article:published_time"]')).toHaveAttribute("content", "2026-12-05");
+    const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+    expect(ld).toMatchObject({ "@type": "NewsArticle", headline: COACH.title, datePublished: "2026-12-05", image: [share], mainEntityOfPage: COACH_URL });
+    expect(ld.headline.length).toBeLessThanOrEqual(110);
+    expect(jpegSize(path.join(ROOT, "img/news/bal-gopal-shahukhala-share.jpg"))).toEqual({ width: 1200, height: 630 });
+  });
+
+  test("share links carry this article's address, and the share is counted for this article", async ({ page }) => {
+    await open(page, COACH_FILE);
+    const fb = new URL(await page.locator('a.share-link[data-share="facebook"]').getAttribute("href"));
+    expect(fb.searchParams.get("u")).toBe(COACH_URL);
+    const wa = new URL(await page.locator('a.share-link[data-share="whatsapp"]').getAttribute("href"));
+    expect(wa.searchParams.get("text")).toBe(`${COACH.title} ${COACH_URL}`);
+    await page.evaluate(() => window.addEventListener("click", e => e.preventDefault()));
+    await page.locator('a.share-link[data-share="whatsapp"]').click();
+    const events = () => page.evaluate(() => dataLayer.filter(a => a[0] === "event").map(a => ({ name: a[1], ...a[2] })));
+    await expect.poll(events).toContainEqual({ name: "share", method: "whatsapp", content_type: "article", item_id: `news/${COACH.slug}` });
+    expect((await events()).filter(e => e.name === "contact_click")).toEqual([]);
+  });
+
+  test("fits phone screens in English and Nepali", async ({ page }, testInfo) => {
+    test.skip(!isPhone(testInfo), "phones only");
+    for (const lang of ["en", "ne"]) {
+      await open(page, COACH_FILE, lang);
+      expect(await overflowing(page), lang).toEqual([]);
+    }
+  });
+});
+
 // ---- Share buttons and Google Analytics -------------------------------------------------
 
 test.describe("share buttons and Google Analytics", () => {
@@ -527,7 +695,8 @@ test.describe("publishing", () => {
       }
     };
     walk("");
-    expect(pictures).toEqual(expect.arrayContaining(["/crest.webp", "/crest-sm.webp", "/favicon.png", "/img/news/share-default.jpg", "/img/surkhet-clock-tower-800.webp", "/img/news/a-new-era-poster.webp"]));
+    expect(pictures).toEqual(expect.arrayContaining(["/crest.webp", "/crest-sm.webp", "/favicon.png", "/img/news/share-default.jpg", "/img/surkhet-clock-tower-800.webp", "/img/news/a-new-era-poster.webp",
+      "/img/news/bal-gopal-shahukhala-poster.webp", "/img/news/bal-gopal-shahukhala-share.jpg"]));
     await open(page, "news.html");
     for (const rel of pictures) {
       const decoded = await page.evaluate(src => new Promise((ok, no) => {

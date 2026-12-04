@@ -30,7 +30,7 @@ Official website of Karnali Surkhet FC (The Snow Leopards), Surkhet, Karnali Pro
 - New cookies, data collection or third-party services must be added to `privacy.html` (English + Nepali) and to the CSP in `firebase.json`.
 - New files that must not be public: add them to `hosting.ignore` in `firebase.json` (dotfiles are already excluded).
 - Use root paths (`/file.js`) in `404.html`: it's served for missing URLs at any depth.
-- Publishing a person's photo or contact details needs their written consent (Sabin Shrestha and Sujit Basnet have given it).
+- Publishing a person's photo or contact details needs their written consent (Sabin Shrestha, Sujit Basnet and Bal Gopal Shahukhala have given it).
 - Privacy notice promises: enquiry emails deleted 2 years after last reply; requests answered within 30 days. Update "Last updated" dates on `privacy.html`/`terms.html` when changing them.
 
 ## Lessons learned
@@ -55,3 +55,4 @@ Official website of Karnali Surkhet FC (The Snow Leopards), Surkhet, Karnali Pro
 18. **`lang.js` is cached for a year even in local previews (4 Dec 2026).** `tests/server.js` sends the same `immutable` header as Firebase, so after changing a translation a browser kept showing the old text, even on refresh. → Bump `lang.js?v=` on every page after each translation change, also during previews.
 19. **Nepali dates use Bikram Sambat (4 Dec 2026).** In Nepali mode, dates are shown in BS (e.g. 13 February 2027 = २०८३ फागुन १ गते). Check each conversion against Hamro Patro (hamropatro.com); don't calculate it.
 20. **Share buttons must not count as contacts (4 Dec 2026).** `prefs.js` counts every `wa.me` link click as a WhatsApp contact, so news share buttons (`a.share-link`) send a separate GA `share` event instead. Any new share or WhatsApp link that isn't a real contact needs the same treatment.
+21. **Images exported from Canva carry hidden details (5 Dec 2026).** The coach's poster PNG held XMP metadata with the designer's name, the club's Canva account and document IDs and an "AI-generated" tag, and the share JPG made from it kept them. The code review caught it before publishing. → Strip metadata from every new image (`magick in -strip out`; `cwebp` drops it by default). A test fails if any published image contains XMP or Canva details.

@@ -3,7 +3,7 @@
   "private": true,
   "description": "Automated tests and checks for the Karnali Surkhet FC website. Not deployed.",
   "scripts": {
-    "test": "node --test tests/review-gate.test.js tests/build-news.test.js && playwright test && npm --prefix functions test",
+    "test": "node --test tests/review-gate.test.js tests/build-news.test.js tests/image-metadata.test.js && playwright test && npm --prefix functions test",
     "test:gate": "node --test tests/review-gate.test.js",
     "test:site": "playwright test",
     "test:functions": "npm --prefix functions test",
@@ -13,7 +13,8 @@
     "review:approve": "node scripts/review-gate.js approve",
     "review:status": "node scripts/review-gate.js status",
     "build:news": "node scripts/build-news.js",
-    "test:news-build": "node --test tests/build-news.test.js"
+    "test:news-build": "node --test tests/build-news.test.js",
+    "test:images": "node --test tests/image-metadata.test.js"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
