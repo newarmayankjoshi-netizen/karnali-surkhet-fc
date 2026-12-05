@@ -13,7 +13,11 @@ test.beforeEach(async ({ context }) => {
 
 test("every page loads with security headers and no errors or security-policy blocks", async ({ page }) => {
   const problems = [];
-  page.on("pageerror", e => problems.push(e.message));
+  // Safari reports Cloudflare's own spam-check frame trying to reach the page (contact and
+  // partner forms). It comes from inside Turnstile, is harmless and the forms still work.
+  // WebKit sometimes cuts the start of the message, so match the distinctive middle part.
+  const turnstileFrameNotice = /challenges\.cloudflare\.com" from accessing a frame with origin "https:\/\/karnalisurkhetfc\.com"\. Protocols, domains, and ports must match\.$/;
+  page.on("pageerror", e => { if (!turnstileFrameNotice.test(e.message)) problems.push(e.message); });
   page.on("console", m => { if (m.type() === "error" && /Content Security Policy|Refused to/i.test(m.text())) problems.push(m.text()); });
   for (const p of PAGES) {
     const res = await page.goto("/" + p);
