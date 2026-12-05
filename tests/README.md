@@ -29,6 +29,7 @@ npm --prefix functions install
 | `pages.spec.js` | Every page in `sitemap.xml` + the 404 page, in English and Nepali, on 7 devices: loads, no errors, fits the screen, no broken images, club name not cut off, tap targets big enough |
 | `navigation.spec.js` | Mobile menu, language switching, 404 page on deep links |
 | `contact.spec.js` | Contact form: Cloudflare check, sending, every error message, Google Analytics events (incl. the club email `contact_click`, English and Nepali), no personal data sent to Google; the page shows only the club administration contact (no team members' emails or WhatsApp numbers) and its email links go to admin@ in both languages; the club administration card layout (desktop: as wide as the form, email / social links / button side by side with the button on the right; 900px and below: stacked, no sideways scrolling), English and Nepali |
+| `partners.spec.js` | Become a partner (6 Dec 2026): the partner page's sections in English and Nepali, everything on it translated (incl. form options and messages), the form fits phones; the budget list follows the country (Nepal NPR, Australia AUD, everywhere else USD, only one list enabled, choice reset to "To be discussed" when the currency changes); sending (exact data sent, defaults, sent / sent without confirmation / duplicate / limited / error / Cloudflare messages in both languages, consent and required fields); Google Analytics `generate_lead` with partnership type and market only, never personal details; the gold header button after Owners and the footer link on every page (root paths on the 404 page and news pages, works from a deep 404), desktop menu on one row clear of the language button at 1241–1300px (English and Nepali); homepage third hero button and partner section |
 | `consent.spec.js` | Google Analytics setup on every page, EU/UK consent banner by time zone, accept/decline remembered, Cookie settings button, declining removes existing Google Analytics cookies |
 | `accessibility-and-legal.spec.js` | WCAG 2.2 AA (axe) on every page in both languages; privacy notice and terms contain what the law requires (incl. Facebook/Instagram/Meta links, English + Nepali, matching Last updated dates); legal pages fully translated |
 | `social.spec.js` | Facebook/Instagram links in every page footer and on the contact page (address, new tab, screen reader names, Nepali, fits small phones, each link only as wide as its icon and name); club details for search engines (JSON-LD) |
@@ -40,13 +41,13 @@ npm --prefix functions install
 | `image-metadata.test.js` | (plain Node, `npm run test:images`) every published image (Firebase ignore rules applied: `img/` and the site root) is free of hidden details: no XMP (`xmpmeta`), `pdf:Author` or Canva data, and no personal Exif fields (author, copyright, owner, serial numbers, GPS, comments). Harmless Exif like colour space is allowed. Fix with `magick <file> -strip <file>` |
 | `review-gate.test.js` | (plain Node, `npm run test:gate`) the code review hook blocks real pushes/deploys but not commands that only mention them |
 | `live/live.spec.js` | (`npm run test:live`) the real deployed site |
-| `functions/test/` | Contact form server: input checks, Cloudflare verification, rate limits |
+| `functions/test/` | Contact and partner form server: input checks, Cloudflare verification (separate action per form), rate limits; partner enquiries (`partner-enquiry.test.js`): validation, budget per currency, club email content, acknowledgement repeats nothing the visitor typed, acknowledgement failure still counts as sent, contact form unchanged |
 
 Devices: desktop Chrome, desktop Safari, laptop, tablet, iPhone, Android, 320px phone.
 
 ## How the tests stay safe
 
-`helpers.js` fakes the outside world: Google Analytics is blocked, Cloudflare Turnstile is a stand-in, and the contact form API is answered by the test. Tests never send real emails or analytics data. `server.js` serves the site like Firebase does, using the real headers and ignore rules from `firebase.json`.
+`helpers.js` fakes the outside world: Google Analytics is blocked, Cloudflare Turnstile is a stand-in, and the contact and partner form APIs (`/api/contact`, `/api/partner`) are answered by the test. Tests never send real emails or analytics data. `server.js` serves the site like Firebase does, using the real headers and ignore rules from `firebase.json`.
 
 Every test also fails if the page throws a JavaScript error or the browser blocks something because of the Content Security Policy.
 

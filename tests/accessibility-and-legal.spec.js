@@ -52,6 +52,29 @@ test.describe("legal pages", () => {
     await expect(page.locator("main")).not.toContainText("share button");
   });
 
+  // The partnership enquiry form (6 Dec 2026) collects company and phone number and sends
+  // a confirmation email, so the notice must cover it, in English and Nepali.
+  test("privacy notice covers the partnership enquiry form and its Google Analytics events", async ({ page }) => {
+    await open(page, "privacy.html");
+    const main = page.locator("main");
+    await expect(main.locator(".notice")).toHaveText("This website uses Google Analytics and provides a contact form and a partnership enquiry form.");
+    await expect(main.locator("h2", { hasText: /^Partnership enquiry form$/ })).toHaveCount(1);
+    const text = await main.innerText();
+    for (const required of [/company or organisation name/, /contact number/, /indicative budget/, /confirmation email/, /not stored in a database/, /two years after our last reply/,
+      /on the partner page whether a partnership enquiry was sent or failed/, /Nepal, Australia or another country/,
+      /Your name, company, email address, phone number, subject and message are never sent to Google Analytics/, /including partnership enquiries/]) {
+      expect(text, `privacy notice should mention ${required}`).toMatch(required);
+    }
+  });
+
+  test("privacy notice covers the partnership enquiry form in Nepali", async ({ page }) => {
+    await open(page, "privacy.html", "ne");
+    const main = page.locator("main");
+    await expect(main.locator(".notice")).toHaveText("यो वेबसाइटमा Google Analytics प्रयोग गरिन्छ र सम्पर्क फारम तथा साझेदारी सोधपुछ फारम उपलब्ध छन्।");
+    await expect(main.locator("h2", { hasText: /^साझेदारी सोधपुछ फारम$/ })).toHaveCount(1);
+    await expect(main).not.toContainText("partnership");
+  });
+
   test("privacy notice explains the Facebook and Instagram links in Nepali", async ({ page }) => {
     await open(page, "privacy.html", "ne");
     const main = page.locator("main");
@@ -91,6 +114,6 @@ test.describe("legal pages", () => {
       expect(lastmod, `${file} is in the sitemap`).toBeTruthy();
       expect(lastmod[1] >= updated, `${file}: sitemap lastmod ${lastmod[1]} should not be older than "Last updated" ${updated}`).toBe(true);
     }
-    expect(sitemap).toContain("<loc>https://karnalisurkhetfc.com/privacy.html</loc><lastmod>2026-12-04</lastmod>");
+    expect(sitemap).toContain("<loc>https://karnalisurkhetfc.com/privacy.html</loc><lastmod>2026-12-06</lastmod>");
   });
 });

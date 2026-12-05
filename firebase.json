@@ -14,7 +14,6 @@
       "kits.html",
       "members.html",
       "academy.html",
-      "partners.html",
       "tests/**",
       "scripts/**",
       "news-src/**",
@@ -100,6 +99,13 @@
       },
       {
         "source": "/api/contact/config",
+        "function": {
+          "functionId": "sendContactMessage",
+          "region": "us-central1"
+        }
+      },
+      {
+        "source": "/api/partner",
         "function": {
           "functionId": "sendContactMessage",
           "region": "us-central1"

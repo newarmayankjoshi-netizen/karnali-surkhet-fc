@@ -64,7 +64,22 @@ test("log files, test coverage and package archives would never be published", (
   for (const f of ["npm-debug.log", "firebase-debug.log", "functions/firebase-debug.log", "logs/x.log", "coverage/index.html", "a.tgz"]) {
     expect(isIgnored(f), f).toBe(true);
   }
-  for (const f of ["index.html", "prefs.js", "fonts/OFL.txt", "sitemap.xml", "news.html", "news/a-new-era-for-football-in-karnali.html", "news/welcome-bal-gopal-shahukhala.html", "img/news/share-default.jpg"]) expect(isIgnored(f), f).toBe(false);
+  for (const f of ["index.html", "prefs.js", "fonts/OFL.txt", "sitemap.xml", "news.html", "news/a-new-era-for-football-in-karnali.html", "news/welcome-bal-gopal-shahukhala.html", "img/news/share-default.jpg", "partners.html", "partner-form.js"]) expect(isIgnored(f), f).toBe(false);
+});
+
+// Become a partner (6 Dec 2026): the page is public, and its form posts to the
+// same Cloud Function as the contact form, on the site's own address.
+test("the partner page and its script are published, listed in the sitemap, and the form posts to this site", async ({ request }) => {
+  for (const f of ["/partners.html", "/partner-form.js?v=1"]) expect((await request.get(f)).status(), f).toBe(200);
+  expect(PAGES).toContain("partners.html");
+  expect(fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8")).toContain("<loc>https://karnalisurkhetfc.com/partners.html</loc>");
+  expect(firebase.rewrites).toContainEqual({ source: "/api/partner", function: { functionId: "sendContactMessage", region: "us-central1" } });
+  expect(html["partners.html"]).toMatch(/<form id="partner-enquiry-form" action="\/api\/partner" method="post">/);
+  expect(html["partners.html"]).toMatch(/<script src="partner-form\.js\?v=[^"]+"><\/script>/);
+  // Only the partner page loads the partner form script.
+  for (const [file, s] of Object.entries(html)) if (file !== "partners.html") expect(s, file).not.toContain("partner-form.js");
+  // Kits, members and academy pages are still unpublished.
+  for (const f of ["/kits.html", "/members.html", "/academy.html"]) expect((await request.get(f)).status(), f).toBe(404);
 });
 
 test("security.txt is published and not expired", async ({ request }) => {

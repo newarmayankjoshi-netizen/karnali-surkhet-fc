@@ -1,7 +1,7 @@
 // Shared test setup for every website test.
 // - Fakes the outside world so tests never send real emails or analytics:
 //   Google Analytics is blocked, Cloudflare Turnstile is a stand-in that
-//   passes, and the contact form API is answered by the test.
+//   passes, and the contact and partner form APIs are answered by the test.
 // - Fails the test if the page throws a JavaScript error or the browser
 //   blocks something because of the Content Security Policy.
 const base = require("@playwright/test");
@@ -26,7 +26,9 @@ const FAKE_TURNSTILE = `window.turnstile = {
 
 const test = base.test.extend({
   // Replies the fake contact form API gives. Tests can change `api.status`.
-  api: async ({}, use) => { await use({ status: 200, posts: [] }); },
+  // The partner form API (/api/partner) has its own: `api.partnerStatus` and
+  // `api.partnerAcknowledged` (false = the sponsor's confirmation email failed).
+  api: async ({}, use) => { await use({ status: 200, posts: [], partnerStatus: 200, partnerAcknowledged: true, partnerPosts: [] }); },
 
   context: async ({ context, api }, use) => {
     await context.route(/googletagmanager\.com|google-analytics\.com|analytics\.google\.com/, r => r.abort());
@@ -35,6 +37,11 @@ const test = base.test.extend({
     await context.route("**/api/contact", r => {
       api.posts.push(r.request().postDataJSON());
       r.fulfill({ status: api.status, json: { sent: api.status === 200 } });
+    });
+    await context.route("**/api/partner", r => {
+      api.partnerPosts.push(r.request().postDataJSON());
+      const sent = api.partnerStatus === 200;
+      r.fulfill({ status: api.partnerStatus, json: sent ? { sent, acknowledged: api.partnerAcknowledged } : { sent } });
     });
     await use(context);
   },

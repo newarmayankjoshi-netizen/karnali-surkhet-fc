@@ -3,7 +3,8 @@ const { defineJsonSecret, defineSecret, defineString } = require("firebase-funct
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore } = require("firebase-admin/firestore");
 const nodemailer = require("nodemailer");
-const { isTurnstileToken, verifyTurnstile, reserveContactAttempt } = require("./contact-protection");
+const { isTurnstileToken, verifyTurnstile, reserveContactAttempt, reserveAcknowledgement } = require("./contact-protection");
+const { readPartnerSubmission, clubEmail, ACKNOWLEDGEMENT } = require("./partner-enquiry");
 
 initializeApp();
 
@@ -103,7 +104,8 @@ exports.sendContactMessage = onRequest({
   if (!req.is("application/json")) return res.status(415).json({ sent: false });
   if (req.rawBody?.length > MAX_BODY_BYTES) return res.status(413).json({ sent: false });
 
-  const submission = readSubmission(req.body);
+  const partner = req.path === "/api/partner";
+  const submission = partner ? readPartnerSubmission(req.body) : readSubmission(req.body);
   if (!submission) return res.status(400).json({ sent: false });
 
   const { turnstileToken } = req.body;
@@ -123,11 +125,19 @@ exports.sendContactMessage = onRequest({
   try {
     const secret = TURNSTILE_SECRET.value();
     if (!secret) throw new Error("Turnstile secret is unavailable");
-    if (!await verifyTurnstile(turnstileToken, secret, TURNSTILE_HOSTNAMES)) {
+    const action = partner ? "partner_submit" : "contact_submit";
+    if (!await verifyTurnstile(turnstileToken, secret, TURNSTILE_HOSTNAMES, action)) {
       return res.status(403).json({ sent: false, code: "verification" });
     }
 
-    const reservation = await reserveContactAttempt(getFirestore(), secret, submission, turnstileToken);
+    // Partner enquiries share the contact form's limits (per sender and site-wide).
+    const limited = partner ? {
+      email: submission.email,
+      type: "partner",
+      subject: submission.company,
+      message: JSON.stringify([submission.name, submission.phone, submission.country, submission.interest, submission.budget, submission.objectives]),
+    } : submission;
+    const reservation = await reserveContactAttempt(getFirestore(), secret, limited, turnstileToken);
     if (reservation.status === "duplicate") {
       return res.status(409).json({ sent: false, code: "duplicate" });
     }
@@ -140,21 +150,43 @@ exports.sendContactMessage = onRequest({
     return res.status(503).json({ sent: false });
   }
 
+  let from;
+  let smtp;
   try {
-    const { name, email, type, subject, message } = submission;
-    const { from, smtp } = getMailer();
+    ({ from, smtp } = getMailer());
+    const email = partner ? clubEmail(submission) : {
+      subject: "[Website enquiry] " + submission.subject,
+      text: ["Name: " + submission.name, "Email: " + submission.email, "Enquiry type: " + ENQUIRY_TYPES.get(submission.type), "", submission.message].join("\n"),
+    };
     const result = await smtp.sendMail({
       from: { name: "Karnali Surkhet FC website", address: from },
       to: RECIPIENT,
-      replyTo: { address: email },
-      subject: "[Website enquiry] " + subject,
-      text: ["Name: " + name, "Email: " + email, "Enquiry type: " + ENQUIRY_TYPES.get(type), "", message].join("\n"),
+      replyTo: { address: submission.email },
+      subject: email.subject,
+      text: email.text,
     });
     if (!result.accepted.includes(RECIPIENT)) throw new Error("Contact recipient declined");
-    return res.status(200).json({ sent: true });
   } catch {
     // Never log visitors' messages, addresses, or SMTP configuration.
-    console.error("Website contact email failed");
+    console.error(partner ? "Website partnership email failed" : "Website contact email failed");
     return res.status(503).json({ sent: false });
+  }
+  if (!partner) return res.status(200).json({ sent: true });
+
+  // The club already has the enquiry; a failed or capped acknowledgement only changes the thank-you text.
+  try {
+    if (!await reserveAcknowledgement(getFirestore())) return res.status(200).json({ sent: true, acknowledged: false });
+    const result = await smtp.sendMail({
+      from: { name: "Karnali Surkhet FC", address: from },
+      to: submission.email,
+      replyTo: { address: RECIPIENT },
+      subject: ACKNOWLEDGEMENT.subject,
+      text: ACKNOWLEDGEMENT.text,
+    });
+    if (!result.accepted.includes(submission.email)) throw new Error("Acknowledgement declined");
+    return res.status(200).json({ sent: true, acknowledged: true });
+  } catch {
+    console.error("Website partnership acknowledgement failed");
+    return res.status(200).json({ sent: true, acknowledged: false });
   }
 });

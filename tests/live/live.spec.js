@@ -51,3 +51,8 @@ test("contact form server is up and refuses bad requests", async ({ request }) =
   expect((await request.get("/api/contact")).status()).toBe(405);
   expect((await request.post("/api/contact", { data: { name: "x" } })).status()).toBe(400);
 });
+
+test("partner form server is up and refuses bad requests (no email is sent)", async ({ request }) => {
+  expect((await request.get("/api/partner")).status()).toBe(405);
+  expect((await request.post("/api/partner", { data: { company: "x" } })).status()).toBe(400);
+});

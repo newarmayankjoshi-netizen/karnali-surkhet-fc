@@ -5,12 +5,15 @@ const TOKEN_MAX_LENGTH = 2048;
 const LIMIT_WINDOW_MS = 10 * 60_000;
 const SENDER_LIMIT = 3;
 const SITE_LIMIT = 60;
+// Partnership acknowledgements go to outside addresses; cap them per UTC day so abuse
+// can't use up the club mailbox's sending limit. The club still gets every enquiry.
+const ACK_DAILY_LIMIT = 50;
 
 function isTurnstileToken(token) {
   return typeof token === "string" && /^[!-~]+$/.test(token) && token.length <= TOKEN_MAX_LENGTH;
 }
 
-async function verifyTurnstile(token, secret, allowedHostnames) {
+async function verifyTurnstile(token, secret, allowedHostnames, action = ACTION) {
   const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
     method: "POST",
     redirect: "error",
@@ -30,7 +33,7 @@ async function verifyTurnstile(token, secret, allowedHostnames) {
     return false;
   }
 
-  return result.action === ACTION && allowedHostnames.has(result.hostname);
+  return result.action === action && allowedHostnames.has(result.hostname);
 }
 
 function hash(secret, purpose, value) {
@@ -70,4 +73,16 @@ async function reserveContactAttempt(db, secret, submission, token, now = Date.n
   });
 }
 
-module.exports = { isTurnstileToken, verifyTurnstile, reserveContactAttempt };
+async function reserveAcknowledgement(db, now = Date.now(), limit = ACK_DAILY_LIMIT) {
+  const doc = db.collection("contactRateLimits").doc("acknowledgements");
+  const day = new Date(now).toISOString().slice(0, 10);
+  return db.runTransaction(async transaction => {
+    const snapshot = await transaction.get(doc);
+    const count = snapshot.get("day") === day ? snapshot.get("count") ?? 0 : 0;
+    if (count >= limit) return false;
+    transaction.set(doc, { day, count: count + 1 });
+    return true;
+  });
+}
+
+module.exports = { isTurnstileToken, verifyTurnstile, reserveContactAttempt, reserveAcknowledgement, ACK_DAILY_LIMIT };
