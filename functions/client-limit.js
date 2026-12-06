@@ -11,7 +11,7 @@
 const { createHmac, randomBytes } = require("node:crypto");
 
 const WINDOW_MS = 60_000;
-const PER_CLIENT = 6;
+const PER_CLIENT = 20; // TEMPORARY: same as the old shared gate until the visitor key is measured (lesson 25)
 const PER_INSTANCE = 120;
 const MAX_TRACKED = 5_000;
 

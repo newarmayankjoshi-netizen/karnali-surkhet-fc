@@ -164,9 +164,9 @@ test("contact handler accepts a valid browser submission and rejects automated o
   assert.equal((await call()).statusCode, 503);
   assert.equal(smtpCalls, 1);
 
-  // One client flooding with junk tokens is stopped before Cloudflare after 6 tries a minute...
+  // One client flooding with junk tokens is stopped before Cloudflare after PER_CLIENT tries a minute...
   const { PER_CLIENT } = require("../client-limit");
-  assert.equal(PER_CLIENT, 6);
+  assert.ok(Number.isInteger(PER_CLIENT) && PER_CLIENT >= 1 && PER_CLIENT <= 20, "PER_CLIENT is " + PER_CLIENT);
   result = { success: false, "error-codes": ["invalid-input-response"] };
   const flooder = { "x-forwarded-for": "203.0.113.66, " + proxy };
   const before = verificationCalls;
@@ -221,4 +221,90 @@ test("shared limiter serializes duplicates and enforces per-sender and site-wide
   }
   assert.equal((await reserve({ ...valid, email: "overflow@example.test" }, "overflow")).status, "limited");
   assert.equal((await reserve(valid, "fresh-token", start + window)).status, "accepted");
+});
+
+// TEMPORARY (6 Dec 2026): remove together with the ?headers=1 diagnostic in index.js once
+// client-limit.js knows where the visitor's address sits behind Firebase Hosting.
+test("TEMPORARY: config?headers=1 echoes only the caller's own forwarding headers and touches nothing else", async t => {
+  let outsideCalls = 0;
+  t.mock.method(firestore, "getFirestore", () => { outsideCalls++; throw new Error("Firestore must not be used"); });
+  t.mock.method(nodemailer, "createTransport", () => { outsideCalls++; throw new Error("SMTP must not be used"); });
+  t.mock.method(globalThis, "fetch", async () => { outsideCalls++; throw new Error("Cloudflare must not be called"); });
+  const logged = [];
+  for (const level of ["log", "info", "warn", "error", "debug"]) {
+    t.mock.method(console, level, (...args) => { logged.push(args); });
+  }
+  const names = ["CONTACT_TURNSTILE_SECRET", "CONTACT_TURNSTILE_SITE_KEY", "CONTACT_SMTP"];
+  const saved = names.map(name => process.env[name]);
+  t.after(() => names.forEach((name, index) => {
+    if (saved[index] === undefined) delete process.env[name];
+    else process.env[name] = saved[index];
+  }));
+  process.env.CONTACT_TURNSTILE_SECRET = turnstileSecret;
+  process.env.CONTACT_TURNSTILE_SITE_KEY = "test-public-site-key";
+  process.env.CONTACT_SMTP = JSON.stringify({
+    host: "smtp.example.test", port: 587, user: "sender@example.test",
+    pass: "test-smtp-value", from: "sender@example.test",
+  });
+  const { sendContactMessage } = require("../index");
+
+  // A request shaped like Express's: headers are lower-case and req.get() is case-insensitive.
+  function request({ method = "GET", query = {}, headers = {}, ip } = {}) {
+    return {
+      method, path: "/api/contact/config", query, headers, ip,
+      get(name) { return headers[name.toLowerCase()]; },
+      body: method === "POST" ? { turnstileToken: "should-not-be-read" } : undefined,
+      rawBody: method === "POST" ? Buffer.from("{}") : undefined, is: () => true,
+    };
+  }
+  async function call(options) {
+    const res = response();
+    await sendContactMessage(request(options), res);
+    return res;
+  }
+
+  const headers = {
+    "x-forwarded-for": "203.0.113.7, 2001:db8::7, 192.0.2.200",
+    forwarded: "for=192.0.2.200;proto=https",
+    "user-agent": "test-agent",
+    cookie: "__session=should-not-be-echoed",
+    host: "karnalisurkhetfc.com",
+  };
+  const diagnostic = await call({ query: { headers: "1" }, headers, ip: "192.0.2.200" });
+  assert.equal(diagnostic.statusCode, 200);
+  assert.equal(diagnostic.headers["Cache-Control"], "no-store");
+  assert.deepEqual(diagnostic.payload, {
+    xForwardedFor: "203.0.113.7, 2001:db8::7, 192.0.2.200",
+    forwarded: "for=192.0.2.200;proto=https",
+    ip: "192.0.2.200",
+    headerNames: ["cookie", "forwarded", "host", "user-agent", "x-forwarded-for"],
+  });
+  const body = JSON.stringify(diagnostic.payload);
+  for (const value of ["should-not-be-echoed", "test-agent", "test-public-site-key", turnstileSecret, "test-smtp-value"]) {
+    assert.equal(body.includes(value), false, "only header names are listed, never other values or secrets: " + value);
+  }
+
+  // Missing headers come back as null, never as another request's values.
+  const bare = await call({ query: { headers: "1" } });
+  assert.deepEqual(bare.payload, { xForwardedFor: null, forwarded: null, ip: null, headerNames: [] });
+
+  // Plain config (and any other value of headers=) is unchanged: only the site key.
+  for (const query of [{}, { headers: "0" }, { headers: "true" }]) {
+    const config = await call({ query, headers, ip: "192.0.2.200" });
+    assert.equal(config.statusCode, 200);
+    assert.deepEqual(config.payload, { siteKey: "test-public-site-key" }, JSON.stringify(query));
+    for (const field of ["xForwardedFor", "forwarded", "ip", "headerNames"]) assert.equal(field in config.payload, false);
+  }
+
+  // Posting to the config URL is still refused, with or without the diagnostic switch.
+  for (const query of [{}, { headers: "1" }]) {
+    const posted = await call({ method: "POST", query, headers });
+    assert.equal(posted.statusCode, 405);
+    assert.equal(posted.headers.Allow, "GET");
+    assert.deepEqual(posted.payload, { sent: false });
+  }
+
+  assert.equal(outsideCalls, 0, "no Firestore, Cloudflare or SMTP");
+  assert.equal(JSON.stringify(logged).includes("203.0.113.7"), false, "addresses are never logged");
+  assert.deepEqual(logged, [], "nothing is logged");
 });
