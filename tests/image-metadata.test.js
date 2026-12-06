@@ -3,8 +3,8 @@
 // name in pdf:Author, Canva account/design IDs and AI-content tags.)
 // Plain Node test, run by `npm test` (node --test tests/image-metadata.test.js).
 //
-// Checks every image file that Firebase would publish (the real hosting.ignore
-// rules from firebase.json) for:
+// Checks every image file that Firebase would publish (everything in public/,
+// minus the real hosting.ignore rules from firebase.json) for:
 //   - XMP metadata (`xmpmeta`), `pdf:Author`, or the word `Canva`
 //   - Exif with personal or identifying fields (author, copyright, owner,
 //     serial numbers, GPS location, comments, maker notes...). Harmless Exif
@@ -14,7 +14,7 @@ const { test, describe } = require("node:test");
 const assert = require("node:assert");
 const fs = require("node:fs");
 const path = require("node:path");
-const { isIgnored, ROOT } = require("./server");
+const { isIgnored, PUBLIC } = require("./server");
 
 const IMAGE = /\.(jpe?g|png|webp|gif|svg|ico|avif|heic|tiff?|bmp)$/i;
 const TEXT_MARKERS = ["xmpmeta", "pdf:Author", "Canva"];
@@ -27,8 +27,8 @@ const PERSONAL_TAGS = {
   0xa431: "BodySerialNumber", 0xa435: "LensSerialNumber", 0xa420: "ImageUniqueID", 0x02bc: "XMP (in Exif)",
 };
 
-/** Every file Firebase would publish, as paths relative to the site root. */
-function publishedFiles(dir = ROOT, rel = "") {
+/** Every file Firebase would publish, as paths relative to public/. */
+function publishedFiles(dir = PUBLIC, rel = "") {
   const out = [];
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const r = rel ? `${rel}/${e.name}` : e.name;
@@ -114,7 +114,7 @@ function metadataProblems(buf) {
 
 const images = publishedFiles().filter(f => IMAGE.test(f));
 
-test("finds the published images (img/ and the site root), and none of the hidden ones", () => {
+test("finds the published images (public/img/ and public/ itself), and none of the hidden ones", () => {
   for (const f of ["crest.webp", "favicon.png", "img/news/share-default.jpg", "img/news/bal-gopal-shahukhala-share.jpg"]) {
     assert.ok(images.includes(f), `${f} should be checked`);
   }
@@ -124,7 +124,7 @@ test("finds the published images (img/ and the site root), and none of the hidde
 
 test("no published image contains XMP, Canva details or personal Exif fields", () => {
   const bad = images
-    .map(f => [f, metadataProblems(fs.readFileSync(path.join(ROOT, f)))])
+    .map(f => [f, metadataProblems(fs.readFileSync(path.join(PUBLIC, f)))])
     .filter(([, p]) => p.length)
     .map(([f, p]) => `${f}: ${p.join(", ")}`);
   assert.deepStrictEqual(bad, [], `Strip these images (magick <file> -strip <file>):\n${bad.join("\n")}`);

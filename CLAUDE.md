@@ -2,12 +2,12 @@
 
 Official website of Karnali Surkhet FC (The Snow Leopards), Surkhet, Karnali Province, Nepal: https://karnalisurkhetfc.com
 
-- Static HTML pages in the repo root, served by **Firebase Hosting** (project `karnali-surkhet-fc-dbd7c`). Pages are English with Nepali translations in `lang.js` (keys = the exact English text).
+- The website is the `public/` folder (pages, scripts, images, fonts, sitemap), served by **Firebase Hosting** (project `karnali-surkhet-fc-dbd7c`). Pages are English with Nepali translations in `lang.js` (keys = the exact English text).
 - Contact form: `contact.html` + `contact-form.js` → `/api/contact` → Cloud Function in `functions/` (Cloudflare Turnstile, rate limits, email via SMTP to admin@karnalisurkhetfc.com).
 - Google Analytics + EU/UK cookie consent: `prefs.js` (loaded first in every page's `<head>`). Page scripts: `site.js`, `club.js`, `nav.js`.
 - DNS is at Spaceship (not Cloudflare). Domain email is Google Workspace.
-- **News**: articles are Markdown files in `news-src/articles/` (format and templates: `news-src/README.md`). `npm run build:news` generates `news.html`, `news/<slug>.html` and the news entries in `sitemap.xml`, copying the page shell from `matches.html`. Never edit the generated files by hand. `news-src/` is not published.
-- `kits.html`, `members.html`, `academy.html`, `partners.html` exist but are **not deployed** (see `hosting.ignore` in `firebase.json`).
+- **News**: articles are Markdown files in `news-src/articles/` (format and templates: `news-src/README.md`). `npm run build:news` generates `public/news.html`, `public/news/<slug>.html` and the news entries in `public/sitemap.xml`, copying the page shell from `matches.html`. Never edit the generated files by hand. `news-src/` is not published.
+- `kits.html`, `members.html`, `academy.html` exist in `public/` but are **not deployed** (see `hosting.ignore` in `firebase.json`).
 
 ## Required workflow (every change)
 
@@ -28,8 +28,8 @@ Official website of Karnali Surkhet FC (The Snow Leopards), Surkhet, Karnali Pro
 - When a `.js` file changes, bump its `?v=` in **every** HTML page that loads it (`lang.js` is cached for a year). Then run `npm run build:news` so the news pages pick up the change too (a test fails if they're out of date). The same applies after any header, footer or `matches.html` change.
 - New visible English text needs a Nepali translation in `lang.js`; removed text: remove its translation.
 - New cookies, data collection or third-party services must be added to `privacy.html` (English + Nepali) and to the CSP in `firebase.json`.
-- New files that must not be public: add them to `hosting.ignore` in `firebase.json` (dotfiles are already excluded).
-- Use root paths (`/file.js`) in `404.html`: it's served for missing URLs at any depth.
+- Only files in `public/` are published, so anything that must not be public stays outside it (dotfiles inside it are excluded too). Never set `hosting.public` back to the repo root.
+- Use root paths (`/file.js`) in `public/404.html`: it's served for missing URLs at any depth.
 - Publishing a person's photo or contact details needs their written consent (Sabin Shrestha, Sujit Basnet and Bal Gopal Shahukhala have given it).
 - Privacy notice promises: enquiry emails deleted 2 years after last reply; requests answered within 30 days. Update "Last updated" dates on `privacy.html`/`terms.html` when changing them.
 
@@ -60,3 +60,4 @@ Official website of Karnali Surkhet FC (The Snow Leopards), Surkhet, Karnali Pro
 23. **A functions deploy can stop before releasing the website (6 Dec 2026).** `deploy --only functions,hosting` updated the function and uploaded the files, then failed on a missing Artifact Registry cleanup policy, so hosting was never released (the partner page stayed 404). A 1-day cleanup policy is now set for us-central1 (`functions:artifacts:setpolicy`). → After any deploy, check the output says "release complete" and run `npm run test:live`; if hosting wasn't released, deploy hosting again from the same GitHub code.
 24. **Safari reports a harmless Turnstile frame message (6 Dec 2026).** On the contact and partner pages, WebKit raises a page error ("…challenges.cloudflare.com" from accessing a frame with origin "https://karnalisurkhetfc.com"…) from inside Cloudflare's widget, with the start of the message cut off. It appeared in the live tests once partners.html followed contact.html in the sitemap. `tests/live/live.spec.js` ignores only that exact message, for karnalisurkhetfc.com only (running it against a preview URL will fail safe).
 25. **Measure request headers on the live site; don't guess them (6 Dec 2026).** The per-visitor form limit depends on which X-Forwarded-For entry is the visitor. Through Firebase Hosting it is always `<visitor>, <Google proxy>`, and Hosting drops any X-Forwarded-For the visitor sends. A direct Cloud Run call gets `<whatever the caller sent>, <caller>`. The limiter keys on the second-to-last entry, or on the only entry. A probe that compared IPv4 with IPv6 from one machine was misleading: this network reaches the site from the same IPv4 address either way, so both looked like one visitor. That led to two unnecessary deploys: a temporary limit of 20 and a header-echo endpoint, both since removed. → Look at real headers (a temporary echo of the caller's own headers, never logged) before changing code that depends on them, and test "another visitor" from a genuinely different network (e.g. a phone on mobile data).
+26. **The website is published from `public/` (6 Dec 2026).** Firebase used to publish the whole repo minus an `ignore` list, so every new private file (`firestore.rules`, new `functions/` files, notes) had to be remembered in that list, and lesson 14 showed how easily one slips through. Now only `public/` is published, `tests/server.js` serves the same folder, and file paths in scripts and tests point there. → New pages, scripts and images go in `public/`; everything else stays outside it.

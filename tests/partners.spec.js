@@ -78,7 +78,7 @@ test.describe("partner page", () => {
 
   test("without JavaScript the page points to the Contact page, and it has no email links at all", () => {
     // The partner page never publishes an email address: sponsors use the form, or the Contact page without JavaScript.
-    const raw = fs.readFileSync(path.join(__dirname, "..", "partners.html"), "utf8");
+    const raw = fs.readFileSync(path.join(__dirname, "..", "public", "partners.html"), "utf8");
     expect(raw, "partners.html: mailto: link or text").not.toMatch(/mailto:/i);
     expect(raw, "partners.html: reversed (hidden) mailto:").not.toMatch(/:otliam/i);
     const noscripts = [...raw.matchAll(/<noscript>([\s\S]*?)<\/noscript>/gi)].map(m => m[1]);

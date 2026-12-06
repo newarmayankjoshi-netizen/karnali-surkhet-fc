@@ -1,6 +1,6 @@
 // Facebook and Instagram links: footer "Follow us" column on every page,
 // the contact page, and the structured data (JSON-LD) search engines read.
-const { test, expect, PAGES, ROOT, open, isDesktopChrome } = require("./helpers");
+const { test, expect, PAGES, PUBLIC, open, isDesktopChrome } = require("./helpers");
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -139,6 +139,6 @@ test.describe("structured data", () => {
     expect(data.url).toBe("https://karnalisurkhetfc.com/");
     expect(data.sameAs).toEqual(SOCIAL.map(s => s.url));
     // The logo it names must actually exist.
-    expect(fs.existsSync(path.join(ROOT, new URL(data.logo).pathname)), data.logo).toBe(true);
+    expect(fs.existsSync(path.join(PUBLIC, new URL(data.logo).pathname)), data.logo).toBe(true);
   });
 });

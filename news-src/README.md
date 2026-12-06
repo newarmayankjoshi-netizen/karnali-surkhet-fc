@@ -1,6 +1,6 @@
 # News articles
 
-Each file in `articles/` is one news article. The build turns them into `news.html` (the list) and `news/<slug>.html` (one page per article), and adds them to `sitemap.xml`. This folder is not published.
+Each file in `articles/` is one news article. The build turns them into `public/news.html` (the list) and `public/news/<slug>.html` (one page per article), and adds them to `public/sitemap.xml`. This folder is not published.
 
 ## Adding an article
 
@@ -21,7 +21,7 @@ The newest article (by `date`) is featured at the top automatically.
 | `date_ne` | yes | Bikram Sambat date in Nepali, e.g. `२०८३ मंसिर १७`. Look it up on hamropatro.com; don't calculate it. |
 | `category` | yes | `club`, `players`, `coaching`, `partners` or `matches` |
 | `summary`, `summary_ne` | yes | One sentence. Used on the list, in Google results and in Facebook/WhatsApp previews. |
-| `image`, `image_alt`, `image_alt_ne` | no | A photo under `/img/news/` (webp, png or jpg) and its description in both languages. |
+| `image`, `image_alt`, `image_alt_ne` | no | A photo under `/img/news/` (the folder `public/img/news/`) (webp, png or jpg) and its description in both languages. |
 | `share_image` | no | Picture for Facebook/WhatsApp previews (1200×630 PNG or JPG). Defaults to the club crest. |
 
 ## Article text

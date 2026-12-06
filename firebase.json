@@ -1,32 +1,13 @@
 {
   "hosting": {
-    "public": ".",
+    "public": "public",
     "ignore": [
-      "firebase.json",
-      "**/firebase-debug*.log",
-      "**/.git/**",
-      "ASSET-LICENSE-NOTICE.txt",
-      "private/**",
-      "functions/**",
       "**/.*",
       "**/.*/**",
-      "**/node_modules/**",
+      "**/*.log",
       "kits.html",
       "members.html",
-      "academy.html",
-      "tests/**",
-      "scripts/**",
-      "news-src/**",
-      "package.json",
-      "package-lock.json",
-      "playwright.config.js",
-      "CLAUDE.md",
-      "README.md",
-      "**/*.log",
-      "logs/**",
-      "coverage/**",
-      "*.tgz",
-      "firestore.rules"
+      "academy.html"
     ],
     "headers": [
       {

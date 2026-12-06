@@ -8,12 +8,14 @@ const base = require("@playwright/test");
 const fs = require("node:fs");
 const path = require("node:path");
 
+// ROOT = the repo (firebase.json, news-src, scripts...); PUBLIC = the published website.
 const ROOT = path.resolve(__dirname, "..");
+const PUBLIC = path.join(ROOT, "public");
 
 // Pages to test = every page in sitemap.xml, plus the 404 page.
 // Adding a page to the sitemap automatically adds it to the tests.
 const PAGES = [
-  ...[...fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8").matchAll(/<loc>https:\/\/[^/]+\/([^<]*)<\/loc>/g)]
+  ...[...fs.readFileSync(path.join(PUBLIC, "sitemap.xml"), "utf8").matchAll(/<loc>https:\/\/[^/]+\/([^<]*)<\/loc>/g)]
     .map(m => m[1] || "index.html"),
   "404.html",
 ];
@@ -68,4 +70,4 @@ async function open(page, file, lang = "en") {
 const isTouch = testInfo => /iphone|android|small-phone|tablet/.test(testInfo.project.name);
 const isDesktopChrome = testInfo => testInfo.project.name === "desktop-chrome";
 
-module.exports = { test, expect: base.expect, PAGES, LANGS, ROOT, open, isTouch, isDesktopChrome };
+module.exports = { test, expect: base.expect, PAGES, LANGS, ROOT, PUBLIC, open, isTouch, isDesktopChrome };

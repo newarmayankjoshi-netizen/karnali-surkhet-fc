@@ -4,7 +4,7 @@ const path = require("node:path");
 const vm = require("node:vm");
 const { test } = require("node:test");
 
-const source = fs.readFileSync(path.join(__dirname, "../../contact-form.js"), "utf8");
+const source = fs.readFileSync(path.join(__dirname, "../../public/contact-form.js"), "utf8");
 
 async function browser({configOK = true} = {}) {
   const button = { disabled: true };

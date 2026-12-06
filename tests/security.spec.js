@@ -1,13 +1,13 @@
 // Security and privacy settings: headers, hidden files, third parties.
 // These don't need a real browser, so they run once (desktop Chrome only).
-const { test, expect, PAGES, LANGS, ROOT, open, isDesktopChrome } = require("./helpers");
+const { test, expect, PAGES, LANGS, ROOT, PUBLIC, open, isDesktopChrome } = require("./helpers");
 const fs = require("node:fs");
 const path = require("node:path");
 const { isIgnored } = require("./server");
 
 const firebase = JSON.parse(fs.readFileSync(path.join(ROOT, "firebase.json"), "utf8")).hosting;
 const csp = firebase.headers.find(h => h.source === "**").headers.find(h => h.key === "Content-Security-Policy").value;
-const html = Object.fromEntries(PAGES.map(f => [f, fs.readFileSync(path.join(ROOT, f), "utf8")]));
+const html = Object.fromEntries(PAGES.map(f => [f, fs.readFileSync(path.join(PUBLIC, f), "utf8")]));
 
 test.beforeEach(({}, testInfo) => test.skip(!isDesktopChrome(testInfo), "settings checks run once"));
 
@@ -61,8 +61,11 @@ test("private files are never published", async ({ request }) => {
   }
 });
 
-test("log files, test coverage and package archives would never be published", () => {
-  for (const f of ["npm-debug.log", "firebase-debug.log", "functions/firebase-debug.log", "logs/x.log", "coverage/index.html", "a.tgz"]) {
+// Since 6 Dec 2026 only the public/ folder is published, so repo files (firebase.json,
+// functions/, tests/, scripts/, news-src/, coverage/, archives...) can't be published at all.
+// Inside public/, log files and dot-files are still hidden in case one ends up there.
+test("log files and dot-files inside public/ would never be published", () => {
+  for (const f of ["npm-debug.log", "firebase-debug.log", "logs/x.log", "img/x.log", ".env", ".DS_Store", "img/.DS_Store", ".secret/x.txt"]) {
     expect(isIgnored(f), f).toBe(true);
   }
   for (const f of ["index.html", "prefs.js", "fonts/OFL.txt", "sitemap.xml", "news.html", "news/a-new-era-for-football-in-karnali.html", "news/welcome-bal-gopal-shahukhala.html", "img/news/share-default.jpg", "partners.html", "partner-form.js"]) expect(isIgnored(f), f).toBe(false);
@@ -73,7 +76,7 @@ test("log files, test coverage and package archives would never be published", (
 test("the partner page and its script are published, listed in the sitemap, and the form posts to this site", async ({ request }) => {
   for (const f of ["/partners.html", "/partner-form.js?v=1"]) expect((await request.get(f)).status(), f).toBe(200);
   expect(PAGES).toContain("partners.html");
-  expect(fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8")).toContain("<loc>https://karnalisurkhetfc.com/partners.html</loc>");
+  expect(fs.readFileSync(path.join(PUBLIC, "sitemap.xml"), "utf8")).toContain("<loc>https://karnalisurkhetfc.com/partners.html</loc>");
   expect(firebase.rewrites).toContainEqual({ source: "/api/partner", function: { functionId: "sendContactMessage", region: "us-central1" } });
   expect(html["partners.html"]).toMatch(/<form id="partner-enquiry-form" action="\/api\/partner" method="post">/);
   expect(html["partners.html"]).toMatch(/<script src="partner-form\.js\?v=[^"]+"><\/script>/);
@@ -93,7 +96,7 @@ test("security.txt is published and not expired", async ({ request }) => {
 });
 
 test("no page loads Google Fonts or other unexpected outside services", () => {
-  const sources = [...Object.values(html), fs.readFileSync(path.join(ROOT, "lang.js"), "utf8"), fs.readFileSync(path.join(ROOT, "prefs.js"), "utf8")].join("\n");
+  const sources = [...Object.values(html), fs.readFileSync(path.join(PUBLIC, "lang.js"), "utf8"), fs.readFileSync(path.join(PUBLIC, "prefs.js"), "utf8")].join("\n");
   expect(sources).not.toMatch(/fonts\.googleapis\.com|fonts\.gstatic\.com/);
   const external = new Set([...sources.matchAll(/(?:src|href)=["'](https?:\/\/[^/"']+)/g)].map(m => m[1]));
   const allowed = ["https://www.googletagmanager.com", "https://challenges.cloudflare.com", "https://commons.wikimedia.org", "https://creativecommons.org", "https://karnalisurkhetfc.com",
@@ -159,7 +162,7 @@ test("every page loads prefs.js (analytics + consent) exactly once, first in <he
 
 test("Nepali font is self-hosted with its licence", () => {
   for (const f of ["noto-sans-devanagari-devanagari.woff2", "noto-sans-devanagari-latin.woff2", "noto-sans-devanagari-latin-ext.woff2", "OFL.txt"]) {
-    expect(fs.existsSync(path.join(ROOT, "fonts", f)), f).toBe(true);
+    expect(fs.existsSync(path.join(PUBLIC, "fonts", f)), f).toBe(true);
   }
 });
 
@@ -178,6 +181,62 @@ test("Firestore rules deny every read and write, are deployed from firebase.json
   expect(code.match(/\ballow\b/g)).toHaveLength(1);
   expect(code.match(/\bmatch\b/g)).toHaveLength(2);
   expect(code).not.toMatch(/if\s+true|request\.auth|\bget\b|\blist\b|\bcreate\b|\bupdate\b|\bdelete\b/);
-  expect(isIgnored("firestore.rules")).toBe(true);
-  expect(firebase.ignore).toContain("firestore.rules");
+  // It lives at the repo root, outside the published public/ folder.
+  expect(fs.existsSync(path.join(ROOT, "firestore.rules"))).toBe(true);
+  expect(fs.existsSync(path.join(PUBLIC, "firestore.rules"))).toBe(false);
+});
+
+// ---- The published folder (6 Dec 2026) ------------------------------------------
+// The website lives in public/ and Firebase publishes only that folder, so nothing
+// else in the repo can leak. These checks keep it that way.
+test.describe("only the public/ folder is published", () => {
+  /** Every file in public/, as paths relative to it ("img/x.webp"). */
+  function publicFiles(dir = PUBLIC, rel = "") {
+    return fs.readdirSync(dir, { withFileTypes: true }).flatMap(e => {
+      const r = rel ? `${rel}/${e.name}` : e.name;
+      return e.isDirectory() ? [r + "/", ...publicFiles(path.join(dir, e.name), r)] : [r];
+    });
+  }
+
+  test("firebase.json publishes exactly the public folder", () => {
+    expect(firebase.public).toBe("public");
+    expect(path.join(ROOT, firebase.public)).toBe(PUBLIC);
+  });
+
+  test("public/ holds only website files (pages, scripts, styles, pictures, fonts, sitemap, robots and security text)", () => {
+    const files = publicFiles();
+    expect(files, "public/ looks empty").toEqual(expect.arrayContaining(["index.html", "sitemap.xml", "robots.txt", "security.txt", "fonts/OFL.txt", "img/news/share-default.jpg"]));
+    // macOS Finder drops .DS_Store files everywhere; Firebase hides them ("**/.*").
+    const real = files.filter(f => !f.endsWith("/") && !/(^|\/)\.DS_Store$/.test(f));
+    const wrongType = real.filter(f => !/\.(html|js|css|webp|png|jpg|svg|woff2|xml|txt)$/.test(f));
+    expect(wrongType, "only html, js, css, webp, png, jpg, svg, woff2, xml and txt files belong in public/").toEqual([]);
+    const txt = real.filter(f => f.endsWith(".txt"));
+    expect(txt.sort(), "the only text files are robots.txt, security.txt and the font licence").toEqual(["fonts/OFL.txt", "robots.txt", "security.txt"]);
+    // Repo files and folders that must stay outside public/ (any of them would be published).
+    const forbidden = files.filter(f => /\.(md|json|rules|log|tgz)$/i.test(f) || /(^|\/)\.env/.test(f)
+      || /(^|\/)(node_modules|functions|tests|scripts|news-src|private|coverage|logs|\.git|\.claude|\.githooks)\//.test(f));
+    expect(forbidden, "repo files inside public/").toEqual([]);
+  });
+
+  test("the test server returns 404 for repo files and refuses to leave public/", async ({ baseURL }) => {
+    const notFound = fs.readFileSync(path.join(PUBLIC, "404.html"), "utf8");
+    // Sent exactly as written (a browser or Playwright would tidy "/../" away first),
+    // so the server itself has to refuse paths that climb out of public/.
+    const rawGet = p => new Promise((ok, no) => {
+      const { hostname, port } = new URL(baseURL);
+      require("node:http").get({ hostname, port, path: p }, res => {
+        let body = ""; res.setEncoding("utf8"); res.on("data", c => body += c); res.on("end", () => ok({ status: res.statusCode, body }));
+      }).on("error", no);
+    });
+    for (const p of ["/firebase.json", "/CLAUDE.md", "/package.json", "/firestore.rules", "/functions/index.js", "/scripts/build-news.js", "/news-src/README.md",
+      "/../CLAUDE.md", "/%2e%2e/CLAUDE.md", "/%2E%2E/firebase.json", "/..%2fCLAUDE.md", "/%2e%2e%2fCLAUDE.md", "/news/../../CLAUDE.md", "/news/%2e%2e/%2e%2e/package.json"]) {
+      const res = await rawGet(p);
+      expect(res.status, p).toBe(404);
+      expect(res.body === notFound, `${p} should get the 404 page, not a repo file`).toBe(true);
+    }
+    // The same files really exist at the repo root, so the 404s above come from the layout, not missing files.
+    for (const f of ["firebase.json", "CLAUDE.md", "package.json", "firestore.rules", "functions/index.js", "scripts/build-news.js", "news-src/README.md"]) {
+      expect(fs.existsSync(path.join(ROOT, f)), f).toBe(true);
+    }
+  });
 });

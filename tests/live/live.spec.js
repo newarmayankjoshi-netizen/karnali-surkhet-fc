@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "../..");
-const PAGES = [...fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8").matchAll(/<loc>https:\/\/[^/]+\/([^<]*)<\/loc>/g)].map(m => m[1] || "");
+const PAGES = [...fs.readFileSync(path.join(ROOT, "public", "sitemap.xml"), "utf8").matchAll(/<loc>https:\/\/[^/]+\/([^<]*)<\/loc>/g)].map(m => m[1] || "");
 
 test.beforeEach(async ({ context }) => {
   // Never send analytics data from tests.
@@ -39,7 +39,8 @@ test("real Google Analytics and Cloudflare scripts load on the contact page", as
 });
 
 test("private files are not published", async ({ request }) => {
-  for (const p of ["/.git/config", "/firebase.json", "/.firebaserc", "/package.json", "/functions/index.js", "/tests/server.js", "/CLAUDE.md", "/.claude/settings.json", "/.claude/agents/code-reviewer.md", "/.claude/review-approved.json", "/.githooks/pre-push", "/playwright.config.js", "/scripts/review-gate.js"]) {
+  for (const p of ["/.git/config", "/firebase.json", "/.firebaserc", "/package.json", "/functions/index.js", "/tests/server.js", "/CLAUDE.md", "/.claude/settings.json", "/.claude/agents/code-reviewer.md", "/.claude/review-approved.json", "/.githooks/pre-push", "/playwright.config.js", "/scripts/review-gate.js",
+    "/firestore.rules", "/functions/client-limit.js"]) {
     expect((await request.get(p)).status(), p).toBe(404);
   }
 });

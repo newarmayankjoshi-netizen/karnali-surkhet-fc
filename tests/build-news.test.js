@@ -13,6 +13,7 @@ const path = require("node:path");
 const { markdown, imageSize } = require("../scripts/build-news.js");
 
 const ROOT = path.join(__dirname, "..");
+const PUBLIC = path.join(ROOT, "public");
 const SCRIPT = path.join(ROOT, "scripts", "build-news.js");
 const TEMPLATES = path.join(ROOT, "news-src", "templates");
 const temps = [];
@@ -28,13 +29,13 @@ function article(meta = {}, body) {
   return `---\n${head}\n---\n${body ?? "English text.\n\n<!-- ne -->\n\nनेपाली पाठ।"}\n`;
 }
 
-/** Creates a throwaway copy of the site with these articles ({ "file.md": text }). */
+/** Creates a throwaway copy of the repo layout (scripts/, news-src/, public/) with these articles ({ "file.md": text }). */
 function tempSite(articles) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ksfc-news-"));
   temps.push(dir);
-  for (const d of ["scripts", "news-src/articles", "img/news"]) fs.mkdirSync(path.join(dir, d), { recursive: true });
+  for (const d of ["scripts", "news-src/articles", "public/img/news"]) fs.mkdirSync(path.join(dir, d), { recursive: true });
   fs.copyFileSync(SCRIPT, path.join(dir, "scripts", "build-news.js"));
-  for (const f of ["matches.html", "sitemap.xml", "img/news/share-default.jpg", "crest.webp"]) fs.copyFileSync(path.join(ROOT, f), path.join(dir, f));
+  for (const f of ["matches.html", "sitemap.xml", "img/news/share-default.jpg", "crest.webp"]) fs.copyFileSync(path.join(PUBLIC, f), path.join(dir, "public", f));
   for (const [name, text] of Object.entries(articles)) fs.writeFileSync(path.join(dir, "news-src", "articles", name), text);
   return dir;
 }
@@ -44,7 +45,9 @@ function run(dir, ...args) {
   const r = spawnSync(process.execPath, [path.join(dir, "scripts", "build-news.js"), ...args], { cwd: dir, encoding: "utf8" });
   return { status: r.status, out: r.stdout + r.stderr };
 }
-const read = (dir, f) => fs.readFileSync(path.join(dir, f), "utf8");
+// A temporary site keeps scripts/ and news-src/ at its root and the website in public/, like the repo.
+const site = (dir, ...p) => path.join(dir, "public", ...p);
+const read = (dir, f) => fs.readFileSync(site(dir, f), "utf8");
 
 /** Fills every {{PLACEHOLDER}} in a template with something valid for that spot. */
 function fillTemplate(text) {
@@ -66,7 +69,7 @@ describe("a valid article", () => {
     const dir = tempSite({ "2026-12-05-test-article.md": article() });
     const r = run(dir);
     assert.strictEqual(r.status, 0, r.out);
-    assert.ok(fs.existsSync(path.join(dir, "news", "test-article.html")));
+    assert.ok(fs.existsSync(site(dir, "news", "test-article.html")));
     assert.match(read(dir, "news.html"), /href="news\/test-article\.html"/);
     assert.match(read(dir, "sitemap.xml"), /<loc>https:\/\/karnalisurkhetfc\.com\/news\/test-article\.html<\/loc>/);
     assert.match(read(dir, "sitemap.xml"), /<loc>https:\/\/karnalisurkhetfc\.com\/news\.html<\/loc><lastmod>2026-12-05<\/lastmod>/);
@@ -85,19 +88,19 @@ describe("a valid article", () => {
   test("--check fails when a generated page was edited by hand, or a page has no article", () => {
     const dir = tempSite({ "a.md": article() });
     run(dir);
-    fs.appendFileSync(path.join(dir, "news.html"), "<!-- hand edit -->");
+    fs.appendFileSync(site(dir, "news.html"), "<!-- hand edit -->");
     const edited = run(dir, "--check");
     assert.strictEqual(edited.status, 1);
     assert.match(edited.out, /out of date[\s\S]*news\.html/);
 
     run(dir);
-    fs.writeFileSync(path.join(dir, "news", "old-article.html"), "old");
+    fs.writeFileSync(site(dir, "news", "old-article.html"), "old");
     const orphan = run(dir, "--check");
     assert.strictEqual(orphan.status, 1);
     assert.match(orphan.out, /news\/old-article\.html \(no article for it\)/);
     // A normal build removes the leftover page.
     assert.strictEqual(run(dir).status, 0);
-    assert.ok(!fs.existsSync(path.join(dir, "news", "old-article.html")));
+    assert.ok(!fs.existsSync(site(dir, "news", "old-article.html")));
   });
 
   test("a photo and share picture appear on the card, the article and in previews", () => {
@@ -184,7 +187,7 @@ describe("the build refuses bad articles and changes nothing", () => {
       assert.strictEqual(r.status, 1, r.out);
       assert.match(r.out, /News build failed: bad\.md/);
       assert.match(r.out, message);
-      assert.ok(!fs.existsSync(path.join(dir, "news.html")), "nothing should be written");
+      assert.ok(!fs.existsSync(site(dir, "news.html")), "nothing should be written");
       assert.strictEqual(read(dir, "sitemap.xml"), sitemapBefore);
     });
   }
@@ -194,7 +197,7 @@ describe("the build refuses bad articles and changes nothing", () => {
     const r = run(dir);
     assert.strictEqual(r.status, 1);
     assert.match(r.out, /Two articles use the slug "test-article"/);
-    assert.ok(!fs.existsSync(path.join(dir, "news.html")));
+    assert.ok(!fs.existsSync(site(dir, "news.html")));
   });
 
   test("--check also fails on a bad article", () => {
@@ -231,7 +234,7 @@ describe("templates", () => {
       const dir = tempSite({ [file]: filled });
       const r = run(dir);
       assert.strictEqual(r.status, 0, r.out);
-      const pages = fs.readdirSync(path.join(dir, "news"));
+      const pages = fs.readdirSync(site(dir, "news"));
       assert.strictEqual(pages.length, 1);
       const html = read(dir, "news/" + pages[0]);
       assert.match(html, /<h1 class="news-title" data-lang-only="en">[^<]*Sample/);
@@ -274,8 +277,8 @@ function jpegHeader(sof, width, height, { before = [] } = {}) {
 function imageSite(files) {
   const dir = tempSite({});
   for (const [rel, data] of Object.entries(files)) {
-    fs.mkdirSync(path.dirname(path.join(dir, rel)), { recursive: true });
-    fs.writeFileSync(path.join(dir, rel), data);
+    fs.mkdirSync(path.dirname(site(dir, rel)), { recursive: true });
+    fs.writeFileSync(site(dir, rel), data);
   }
   return { dir, imageSize: require(path.join(dir, "scripts", "build-news.js")).imageSize };
 }
@@ -325,8 +328,8 @@ describe("image sizes (imageSize)", () => {
     temps.push(dir);
     const out = (f) => path.join(dir, f);
     const ok = (cmd, args) => assert.strictEqual(spawnSync(cmd, args, { encoding: "utf8" }).status, 0, `${cmd} ${args.join(" ")}`);
-    ok("cwebp", ["-quiet", "-lossless", "-resize", "301", "157", path.join(ROOT, "favicon.png"), "-o", out("lossless.webp")]);
-    ok("cwebp", ["-quiet", "-q", "50", "-resize", "301", "157", path.join(ROOT, "favicon.png"), "-o", out("lossy.webp")]);
+    ok("cwebp", ["-quiet", "-lossless", "-resize", "301", "157", path.join(PUBLIC, "favicon.png"), "-o", out("lossless.webp")]);
+    ok("cwebp", ["-quiet", "-q", "50", "-resize", "301", "157", path.join(PUBLIC, "favicon.png"), "-o", out("lossy.webp")]);
     fs.writeFileSync(out("exif.bin"), "Exif\0\0test");
     ok("webpmux", ["-set", "exif", out("exif.bin"), out("lossy.webp"), "-o", out("extended.webp")]);
     const kinds = { "lossless.webp": "VP8L", "lossy.webp": "VP8 ", "extended.webp": "VP8X" };
@@ -366,7 +369,7 @@ describe("image sizes in the built pages", () => {
   test("a lossless or extended WebP photo gets its size too", () => {
     for (const kind of ["VP8L", "VP8X"]) {
       const dir = tempSite({ "a.md": article({ image: "/img/news/photo.webp", image_alt: "x", image_alt_ne: "x" }) });
-      fs.writeFileSync(path.join(dir, "img/news/photo.webp"), webpHeader(kind, 900, 1200));
+      fs.writeFileSync(site(dir, "img/news/photo.webp"), webpHeader(kind, 900, 1200));
       assert.strictEqual(run(dir).status, 0, kind);
       assert.match(read(dir, "news.html"), /<img src="img\/news\/photo\.webp" alt="" width="900" height="1200" /, kind);
       assert.match(read(dir, "news/test-article.html"), /<img src="\/img\/news\/photo\.webp" [^>]* width="900" height="1200" /, kind);
@@ -381,12 +384,12 @@ describe("image sizes in the built pages", () => {
 
   test("a photo whose size can't be read is refused and nothing is written", () => {
     const dir = tempSite({ "a.md": article({ image: "/img/news/fake.png", image_alt: "x", image_alt_ne: "x" }) });
-    fs.writeFileSync(path.join(dir, "img/news/fake.png"), "GIF89a not really a PNG");
+    fs.writeFileSync(site(dir, "img/news/fake.png"), "GIF89a not really a PNG");
     const sitemapBefore = read(dir, "sitemap.xml");
     const r = run(dir);
     assert.strictEqual(r.status, 1, r.out);
     assert.match(r.out, /News build failed: \/img\/news\/fake\.png: can't read the image size \(use PNG, JPEG or WebP\)/);
-    assert.ok(!fs.existsSync(path.join(dir, "news.html")), "nothing should be written");
+    assert.ok(!fs.existsSync(site(dir, "news.html")), "nothing should be written");
     assert.strictEqual(read(dir, "sitemap.xml"), sitemapBefore);
   });
 });

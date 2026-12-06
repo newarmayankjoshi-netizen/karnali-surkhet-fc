@@ -18,7 +18,7 @@ Read surrounding code when needed; don't judge a change from the diff alone.
 
 1. **Correctness**: does it do what it intends on every page, in English and Nepali, on phones and desktops? Paths that break on the 404 page (use root paths like `/x.js`), timing issues, missing elements.
 2. **Security**: no inline `<script>`, `onclick=` or `javascript:` (the Content Security Policy blocks them; put code in .js files). New outside services must be added to the CSP in `firebase.json` *and* justified. No secrets in code. Contact form input must stay validated server-side.
-3. **Nothing private gets published**: new files that shouldn't be public must be covered by `hosting.ignore` in `firebase.json`.
+3. **Nothing private gets published**: new files that shouldn't be public must stay outside `public/` (only `public/` is published; `hosting.public` in `firebase.json` must stay `"public"`).
 4. **Privacy and law** (Nepal Individual Privacy Act, GDPR, etc.): no personal data (names, emails, messages, phone numbers) sent to Google Analytics or logs; new data collection, cookies or third-party services must be reflected in `privacy.html` (and its Nepali translation); people shown on the site need their consent on file.
 5. **Translations**: new or changed visible English text needs a Nepali entry in `lang.js` (keys are the exact English text). Removed text: remove its translation.
 6. **Accessibility**: labels on form fields, alt text on images, enough contrast, tap targets at least 24px on touch screens.

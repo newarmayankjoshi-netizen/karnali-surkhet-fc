@@ -1,7 +1,7 @@
 // League kick-off countdown on matches.html (countdown.js).
 // The clock is controlled with Playwright's page.clock, so the numbers are
 // exact and nothing waits for real seconds to pass.
-const { test, expect, ROOT, open, isTouch } = require("./helpers");
+const { test, expect, PUBLIC, open, isTouch } = require("./helpers");
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -208,11 +208,11 @@ test.describe("league countdown on small screens", () => {
 });
 
 test.describe("countdown.js loading", () => {
-  const htmlFiles = fs.readdirSync(ROOT).filter(f => f.endsWith(".html"));
+  const htmlFiles = fs.readdirSync(PUBLIC).filter(f => f.endsWith(".html"));
 
   test("countdown.js is loaded only on matches.html, once, with a ?v= version", () => {
     for (const file of htmlFiles) {
-      const html = fs.readFileSync(path.join(ROOT, file), "utf8");
+      const html = fs.readFileSync(path.join(PUBLIC, file), "utf8");
       const tags = html.match(/<script[^>]*countdown\.js[^>]*>/g) || [];
       if (file === "matches.html") {
         expect(tags, file).toHaveLength(1);
@@ -230,7 +230,7 @@ test.describe("countdown.js loading", () => {
   test("every page loads the same lang.js version", () => {
     const versions = new Set();
     for (const file of htmlFiles) {
-      const m = fs.readFileSync(path.join(ROOT, file), "utf8").match(/src="\/?lang\.js\?v=([^"]+)"/);
+      const m = fs.readFileSync(path.join(PUBLIC, file), "utf8").match(/src="\/?lang\.js\?v=([^"]+)"/);
       expect(m, `${file} loads lang.js with ?v=`).not.toBeNull();
       versions.add(m[1]);
     }

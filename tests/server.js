@@ -8,6 +8,8 @@ const path = require("node:path");
 
 const ROOT = path.resolve(__dirname, "..");
 const config = JSON.parse(fs.readFileSync(path.join(ROOT, "firebase.json"), "utf8")).hosting;
+// The published folder, exactly as firebase.json names it ("public").
+const PUBLIC = path.join(ROOT, config.public);
 const PORT = Number(process.env.PORT || 4173);
 
 const TYPES = {
@@ -54,15 +56,15 @@ const server = http.createServer((req, res) => {
   if (rewrite) urlPath = rewrite.destination;
   if (urlPath.endsWith("/")) urlPath += "index.html";
   const rel = urlPath.replace(/^\/+/, "");
-  const file = path.join(ROOT, rel);
-  const exists = file.startsWith(ROOT) && !isIgnored(rel) && fs.existsSync(file) && fs.statSync(file).isFile();
+  const file = path.join(PUBLIC, rel);
+  const exists = file.startsWith(PUBLIC + path.sep) && !isIgnored(rel) && fs.existsSync(file) && fs.statSync(file).isFile();
   if (!exists) {
     res.writeHead(404, { ...headersFor("/404.html"), "Content-Type": TYPES[".html"] });
-    return res.end(fs.readFileSync(path.join(ROOT, "404.html")));
+    return res.end(fs.readFileSync(path.join(PUBLIC, "404.html")));
   }
   res.writeHead(200, { ...headersFor(urlPath), "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
   fs.createReadStream(file).pipe(res);
 });
 
 if (require.main === module) server.listen(PORT, () => console.log(`Test server on http://localhost:${PORT}`));
-module.exports = { server, isIgnored, ROOT, config };
+module.exports = { server, isIgnored, ROOT, PUBLIC, config };

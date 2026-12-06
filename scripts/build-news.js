@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* build-news.js: turns the articles in news-src/articles/*.md into static pages.
  *
- *   node scripts/build-news.js          write news.html, news/<slug>.html and the news part of sitemap.xml
+ *   node scripts/build-news.js          write public/news.html, news/<slug>.html and the news part of sitemap.xml
  *   node scripts/build-news.js --check  only check that those files are up to date (used by the tests)
  *
  * The page shell (head, styles, header, footer, scripts) is copied from matches.html,
@@ -14,6 +14,7 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
 const SRC = path.join(ROOT, "news-src", "articles");
+const PUBLIC = path.join(ROOT, "public"); // the published website (firebase.json "public")
 const SITE = "https://karnalisurkhetfc.com";
 const SHARE_IMAGE = "/img/news/share-default.jpg";
 const NEWS_JS = "news.js?v=20261204-news";
@@ -56,10 +57,10 @@ function parseArticle(file) {
   if (!CATEGORIES[meta.category]) fail(`${name}: category must be one of ${Object.keys(CATEGORIES).join(", ")}`);
   if (meta.image) {
     if (!/^\/img\/[\w./-]+\.(webp|png|jpe?g)$/.test(meta.image)) fail(`${name}: image must be a file under /img/`);
-    if (!fs.existsSync(path.join(ROOT, meta.image))) fail(`${name}: image ${meta.image} not found`);
+    if (!fs.existsSync(path.join(PUBLIC, meta.image))) fail(`${name}: image ${meta.image} not found`);
     if (!meta.image_alt || !meta.image_alt_ne) fail(`${name}: an image needs image_alt and image_alt_ne`);
   }
-  if (meta.share_image && !fs.existsSync(path.join(ROOT, meta.share_image))) fail(`${name}: share_image ${meta.share_image} not found`);
+  if (meta.share_image && !fs.existsSync(path.join(PUBLIC, meta.share_image))) fail(`${name}: share_image ${meta.share_image} not found`);
   return { ...meta, file: name, en: markdown(parts[0], name), ne: markdown(parts[1], name) };
 }
 
@@ -93,7 +94,7 @@ function markdown(src, name) {
 
 // Width and height of a PNG, JPEG or WebP file, read from its header, so pages can reserve the right space.
 function imageSize(rel) {
-  const b = fs.readFileSync(path.join(ROOT, rel));
+  const b = fs.readFileSync(path.join(PUBLIC, rel));
   try { return readSize(b); } catch (e) { /* a cut-off file: fall through to the clear error below */ }
   fail(`${rel}: can't read the image size (use PNG, JPEG or WebP)`);
 }
@@ -127,7 +128,7 @@ const dateHtml = (a) => `<time datetime="${a.date}">${both("span", enDate(a.date
 // ---- Page shell from matches.html -----------------------------------------------
 
 function shell() {
-  const src = fs.readFileSync(path.join(ROOT, "matches.html"), "utf8").replace(/\r\n/g, "\n");
+  const src = fs.readFileSync(path.join(PUBLIC, "matches.html"), "utf8").replace(/\r\n/g, "\n");
   const take = (re, what) => { const m = src.match(re); if (!m) fail(`matches.html: can't find ${what}`); return m; };
   const head = take(/^([\s\S]*?)<title>[\s\S]*?(<link rel="icon"[^>]*>)\n?([\s\S]*?<\/style>)/, "the head");
   const body = take(/<\/head><body[^>]*>([\s\S]*?)<main id="top">[\s\S]*?<\/main>([\s\S]*?)(<script[\s\S]*)<\/body><\/html>\s*$/, "the body");
@@ -243,7 +244,7 @@ function articlePage(sh, a) {
 // ---- Sitemap -------------------------------------------------------------------
 
 function sitemap(articles) {
-  const file = path.join(ROOT, "sitemap.xml");
+  const file = path.join(PUBLIC, "sitemap.xml");
   const lines = fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n").split("\n").filter((l) => !l.includes(`${SITE}/news`));
   const newest = articles[0] ? articles[0].date : "2026-12-04";
   const add = [`  <url><loc>${SITE}/news.html</loc><lastmod>${newest}</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>`,
@@ -270,10 +271,10 @@ function main() {
   const check = process.argv.includes("--check");
   let files;
   try { files = build(); } catch (e) { console.error("News build failed: " + e.message); process.exit(1); }
-  const newsDir = path.join(ROOT, "news");
+  const newsDir = path.join(PUBLIC, "news");
   const stale = fs.existsSync(newsDir) ? fs.readdirSync(newsDir).filter((f) => f.endsWith(".html") && !files.has(`news/${f}`)) : [];
   if (check) {
-    const outdated = [...files].filter(([f, html]) => !fs.existsSync(path.join(ROOT, f)) || fs.readFileSync(path.join(ROOT, f), "utf8").replace(/\r\n/g, "\n") !== html).map(([f]) => f);
+    const outdated = [...files].filter(([f, html]) => !fs.existsSync(path.join(PUBLIC, f)) || fs.readFileSync(path.join(PUBLIC, f), "utf8").replace(/\r\n/g, "\n") !== html).map(([f]) => f);
     const problems = [...outdated, ...stale.map((f) => `news/${f} (no article for it)`)];
     if (problems.length) { console.error("News pages are out of date. Run: npm run build:news\n  " + problems.join("\n  ")); process.exit(1); }
     console.log(`News pages are up to date (${files.size - 2} articles).`);
@@ -281,7 +282,7 @@ function main() {
   }
   fs.mkdirSync(newsDir, { recursive: true });
   for (const f of stale) fs.unlinkSync(path.join(newsDir, f));
-  for (const [f, html] of files) fs.writeFileSync(path.join(ROOT, f), html);
+  for (const [f, html] of files) fs.writeFileSync(path.join(PUBLIC, f), html);
   console.log(`Built news.html and ${files.size - 2} article page(s); updated sitemap.xml.` + (stale.length ? ` Removed: ${stale.join(", ")}` : ""));
 }
 

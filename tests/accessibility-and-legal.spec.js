@@ -115,11 +115,11 @@ test.describe("legal pages", () => {
     test.skip(!isDesktopChrome(testInfo), "file check runs once");
     const fs = require("node:fs");
     const path = require("node:path");
-    const { ROOT } = require("./helpers");
-    const sitemap = fs.readFileSync(path.join(ROOT, "sitemap.xml"), "utf8");
+    const { PUBLIC } = require("./helpers");
+    const sitemap = fs.readFileSync(path.join(PUBLIC, "sitemap.xml"), "utf8");
     const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     for (const file of ["privacy.html", "terms.html"]) {
-      const [, d, month, y] = fs.readFileSync(path.join(ROOT, file), "utf8").match(/Last updated: (\d{1,2}) (\w+) (\d{4})/);
+      const [, d, month, y] = fs.readFileSync(path.join(PUBLIC, file), "utf8").match(/Last updated: (\d{1,2}) (\w+) (\d{4})/);
       expect(MONTHS, file).toContain(month);
       const updated = `${y}-${String(MONTHS.indexOf(month) + 1).padStart(2, "0")}-${d.padStart(2, "0")}`;
       const lastmod = sitemap.match(new RegExp(`<loc>https://karnalisurkhetfc\\.com/${file.replace(".", "\\.")}</loc><lastmod>([\\d-]+)</lastmod>`));

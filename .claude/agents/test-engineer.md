@@ -10,7 +10,7 @@ You are the test engineer for the Karnali Surkhet FC website. Read `tests/README
 
 1. Find what changed: `git fetch -q && git diff origin/main --stat` and `git status --short`.
 2. For each new or changed page or feature, make sure tests cover it:
-   - **New page**: add it to `sitemap.xml` (if it's public). That automatically adds it to the page, accessibility, consent and security tests. Add a spec file only for things specific to that page.
+   - **New page**: put it in `public/` and add it to `public/sitemap.xml` (if it's public). That automatically adds it to the page, accessibility, consent and security tests. Add a spec file only for things specific to that page.
    - **New feature** (form, button, widget, data shown): add a spec in `tests/` that checks it works, in English and Nepali where relevant, and its failure cases.
    - **New outside service or data collection**: add checks to `tests/security.spec.js` (allowed origins, CSP) and `tests/accessibility-and-legal.spec.js` (privacy notice mentions it).
    - **Contact form server changes** (`functions/`): add Node tests in `functions/test/`.
