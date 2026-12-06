@@ -89,16 +89,15 @@ test("contact handler accepts a valid browser submission and rejects automated o
   const { sendContactMessage } = require("../index");
 
   // Each request comes from its own visitor unless a test passes its own headers, so the
-  // per-client limit only applies where a test is about it. As behind Firebase Hosting, the
-  // last X-Forwarded-For entry is Hosting's proxy (the same for everyone) and the visitor is
-  // the entry before it.
+  // per-client limit only applies where a test is about it. As measured behind Firebase Hosting,
+  // X-Forwarded-For is "<visitor>,<Google proxy>": the visitor is the entry before the proxy.
   const proxy = "192.0.2.200";
   let visitor = 0;
   async function call(override = {}) {
     visitor += 1;
     const req = {
       method: "POST", path: "/api/contact", body: valid,
-      headers: { "x-forwarded-for": "2001:db8::" + visitor.toString(16) + ", " + proxy },
+      headers: { "x-forwarded-for": "2001:db8::" + visitor.toString(16) + "," + proxy },
       rawBody: Buffer.from(JSON.stringify(valid)), is: () => true, ...override,
     };
     const res = response();
@@ -109,6 +108,10 @@ test("contact handler accepts a valid browser submission and rejects automated o
   const config = await call({ method: "GET", path: "/api/contact/config" });
   assert.deepEqual(config.payload, { siteKey: "test-public-site-key" });
   assert.equal(config.headers["Cache-Control"], "no-store");
+  // The temporary header echo used to measure X-Forwarded-For (6 Dec 2026) is gone: asking
+  // for it returns only the public site key, never the caller's headers.
+  const noEcho = await call({ method: "GET", path: "/api/contact/config", query: { headers: "1" }, ip: "192.0.2.1" });
+  assert.deepEqual(noEcho.payload, { siteKey: "test-public-site-key" });
   assert.equal((await call({ method: "GET" })).statusCode, 405);
   assert.equal((await call({ path: "/api/contact/config" })).statusCode, 405);
   assert.equal((await call({ is: () => false })).statusCode, 415);
@@ -164,35 +167,36 @@ test("contact handler accepts a valid browser submission and rejects automated o
   assert.equal((await call()).statusCode, 503);
   assert.equal(smtpCalls, 1);
 
-  // One client flooding with junk tokens is stopped before Cloudflare after PER_CLIENT tries a minute...
+  // One client flooding with junk tokens is stopped before Cloudflare after 6 tries a minute...
   const { PER_CLIENT } = require("../client-limit");
-  assert.ok(Number.isInteger(PER_CLIENT) && PER_CLIENT >= 1 && PER_CLIENT <= 20, "PER_CLIENT is " + PER_CLIENT);
+  assert.equal(PER_CLIENT, 6);
   result = { success: false, "error-codes": ["invalid-input-response"] };
-  const flooder = { "x-forwarded-for": "203.0.113.66, " + proxy };
+  // The Google proxy address changes between requests (measured live), the visitor does not.
+  const flooder = index => ({ "x-forwarded-for": "203.0.113.66,66.249.82." + (10 + index) });
   const before = verificationCalls;
   for (let index = 0; index < PER_CLIENT; index++) {
-    assert.equal((await call({ headers: flooder, body: { ...valid, turnstileToken: "junk-" + index } })).statusCode, 403);
+    assert.equal((await call({ headers: flooder(index), body: { ...valid, turnstileToken: "junk-" + index } })).statusCode, 403);
   }
   for (let index = 0; index < 5; index++) {
-    const throttled = await call({ headers: flooder, body: { ...valid, turnstileToken: "more-junk-" + index } });
+    const throttled = await call({ headers: flooder(PER_CLIENT + index), body: { ...valid, turnstileToken: "more-junk-" + index } });
     assert.equal(throttled.statusCode, 429);
     assert.deepEqual(throttled.payload, { sent: false });
     assert.ok(Number(throttled.headers["Retry-After"]) > 0);
     assert.ok(Number(throttled.headers["Retry-After"]) <= 60);
   }
   assert.equal(verificationCalls, before + PER_CLIENT, "throttled requests never reach Cloudflare");
-  // ...even when it fakes a leading X-Forwarded-For entry (Hosting adds the real address and
-  // its own proxy after it, and the entry before the proxy is the one used).
+  // ...and an extra leading X-Forwarded-For entry changes nothing: the entry before the proxy is
+  // used. (Hosting drops any X-Forwarded-For a visitor sends; this guards against that changing.)
   const spoofed = await call({ headers: { "x-forwarded-for": "198.51.100.1, 203.0.113.66, " + proxy } });
   assert.equal(spoofed.statusCode, 429);
   assert.equal(verificationCalls, before + PER_CLIENT);
 
-  // A real visitor on another address, behind the same Hosting proxy, still reaches Cloudflare
-  // and gets the message through (live, every visitor once shared the proxy's allowance).
+  // A real visitor on another address, through the same Hosting proxy, still reaches Cloudflare
+  // and gets the message through (an earlier version keyed on the proxy, so everyone shared one allowance).
   store = memoryStore();
   result = { success: true, hostname: "karnalisurkhetfc.com", action: "contact_submit" };
   const visitorMessage = { ...valid, email: "other.visitor@example.test", subject: "Ticket question", turnstileToken: "real-visitor-token" };
-  const real = await call({ headers: { "x-forwarded-for": "198.51.100.23, " + proxy }, body: visitorMessage });
+  const real = await call({ headers: { "x-forwarded-for": "198.51.100.23," + proxy }, body: visitorMessage });
   assert.equal(real.statusCode, 200);
   assert.deepEqual(real.payload, { sent: true });
   assert.equal(verificationCalls, before + PER_CLIENT + 1);
@@ -221,90 +225,4 @@ test("shared limiter serializes duplicates and enforces per-sender and site-wide
   }
   assert.equal((await reserve({ ...valid, email: "overflow@example.test" }, "overflow")).status, "limited");
   assert.equal((await reserve(valid, "fresh-token", start + window)).status, "accepted");
-});
-
-// TEMPORARY (6 Dec 2026): remove together with the ?headers=1 diagnostic in index.js once
-// client-limit.js knows where the visitor's address sits behind Firebase Hosting.
-test("TEMPORARY: config?headers=1 echoes only the caller's own forwarding headers and touches nothing else", async t => {
-  let outsideCalls = 0;
-  t.mock.method(firestore, "getFirestore", () => { outsideCalls++; throw new Error("Firestore must not be used"); });
-  t.mock.method(nodemailer, "createTransport", () => { outsideCalls++; throw new Error("SMTP must not be used"); });
-  t.mock.method(globalThis, "fetch", async () => { outsideCalls++; throw new Error("Cloudflare must not be called"); });
-  const logged = [];
-  for (const level of ["log", "info", "warn", "error", "debug"]) {
-    t.mock.method(console, level, (...args) => { logged.push(args); });
-  }
-  const names = ["CONTACT_TURNSTILE_SECRET", "CONTACT_TURNSTILE_SITE_KEY", "CONTACT_SMTP"];
-  const saved = names.map(name => process.env[name]);
-  t.after(() => names.forEach((name, index) => {
-    if (saved[index] === undefined) delete process.env[name];
-    else process.env[name] = saved[index];
-  }));
-  process.env.CONTACT_TURNSTILE_SECRET = turnstileSecret;
-  process.env.CONTACT_TURNSTILE_SITE_KEY = "test-public-site-key";
-  process.env.CONTACT_SMTP = JSON.stringify({
-    host: "smtp.example.test", port: 587, user: "sender@example.test",
-    pass: "test-smtp-value", from: "sender@example.test",
-  });
-  const { sendContactMessage } = require("../index");
-
-  // A request shaped like Express's: headers are lower-case and req.get() is case-insensitive.
-  function request({ method = "GET", query = {}, headers = {}, ip } = {}) {
-    return {
-      method, path: "/api/contact/config", query, headers, ip,
-      get(name) { return headers[name.toLowerCase()]; },
-      body: method === "POST" ? { turnstileToken: "should-not-be-read" } : undefined,
-      rawBody: method === "POST" ? Buffer.from("{}") : undefined, is: () => true,
-    };
-  }
-  async function call(options) {
-    const res = response();
-    await sendContactMessage(request(options), res);
-    return res;
-  }
-
-  const headers = {
-    "x-forwarded-for": "203.0.113.7, 2001:db8::7, 192.0.2.200",
-    forwarded: "for=192.0.2.200;proto=https",
-    "user-agent": "test-agent",
-    cookie: "__session=should-not-be-echoed",
-    host: "karnalisurkhetfc.com",
-  };
-  const diagnostic = await call({ query: { headers: "1" }, headers, ip: "192.0.2.200" });
-  assert.equal(diagnostic.statusCode, 200);
-  assert.equal(diagnostic.headers["Cache-Control"], "no-store");
-  assert.deepEqual(diagnostic.payload, {
-    xForwardedFor: "203.0.113.7, 2001:db8::7, 192.0.2.200",
-    forwarded: "for=192.0.2.200;proto=https",
-    ip: "192.0.2.200",
-    headerNames: ["cookie", "forwarded", "host", "user-agent", "x-forwarded-for"],
-  });
-  const body = JSON.stringify(diagnostic.payload);
-  for (const value of ["should-not-be-echoed", "test-agent", "test-public-site-key", turnstileSecret, "test-smtp-value"]) {
-    assert.equal(body.includes(value), false, "only header names are listed, never other values or secrets: " + value);
-  }
-
-  // Missing headers come back as null, never as another request's values.
-  const bare = await call({ query: { headers: "1" } });
-  assert.deepEqual(bare.payload, { xForwardedFor: null, forwarded: null, ip: null, headerNames: [] });
-
-  // Plain config (and any other value of headers=) is unchanged: only the site key.
-  for (const query of [{}, { headers: "0" }, { headers: "true" }]) {
-    const config = await call({ query, headers, ip: "192.0.2.200" });
-    assert.equal(config.statusCode, 200);
-    assert.deepEqual(config.payload, { siteKey: "test-public-site-key" }, JSON.stringify(query));
-    for (const field of ["xForwardedFor", "forwarded", "ip", "headerNames"]) assert.equal(field in config.payload, false);
-  }
-
-  // Posting to the config URL is still refused, with or without the diagnostic switch.
-  for (const query of [{}, { headers: "1" }]) {
-    const posted = await call({ method: "POST", query, headers });
-    assert.equal(posted.statusCode, 405);
-    assert.equal(posted.headers.Allow, "GET");
-    assert.deepEqual(posted.payload, { sent: false });
-  }
-
-  assert.equal(outsideCalls, 0, "no Firestore, Cloudflare or SMTP");
-  assert.equal(JSON.stringify(logged).includes("203.0.113.7"), false, "addresses are never logged");
-  assert.deepEqual(logged, [], "nothing is logged");
 });

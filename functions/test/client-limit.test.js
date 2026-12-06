@@ -5,21 +5,20 @@ const crypto = require("node:crypto");
 const { test } = require("node:test");
 const { clientKey, createClientLimiter, PER_CLIENT, PER_INSTANCE, WINDOW_MS } = require("../client-limit");
 
-// Behind Firebase Hosting, Google's front end puts Hosting's proxy last in X-Forwarded-For
-// (the same address for every visitor) and the visitor is the entry before it.
-const PROXY = "192.0.2.200";
-const from = ip => ({ headers: { "x-forwarded-for": ip + ", " + PROXY } });
+// Measured on the live site (6 Dec 2026): through Firebase Hosting, X-Forwarded-For is always
+// "<visitor>,<Google proxy>" (no space after the comma), the proxy address varies between
+// requests (e.g. 66.249.82.x), and Hosting drops any X-Forwarded-For the visitor sends.
+// A direct call to Cloud Run gets "<whatever the caller sent>,<caller>", or just "<caller>".
+const PROXY = "66.249.82.200";
+const from = ip => ({ headers: { "x-forwarded-for": ip + "," + PROXY } });
 const start = Date.UTC(2026, 11, 6, 12);
 
-test("by default each client gets PER_CLIENT tries (never more than the old shared gate of 20) and each instance 120 a minute", () => {
-  // PER_CLIENT is temporarily 20 while the visitor's address behind Hosting is measured; the
-  // test follows the exported value but never allows more than the old shared gate.
-  assert.ok(Number.isInteger(PER_CLIENT) && PER_CLIENT >= 1 && PER_CLIENT <= 20, "PER_CLIENT is " + PER_CLIENT);
-  assert.ok(PER_CLIENT < PER_INSTANCE, "one client can't use up the whole instance");
+test("by default each client gets 6 tries and each instance 120 a minute", () => {
+  assert.equal(PER_CLIENT, 6);
   assert.equal(PER_INSTANCE, 120);
   assert.equal(WINDOW_MS, 60_000);
   const check = createClientLimiter();
-  for (let i = 0; i < PER_CLIENT; i++) assert.deepEqual(check(from("203.0.113.1"), start), { allowed: true });
+  for (let i = 0; i < 6; i++) assert.deepEqual(check(from("203.0.113.1"), start), { allowed: true });
   assert.equal(check(from("203.0.113.1"), start).allowed, false);
 });
 
@@ -81,15 +80,32 @@ test("behind Hosting, the client key is the visitor before the proxy, not the pr
   assert.equal(clientKey({ headers: { "x-forwarded-for": "203.0.113.5, " + PROXY }, ip: "192.0.2.1" }), "203.0.113.5");
   assert.equal(clientKey({ headers: { "x-forwarded-for": "2001:db8::5, " + PROXY } }), "2001:db8::5");
   // Spaces around entries are trimmed (with or without a space after the comma).
-  assert.equal(clientKey({ headers: { "x-forwarded-for": "  203.0.113.6 ,192.0.2.200  " } }), "203.0.113.6");
+  assert.equal(clientKey({ headers: { "x-forwarded-for": "  203.0.113.6 ,66.249.82.7  " } }), "203.0.113.6");
   // Express's req.get() is used when present (it matches header names in any case).
   const express = { get: name => ({ "x-forwarded-for": "203.0.113.9, " + PROXY })[name.toLowerCase()], headers: {} };
   assert.equal(clientKey(express), "203.0.113.9");
 });
 
+test("the measured Hosting layout: the same visitor keeps one key while the proxy address changes", () => {
+  // Exactly as seen live: no space after the comma, a different Google proxy on each request.
+  for (const proxy of ["66.249.82.1", "66.249.82.77", "66.249.83.140", "2001:4860:4864::1"]) {
+    assert.equal(clientKey({ headers: { "x-forwarded-for": "203.0.113.5," + proxy }, ip: proxy }), "203.0.113.5");
+    assert.equal(clientKey({ headers: { "x-forwarded-for": "2001:db8::5," + proxy } }), "2001:db8::5");
+  }
+  // So a changing proxy gives a visitor no extra tries.
+  const check = createClientLimiter({ perClient: 3 });
+  for (let i = 0; i < 3; i++) {
+    assert.equal(check({ headers: { "x-forwarded-for": "203.0.113.5,66.249.82." + (10 + i) } }, start).allowed, true);
+  }
+  assert.equal(check({ headers: { "x-forwarded-for": "203.0.113.5,66.249.82.99" } }, start).allowed, false);
+  assert.equal(check({ headers: { "x-forwarded-for": "203.0.113.5,66.249.83.1" } }, start).allowed, false);
+  // ...and visitors who happen to come through the same proxy still get their own allowances.
+  assert.equal(check({ headers: { "x-forwarded-for": "198.51.100.7,66.249.82.99" } }, start).allowed, true);
+});
+
 test("two visitors behind the same Hosting proxy get separate allowances", () => {
-  // The live regression (6 Dec 2026): every visitor shared the proxy's key, so one visitor's
-  // 6 tries locked out everyone else, over IPv4 and IPv6 alike.
+  // Keying on the proxy (the last entry) would give every visitor one shared key, so one
+  // visitor's 6 tries would lock out everyone else, over IPv4 and IPv6 alike.
   const check = createClientLimiter();
   for (let i = 0; i < PER_CLIENT; i++) assert.equal(check(from("203.0.113.1"), start).allowed, true);
   assert.equal(check(from("203.0.113.1"), start).allowed, false);
@@ -98,7 +114,7 @@ test("two visitors behind the same Hosting proxy get separate allowances", () =>
 });
 
 test("a direct call with a single X-Forwarded-For entry keys on that entry", () => {
-  // Calling Cloud Run directly, Google's front end adds the caller as the only entry.
+  // Calling Cloud Run directly without the header, Google's front end adds the caller as the only entry.
   assert.equal(clientKey({ headers: { "x-forwarded-for": "198.51.100.1" }, ip: "192.0.2.1" }), "198.51.100.1");
   assert.equal(clientKey({ headers: { "x-forwarded-for": " 198.51.100.2 " } }), "198.51.100.2");
   // Empty entries are dropped, so these count as a single entry too.
@@ -118,7 +134,7 @@ test("a blank or missing X-Forwarded-For falls back to req.ip, then \"unknown\""
 });
 
 test("fastly-client-ip is ignored: faking it gives no new allowance", () => {
-  // Live, distinct fastly-client-ip values were still refused after 6 requests.
+  // An earlier version keyed on fastly-client-ip; it isn't used, so faking it changes nothing.
   assert.equal(clientKey({ headers: { "fastly-client-ip": "203.0.113.5", "x-forwarded-for": "198.51.100.1, " + PROXY } }), "198.51.100.1");
   assert.equal(clientKey({ headers: { "fastly-client-ip": "203.0.113.5" }, ip: "192.0.2.1" }), "192.0.2.1");
   assert.equal(clientKey({ headers: { "fastly-client-ip": "203.0.113.5" } }), "unknown");
@@ -129,8 +145,23 @@ test("fastly-client-ip is ignored: faking it gives no new allowance", () => {
   assert.equal(check({ headers: { ...from("203.0.113.8").headers, "fastly-client-ip": "10.0.0.99" } }, start).allowed, false);
 });
 
-test("a faked leading X-Forwarded-For entry doesn't give a visitor a new allowance through Hosting", () => {
-  // Hosting appends the real address and its proxy after whatever the visitor sent.
+test("a direct call to Cloud Run keys on what the caller sent before its own address", () => {
+  // Measured: a direct caller that sends X-Forwarded-For gets "<what it sent>,<caller>".
+  assert.equal(clientKey({ headers: { "x-forwarded-for": "198.51.100.40,192.0.2.50" }, ip: "192.0.2.50" }), "198.51.100.40");
+  assert.equal(clientKey({ headers: { "x-forwarded-for": "198.51.100.40, 192.0.2.50" } }), "198.51.100.40");
+  // Without the header the caller is the only entry, so repeated calls share one allowance.
+  const check = createClientLimiter({ perClient: 2, perInstance: 5 });
+  for (let i = 0; i < 2; i++) assert.equal(check({ headers: { "x-forwarded-for": "192.0.2.50" } }, start).allowed, true);
+  assert.equal(check({ headers: { "x-forwarded-for": "192.0.2.50" } }, start).allowed, false);
+  // A direct caller can fake the first entry to get new keys (Hosting visitors can't: it drops
+  // their header); the per-instance cap still stops that.
+  for (let i = 0; i < 3; i++) assert.equal(check({ headers: { "x-forwarded-for": "10.0.0." + i + ",192.0.2.50" } }, start).allowed, true);
+  assert.equal(check({ headers: { "x-forwarded-for": "10.0.0.99,192.0.2.50" } }, start).allowed, false, "per-instance cap reached");
+});
+
+test("an extra leading X-Forwarded-For entry before the visitor and proxy gives no new allowance", () => {
+  // Hosting drops any X-Forwarded-For the visitor sends, so this layout isn't expected; if it
+  // ever appears, the entry before the proxy is still the one used.
   assert.equal(clientKey({ headers: { "x-forwarded-for": "1.2.3.4, 203.0.113.8, " + PROXY } }), "203.0.113.8");
   const check = createClientLimiter({ perClient: 2 });
   assert.equal(check(from("203.0.113.8"), start).allowed, true);

@@ -91,12 +91,6 @@ exports.sendContactMessage = onRequest({
       res.set("Allow", "GET");
       return res.status(405).json({ sent: false });
     }
-    // TEMPORARY (6 Dec 2026): shows the caller its own forwarding headers so the visitor's
-    // position in X-Forwarded-For behind Hosting can be measured. Echoed to the caller only,
-    // never logged or stored. Remove once client-limit.js is fixed.
-    if (req.query?.headers === "1") {
-      return res.json({ xForwardedFor: req.get("x-forwarded-for") ?? null, forwarded: req.get("forwarded") ?? null, ip: req.ip ?? null, headerNames: Object.keys(req.headers).sort() });
-    }
     const siteKey = TURNSTILE_SITE_KEY.value();
     if (!siteKey) return res.status(503).json({ sent: false });
     return res.json({ siteKey });

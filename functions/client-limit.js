@@ -1,17 +1,17 @@
 // In-memory limits checked before the Cloudflare check, so a burst of junk requests from
 // one source can't use up the allowance everyone else shares.
 //
-// The client key comes from X-Forwarded-For. Google's front end always adds the address it saw
-// as the last entry. Behind Firebase Hosting that is Hosting's own proxy, shared by every
-// visitor (measured on the live site, 6 Dec 2026), and the visitor is the entry before it.
-// A direct call with no X-Forwarded-For has one entry: the caller's own address. Reading
-// fastly-client-ip first also gave every visitor the same key, so it is no longer used. A direct caller can fake earlier entries
-// to get new keys; the shared per-instance cap still bounds that. Addresses are hashed with a
-// random per-instance key, kept in memory only and never logged or stored.
+// The client key comes from X-Forwarded-For. Measured on the live site (6 Dec 2026): through
+// Firebase Hosting it is always "<visitor>, <Google proxy>", and Hosting drops any
+// X-Forwarded-For the visitor sends, so the second-to-last entry is the visitor and can't be
+// faked. A direct call to the Cloud Run URL arrives as "<whatever the caller sent>, <caller>":
+// with no header that is one entry, the caller's own address, but a direct caller can fake an
+// earlier entry to get new keys. The shared per-instance cap still bounds that. Addresses are
+// hashed with a random per-instance key, kept in memory only and never logged or stored.
 const { createHmac, randomBytes } = require("node:crypto");
 
 const WINDOW_MS = 60_000;
-const PER_CLIENT = 20; // TEMPORARY: same as the old shared gate until the visitor key is measured (lesson 25)
+const PER_CLIENT = 6;
 const PER_INSTANCE = 120;
 const MAX_TRACKED = 5_000;
 
