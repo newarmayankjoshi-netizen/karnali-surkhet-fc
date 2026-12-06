@@ -205,9 +205,14 @@ test("partner handler: sends the club email and the acknowledgement, refuses bad
   });
   const { sendContactMessage } = require("../index");
 
+  // Each request comes from its own visitor (Hosting's fastly-client-ip header), so the
+  // per-client limit checked before Cloudflare doesn't affect these tests.
+  let visitor = 0;
   async function call(body, override = {}) {
+    visitor += 1;
     const req = {
-      method: "POST", path: "/api/partner", body, headers: {},
+      method: "POST", path: "/api/partner", body,
+      headers: { "fastly-client-ip": "2001:db8::" + visitor.toString(16) },
       rawBody: Buffer.from(JSON.stringify(body)), is: () => true, ...override,
     };
     const res = response();

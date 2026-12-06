@@ -5,6 +5,7 @@ const { getFirestore } = require("firebase-admin/firestore");
 const nodemailer = require("nodemailer");
 const { isTurnstileToken, verifyTurnstile, reserveContactAttempt, reserveAcknowledgement } = require("./contact-protection");
 const { readPartnerSubmission, clubEmail, ACKNOWLEDGEMENT } = require("./partner-enquiry");
+const { createClientLimiter } = require("./client-limit");
 
 initializeApp();
 
@@ -29,12 +30,9 @@ const EMAIL = /^[^\s<>,;:@()\\"]+@[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?\.[a-z]{2,}$/i
 const HEADER_CONTROL = /[\x00-\x1f\x7f]/;
 const MESSAGE_CONTROL = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/;
 const MAX_BODY_BYTES = 16 * 1024;
-const WINDOW_MS = 60_000;
-const MAX_PER_WINDOW = 20;
 
-// Bound Siteverify traffic on each warm instance before checking the shared mail limits.
-let windowEndsAt = 0;
-let attempts = 0;
+// Bound Siteverify traffic per client and per warm instance before the shared mail limits.
+const checkClient = createClientLimiter();
 let mailer;
 
 function readSubmission(body) {
@@ -111,16 +109,11 @@ exports.sendContactMessage = onRequest({
   const { turnstileToken } = req.body;
   if (!isTurnstileToken(turnstileToken)) return res.status(403).json({ sent: false, code: "verification" });
 
-  const now = Date.now();
-  if (now >= windowEndsAt) {
-    windowEndsAt = now + WINDOW_MS;
-    attempts = 0;
-  }
-  if (attempts >= MAX_PER_WINDOW) {
-    res.set("Retry-After", String(Math.ceil((windowEndsAt - now) / 1000)));
+  const gate = checkClient(req);
+  if (!gate.allowed) {
+    res.set("Retry-After", String(gate.retryAfter));
     return res.status(429).json({ sent: false });
   }
-  attempts += 1;
 
   try {
     const secret = TURNSTILE_SECRET.value();

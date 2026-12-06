@@ -88,9 +88,14 @@ test("contact handler accepts a valid browser submission and rejects automated o
   });
   const { sendContactMessage } = require("../index");
 
+  // Each request comes from its own visitor (Hosting's fastly-client-ip header) unless a test
+  // passes its own headers, so the per-client limit only applies where a test is about it.
+  let visitor = 0;
   async function call(override = {}) {
+    visitor += 1;
     const req = {
-      method: "POST", path: "/api/contact", body: valid, headers: {},
+      method: "POST", path: "/api/contact", body: valid,
+      headers: { "fastly-client-ip": "2001:db8::" + visitor.toString(16) },
       rawBody: Buffer.from(JSON.stringify(valid)), is: () => true, ...override,
     };
     const res = response();
@@ -156,12 +161,38 @@ test("contact handler accepts a valid browser submission and rejects automated o
   assert.equal((await call()).statusCode, 503);
   assert.equal(smtpCalls, 1);
 
+  // One client flooding with junk tokens is stopped before Cloudflare after 6 tries a minute...
+  const { PER_CLIENT } = require("../client-limit");
+  assert.equal(PER_CLIENT, 6);
   result = { success: false, "error-codes": ["invalid-input-response"] };
-  while (verificationCalls < 20) assert.equal((await call()).statusCode, 403);
-  const throttled = await call();
-  assert.equal(throttled.statusCode, 429);
-  assert.ok(Number(throttled.headers["Retry-After"]) > 0);
-  assert.equal(verificationCalls, 20);
+  const flooder = { "fastly-client-ip": "203.0.113.66" };
+  const before = verificationCalls;
+  for (let index = 0; index < PER_CLIENT; index++) {
+    assert.equal((await call({ headers: flooder, body: { ...valid, turnstileToken: "junk-" + index } })).statusCode, 403);
+  }
+  for (let index = 0; index < 5; index++) {
+    const throttled = await call({ headers: flooder, body: { ...valid, turnstileToken: "more-junk-" + index } });
+    assert.equal(throttled.statusCode, 429);
+    assert.deepEqual(throttled.payload, { sent: false });
+    assert.ok(Number(throttled.headers["Retry-After"]) > 0);
+    assert.ok(Number(throttled.headers["Retry-After"]) <= 60);
+  }
+  assert.equal(verificationCalls, before + PER_CLIENT, "throttled requests never reach Cloudflare");
+  // ...even when it fakes a leading X-Forwarded-For entry (the last entry is the one used).
+  const spoofed = await call({ headers: { "x-forwarded-for": "198.51.100.1, 203.0.113.66" } });
+  assert.equal(spoofed.statusCode, 429);
+  assert.equal(verificationCalls, before + PER_CLIENT);
+
+  // A real visitor on another address still reaches Cloudflare and gets the message through.
+  store = memoryStore();
+  result = { success: true, hostname: "karnalisurkhetfc.com", action: "contact_submit" };
+  const visitorMessage = { ...valid, email: "other.visitor@example.test", subject: "Ticket question", turnstileToken: "real-visitor-token" };
+  const real = await call({ headers: { "fastly-client-ip": "198.51.100.23" }, body: visitorMessage });
+  assert.equal(real.statusCode, 200);
+  assert.deepEqual(real.payload, { sent: true });
+  assert.equal(verificationCalls, before + PER_CLIENT + 1);
+  assert.equal(smtpCalls, 2);
+  assert.equal(used[1].replyTo.address, "other.visitor@example.test");
 });
 
 test("shared limiter serializes duplicates and enforces per-sender and site-wide rolling limits", async () => {

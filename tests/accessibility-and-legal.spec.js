@@ -75,6 +75,18 @@ test.describe("legal pages", () => {
     await expect(main).not.toContainText("partnership");
   });
 
+  // The form server limits each client by a hashed copy of its IP address, kept only in
+  // memory (6 Dec 2026), so the notice must say so, in English and Nepali.
+  test("privacy notice says the forms use a briefly kept, hashed copy of the visitor's IP address, in English and Nepali", async ({ page }) => {
+    await open(page, "privacy.html");
+    const main = page.locator("main");
+    await expect(main.getByText("Cloudflare Turnstile checks for automated submissions. The form uses hashed identifiers, including a hashed copy of your IP address kept only briefly in the server's memory, to limit repeated submissions.", { exact: true })).toBeVisible();
+    await expect(main.getByText("The form uses hashed identifiers to limit repeated submissions.")).toHaveCount(0);
+    await open(page, "privacy.html", "ne");
+    await expect(main.getByText("Cloudflare Turnstile ले स्वचालित फारम पेस गर्ने प्रयास जाँच गर्छ। दोहोरिने पेसहरू सीमित गर्न फारमले ह्यास गरिएका पहिचान कोड प्रयोग गर्छ, जसमा सर्भरको मेमोरीमा छोटो समयका लागि मात्र राखिने तपाईंको IP ठेगानाको ह्यास गरिएको प्रति पनि पर्छ।", { exact: true })).toBeVisible();
+    await expect(main).not.toContainText("hashed copy of your IP address");
+  });
+
   test("privacy notice explains the Facebook and Instagram links in Nepali", async ({ page }) => {
     await open(page, "privacy.html", "ne");
     const main = page.locator("main");

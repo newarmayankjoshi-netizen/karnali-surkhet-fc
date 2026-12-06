@@ -157,7 +157,7 @@
     "Complete the spam check to send your message.":"सन्देश पठाउन स्प्याम जाँच पूरा गर्नुहोस्।",
     "The spam check is unavailable. Refresh the page or use the club administration email above.":"स्प्याम जाँच उपलब्ध छैन। पृष्ठ रिफ्रेस गर्नुहोस् वा माथि दिइएको क्लब प्रशासनको इमेल प्रयोग गर्नुहोस्।",
     "This enquiry was submitted recently. If it is urgent, use the club administration email above.":"यो सोधपुछ हालै पठाइएको छ। अत्यावश्यक भए माथि दिइएको क्लब प्रशासनको इमेल प्रयोग गर्नुहोस्।",
-    "Cloudflare Turnstile checks for automated submissions. The form uses hashed identifiers to limit repeated submissions.":"Cloudflare Turnstile ले स्वचालित फारम पेस गर्ने प्रयास जाँच गर्छ। दोहोरिने पेसहरू सीमित गर्न फारमले ह्यास गरिएका पहिचान कोड प्रयोग गर्छ।",
+    "Cloudflare Turnstile checks for automated submissions. The form uses hashed identifiers, including a hashed copy of your IP address kept only briefly in the server's memory, to limit repeated submissions.":"Cloudflare Turnstile ले स्वचालित फारम पेस गर्ने प्रयास जाँच गर्छ। दोहोरिने पेसहरू सीमित गर्न फारमले ह्यास गरिएका पहिचान कोड प्रयोग गर्छ, जसमा सर्भरको मेमोरीमा छोटो समयका लागि मात्र राखिने तपाईंको IP ठेगानाको ह्यास गरिएको प्रति पनि पर्छ।",
     // Privacy and legal pages
     "Website information":"वेबसाइट जानकारी",
     "Your privacy.":"तपाईंको गोपनीयता।","Simply explained.":"सजिलो रूपमा बुझाइएको।",

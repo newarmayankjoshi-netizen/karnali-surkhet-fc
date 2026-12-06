@@ -55,7 +55,8 @@ test("private files are never published", async ({ request }) => {
   for (const p of ["/.git/config", "/.git/HEAD", "/.gitignore", "/.firebaserc", "/firebase.json", "/package.json", "/package-lock.json",
     "/playwright.config.js", "/tests/server.js", "/functions/index.js", "/functions/.env.karnali-surkhet-fc-dbd7c", "/functions/package.json",
     "/node_modules/@playwright/test/package.json", "/CLAUDE.md", "/.claude/settings.json", "/.claude/agents/code-reviewer.md", "/.claude/review-approved.json", "/ASSET-LICENSE-NOTICE.txt", "/scripts/review-gate.js", "/.githooks/pre-push",
-    "/scripts/build-news.js", "/news-src/README.md", "/news-src/templates/player-signing.md"]) {
+    "/scripts/build-news.js", "/news-src/README.md", "/news-src/templates/player-signing.md",
+    "/firestore.rules", "/functions/client-limit.js", "/functions/test/client-limit.test.js"]) {
     expect((await request.get(p)).status(), p).toBe(404);
   }
 });
@@ -160,4 +161,23 @@ test("Nepali font is self-hosted with its licence", () => {
   for (const f of ["noto-sans-devanagari-devanagari.woff2", "noto-sans-devanagari-latin.woff2", "noto-sans-devanagari-latin-ext.woff2", "OFL.txt"]) {
     expect(fs.existsSync(path.join(ROOT, "fonts", f)), f).toBe(true);
   }
+});
+
+// Firestore holds only the form server's short-lived rate-limit counters, written by the
+// Cloud Function (the Admin SDK bypasses rules). Browsers and apps get no access at all
+// (6 Dec 2026), and the rules file itself is never published.
+test("Firestore rules deny every read and write, are deployed from firebase.json, and aren't published", () => {
+  const config = JSON.parse(fs.readFileSync(path.join(ROOT, "firebase.json"), "utf8"));
+  expect(config.firestore).toEqual({ rules: "firestore.rules" });
+  const rules = fs.readFileSync(path.join(ROOT, "firestore.rules"), "utf8");
+  const code = rules.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
+  expect(code).toMatch(/rules_version\s*=\s*['"]2['"]/);
+  expect(code).toMatch(/service\s+cloud\.firestore\s*\{/);
+  // One catch-all match covering every document, and its only rule is "never".
+  expect(code).toMatch(/match\s+\/databases\/\{database\}\/documents\s*\{\s*match\s+\/\{document=\*\*\}\s*\{\s*allow\s+read\s*,\s*write\s*:\s*if\s+false\s*;\s*\}\s*\}/);
+  expect(code.match(/\ballow\b/g)).toHaveLength(1);
+  expect(code.match(/\bmatch\b/g)).toHaveLength(2);
+  expect(code).not.toMatch(/if\s+true|request\.auth|\bget\b|\blist\b|\bcreate\b|\bupdate\b|\bdelete\b/);
+  expect(isIgnored("firestore.rules")).toBe(true);
+  expect(firebase.ignore).toContain("firestore.rules");
 });

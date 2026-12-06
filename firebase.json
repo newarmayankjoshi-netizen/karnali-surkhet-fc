@@ -25,7 +25,8 @@
       "**/*.log",
       "logs/**",
       "coverage/**",
-      "*.tgz"
+      "*.tgz",
+      "firestore.rules"
     ],
     "headers": [
       {
@@ -123,5 +124,8 @@
       ".git",
       "test"
     ]
+  },
+  "firestore": {
+    "rules": "firestore.rules"
   }
 }
