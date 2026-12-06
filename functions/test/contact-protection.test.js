@@ -88,14 +88,17 @@ test("contact handler accepts a valid browser submission and rejects automated o
   });
   const { sendContactMessage } = require("../index");
 
-  // Each request comes from its own visitor (Hosting's fastly-client-ip header) unless a test
-  // passes its own headers, so the per-client limit only applies where a test is about it.
+  // Each request comes from its own visitor unless a test passes its own headers, so the
+  // per-client limit only applies where a test is about it. As behind Firebase Hosting, the
+  // last X-Forwarded-For entry is Hosting's proxy (the same for everyone) and the visitor is
+  // the entry before it.
+  const proxy = "192.0.2.200";
   let visitor = 0;
   async function call(override = {}) {
     visitor += 1;
     const req = {
       method: "POST", path: "/api/contact", body: valid,
-      headers: { "fastly-client-ip": "2001:db8::" + visitor.toString(16) },
+      headers: { "x-forwarded-for": "2001:db8::" + visitor.toString(16) + ", " + proxy },
       rawBody: Buffer.from(JSON.stringify(valid)), is: () => true, ...override,
     };
     const res = response();
@@ -165,7 +168,7 @@ test("contact handler accepts a valid browser submission and rejects automated o
   const { PER_CLIENT } = require("../client-limit");
   assert.equal(PER_CLIENT, 6);
   result = { success: false, "error-codes": ["invalid-input-response"] };
-  const flooder = { "fastly-client-ip": "203.0.113.66" };
+  const flooder = { "x-forwarded-for": "203.0.113.66, " + proxy };
   const before = verificationCalls;
   for (let index = 0; index < PER_CLIENT; index++) {
     assert.equal((await call({ headers: flooder, body: { ...valid, turnstileToken: "junk-" + index } })).statusCode, 403);
@@ -178,16 +181,18 @@ test("contact handler accepts a valid browser submission and rejects automated o
     assert.ok(Number(throttled.headers["Retry-After"]) <= 60);
   }
   assert.equal(verificationCalls, before + PER_CLIENT, "throttled requests never reach Cloudflare");
-  // ...even when it fakes a leading X-Forwarded-For entry (the last entry is the one used).
-  const spoofed = await call({ headers: { "x-forwarded-for": "198.51.100.1, 203.0.113.66" } });
+  // ...even when it fakes a leading X-Forwarded-For entry (Hosting adds the real address and
+  // its own proxy after it, and the entry before the proxy is the one used).
+  const spoofed = await call({ headers: { "x-forwarded-for": "198.51.100.1, 203.0.113.66, " + proxy } });
   assert.equal(spoofed.statusCode, 429);
   assert.equal(verificationCalls, before + PER_CLIENT);
 
-  // A real visitor on another address still reaches Cloudflare and gets the message through.
+  // A real visitor on another address, behind the same Hosting proxy, still reaches Cloudflare
+  // and gets the message through (live, every visitor once shared the proxy's allowance).
   store = memoryStore();
   result = { success: true, hostname: "karnalisurkhetfc.com", action: "contact_submit" };
   const visitorMessage = { ...valid, email: "other.visitor@example.test", subject: "Ticket question", turnstileToken: "real-visitor-token" };
-  const real = await call({ headers: { "fastly-client-ip": "198.51.100.23" }, body: visitorMessage });
+  const real = await call({ headers: { "x-forwarded-for": "198.51.100.23, " + proxy }, body: visitorMessage });
   assert.equal(real.statusCode, 200);
   assert.deepEqual(real.payload, { sent: true });
   assert.equal(verificationCalls, before + PER_CLIENT + 1);

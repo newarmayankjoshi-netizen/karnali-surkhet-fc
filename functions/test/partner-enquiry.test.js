@@ -205,14 +205,16 @@ test("partner handler: sends the club email and the acknowledgement, refuses bad
   });
   const { sendContactMessage } = require("../index");
 
-  // Each request comes from its own visitor (Hosting's fastly-client-ip header), so the
-  // per-client limit checked before Cloudflare doesn't affect these tests.
+  // Each request comes from its own visitor, so the per-client limit checked before Cloudflare
+  // doesn't affect these tests. As behind Firebase Hosting, the last X-Forwarded-For entry is
+  // Hosting's proxy (the same for everyone) and the visitor is the entry before it.
+  const proxy = "192.0.2.200";
   let visitor = 0;
   async function call(body, override = {}) {
     visitor += 1;
     const req = {
       method: "POST", path: "/api/partner", body,
-      headers: { "fastly-client-ip": "2001:db8::" + visitor.toString(16) },
+      headers: { "x-forwarded-for": "2001:db8::" + visitor.toString(16) + ", " + proxy },
       rawBody: Buffer.from(JSON.stringify(body)), is: () => true, ...override,
     };
     const res = response();
