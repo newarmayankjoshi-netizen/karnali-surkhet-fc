@@ -282,7 +282,8 @@ describe("AI labels the club keeps (club decision, 8 Dec 2026)", () => {
     assert.deepStrictEqual(digitalSourceTypes(label), [AI_LABEL]);
   });
 
-  for (const f of ["img/news/nfl-xtreme-partnership-poster.webp", "img/news/nfl-xtreme-partnership-share.jpg"]) {
+  for (const f of ["img/news/nfl-xtreme-partnership-poster.webp", "img/news/nfl-xtreme-partnership-share.jpg",
+    "img/news/sumit-shrestha-poster.webp", "img/news/sumit-shrestha-share.jpg"]) {
     test(`${f} still says it is AI-made (IPTC trainedAlgorithmicMedia)`, () => {
       const buf = fs.readFileSync(path.join(PUBLIC, f));
       assert.deepStrictEqual(digitalSourceTypes(buf), [AI_LABEL]);
