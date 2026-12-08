@@ -21,10 +21,14 @@ const enDate = iso => { const [y, m, d] = iso.split("-").map(Number); return `${
 const FIRST = ARTICLES.find(a => a.slug === "a-new-era-for-football-in-karnali");
 const FIRST_FILE = `news/${FIRST.slug}.html`;
 const FIRST_URL = `${SITE}/${FIRST_FILE}`;
-// The head coach's welcome (5 Dec 2026), the newest article and the first in "coaching".
+// The head coach's welcome (5 Dec 2026), the first in "coaching".
 const COACH = ARTICLES.find(a => a.slug === "welcome-bal-gopal-shahukhala");
 const COACH_FILE = `news/${COACH.slug}.html`;
 const COACH_URL = `${SITE}/${COACH_FILE}`;
+// The Nepal Football League / Xtreme Energy Drink partnership (8 Dec 2026), the newest article, in "club".
+const NFL = ARTICLES.find(a => a.slug === "nfl-xtreme-energy-drink-partnership");
+const NFL_FILE = `news/${NFL.slug}.html`;
+const NFL_URL = `${SITE}/${NFL_FILE}`;
 const NEW_TAB = { en: "(opens in a new tab)", ne: "(नयाँ ट्याबमा खुल्छ)" };
 
 const cards = page => page.locator(".news-list .news-card");
@@ -507,35 +511,35 @@ test.describe("article page", () => {
 // ---- Several articles: the head coach's welcome ------------------------------------------
 
 test.describe("news list with several articles", () => {
-  test("the head coach's welcome (5 Dec) is listed first and featured, above the 3 Dec article", async ({ page }) => {
-    expect(ARTICLES.length).toBeGreaterThanOrEqual(2);
-    expect(ARTICLES[0].slug, "newest article in the sources").toBe(COACH.slug);
+  test("the head coach's welcome (5 Dec) is listed after the 8 Dec partnership news and above the 3 Dec article, not featured", async ({ page }) => {
+    expect(ARTICLES.length).toBeGreaterThanOrEqual(3);
     await open(page, "news.html");
     const hrefs = await cards(page).locator("a.news-card-link").evaluateAll(as => as.map(a => a.getAttribute("href")));
-    expect(hrefs.indexOf(COACH_FILE)).toBe(0);
-    expect(hrefs.indexOf(FIRST_FILE)).toBeGreaterThan(0);
-    const coach = cards(page).first();
-    await expect(coach).toHaveClass(/news-featured/);
+    expect(hrefs.indexOf(NFL_FILE)).toBe(0);
+    expect(hrefs.indexOf(COACH_FILE)).toBe(1);
+    expect(hrefs.indexOf(FIRST_FILE)).toBeGreaterThan(1);
+    const coach = cards(page).nth(1);
+    await expect(coach).not.toHaveClass(/news-featured/);
     await expect(page.locator(".news-card.news-featured")).toHaveCount(1);
     await expect(coach).toHaveAttribute("data-category", "coaching");
     await expect(coach.locator("h2:visible")).toHaveText("Welcome Bal Gopal Shahukhala to Karnali Surkhet FC");
     await expect(coach.locator(".news-meta")).toContainText("Coaching staff");
     await expect(coach.locator(".news-meta time span:visible")).toHaveText("5 December 2026");
-    // Only the featured card is loaded straight away; the rest wait until scrolled to.
-    await expect(coach.locator(".news-card-media img")).toHaveAttribute("loading", "eager");
+    // Only the featured card is loaded straight away; the rest (incl. the coach's) wait until scrolled to.
+    await expect(cards(page).first().locator(".news-card-media img")).toHaveAttribute("loading", "eager");
     for (const card of (await cards(page).all()).slice(1)) await expect(card.locator(".news-card-media img")).toHaveAttribute("loading", "lazy");
   });
 
   test("the coach's card photo is the 450 × 600 poster, with matching width and height", async ({ page }) => {
     await open(page, "news.html");
-    const img = cards(page).first().locator(".news-card-media img");
+    const img = cards(page).filter({ has: page.locator(`a[href="${COACH_FILE}"]`) }).locator(".news-card-media img");
     await expect(img).toHaveAttribute("src", "img/news/bal-gopal-shahukhala-poster.webp");
     await expect(img).toHaveAttribute("width", "450");
     await expect(img).toHaveAttribute("height", "600");
     await expectRealSize(img, "coach card");
   });
 
-  test("the Coaching staff filter shows only the coach's welcome, featured; Club announcements shows only the 3 Dec article, featured", async ({ page }) => {
+  test("the Coaching staff filter shows only the coach's welcome, featured; Club announcements shows the 8 Dec and 3 Dec articles, not the coach's", async ({ page }) => {
     await open(page, "news.html");
     await expect(page.locator(".news-filter")).toContainText(["All", "Club announcements", "Coaching staff"]);
     const visibleHrefs = () => page.locator(".news-card:visible a.news-card-link").evaluateAll(as => as.map(a => a.getAttribute("href")));
@@ -555,12 +559,13 @@ test.describe("news list with several articles", () => {
     await expect(page).toHaveURL(/[?&]category=club(&|$)/);
     await expect.poll(visibleHrefs).toEqual(inCategory("club"));
     expect(await visibleHrefs()).toContain(FIRST_FILE);
+    expect(await visibleHrefs()).toContain(NFL_FILE);
     expect(await visibleHrefs()).not.toContain(COACH_FILE);
     expect(await featuredHrefs()).toEqual([inCategory("club")[0]]);
 
     await filter(page, "All").click();
     await expect.poll(visibleHrefs).toEqual(ARTICLES.map(a => `news/${a.slug}.html`));
-    expect(await featuredHrefs()).toEqual([COACH_FILE]);
+    expect(await featuredHrefs()).toEqual([NFL_FILE]);
   });
 
   test("a link with ?category=coaching opens on the coach's welcome, in English and Nepali", async ({ page }) => {
@@ -667,6 +672,201 @@ test.describe("the head coach's welcome article", () => {
     }
   });
 });
+
+// ---- The Nepal Football League / Xtreme Energy Drink partnership (8 Dec 2026) -------------
+// The facts below are written out here on purpose (not read from the article source), so a
+// change to the amount, the term or the dates in the article makes these tests fail.
+
+const NFL_FACTS = {
+  title: "Xtreme Energy Drink Partners with the Nepal Football League",
+  title_ne: "एक्सट्रिम इनर्जी ड्रिंक नेपाल फुटबल लिगको साझेदार",
+  summary: "Karnali Surkhet FC welcomes the five-year, Rs 96.05 crore title sponsorship of the Nepal Football League by Xtreme Energy Drink.",
+  signed: "The five-year title sponsorship, worth Rs 96.05 crore (Rs 960.5 million), was signed in Kathmandu on Monday, 7 December 2026.",
+  kickOff: "The first season of the NFL is due to kick off on 13 February 2027",
+  amount_ne: "९६ करोड ५ लाख रुपैयाँ",
+  term_ne: "पाँच वर्षे",
+  signed_ne: "सोमबार, २०८३ मंसिर २१ गते काठमाडौंमा", // 7 December 2026 in Bikram Sambat
+  kickOff_ne: "२०८३ फागुन १ गते सुरु हुने", // 13 February 2027 in Bikram Sambat (see CLAUDE.md lesson 19)
+  date_ne: "२०८३ मंसिर २२", // 8 December 2026, the publishing date
+  poster: { src: "/img/news/nfl-xtreme-partnership-poster.webp", width: 450, height: 593 },
+  share: "img/news/nfl-xtreme-partnership-share.jpg",
+};
+
+test.describe("news list with the partnership news", () => {
+  test("the partnership news (8 Dec) is the newest article, listed first and featured", async ({ page }) => {
+    expect(ARTICLES[0].slug, "newest article in the sources").toBe(NFL.slug);
+    expect(NFL.date).toBe("2026-12-08");
+    await open(page, "news.html");
+    const card = cards(page).first();
+    await expect(card.locator("a.news-card-link")).toHaveAttribute("href", NFL_FILE);
+    await expect(card).toHaveClass(/news-featured/);
+    await expect(page.locator(".news-card.news-featured")).toHaveCount(1);
+    await expect(card).toHaveAttribute("data-category", "club");
+    await expect(card.locator("h2:visible")).toHaveText(NFL_FACTS.title);
+    await expect(card.locator(".news-meta")).toContainText("Club announcements");
+    await expect(card.locator(".news-meta time span:visible")).toHaveText("8 December 2026");
+    await expect(card.locator(".news-summary:visible")).toHaveText(NFL_FACTS.summary);
+    await expect(card.locator(".news-card-media img")).toHaveAttribute("loading", "eager");
+  });
+
+  test("its card photo is the 450 × 593 poster, with matching width and height", async ({ page }) => {
+    await open(page, "news.html");
+    const img = cards(page).first().locator(".news-card-media img");
+    await expect(img).toHaveAttribute("src", NFL_FACTS.poster.src.slice(1));
+    await expect(img).toHaveAttribute("width", String(NFL_FACTS.poster.width));
+    await expect(img).toHaveAttribute("height", String(NFL_FACTS.poster.height));
+    await expectRealSize(img, "partnership card");
+  });
+
+  test("the card is in Nepali with its Bikram Sambat date and the Nepali amount", async ({ page }) => {
+    await open(page, "news.html", "ne");
+    const card = cards(page).first();
+    await expect(card.locator("h2:visible")).toHaveText(NFL_FACTS.title_ne);
+    await expect(card.locator(".news-meta")).toContainText("क्लब घोषणा");
+    await expect(card.locator(".news-meta time span:visible")).toHaveText(NFL_FACTS.date_ne);
+    await expect(card.locator(".news-summary:visible")).toContainText("९६ करोड ५ लाख");
+    await expect(card.locator(".news-summary:visible")).toContainText(NFL_FACTS.term_ne);
+  });
+
+  test("the Club announcements filter shows it first and featured, with the 3 Dec article and without the coach's welcome", async ({ page }) => {
+    await open(page, "news.html");
+    const visibleHrefs = () => page.locator(".news-card:visible a.news-card-link").evaluateAll(as => as.map(a => a.getAttribute("href")));
+    await filter(page, "Club announcements").click();
+    await expect(filter(page, "Club announcements")).toHaveAttribute("aria-pressed", "true");
+    await expect(page).toHaveURL(/[?&]category=club(&|$)/);
+    await expect.poll(visibleHrefs).toEqual(ARTICLES.filter(a => a.category === "club").map(a => `news/${a.slug}.html`));
+    const hrefs = await visibleHrefs();
+    expect(hrefs[0]).toBe(NFL_FILE);
+    expect(hrefs).toContain(FIRST_FILE);
+    expect(hrefs).not.toContain(COACH_FILE);
+    await expect(page.locator(".news-card:visible").first()).toHaveClass(/news-featured/);
+
+    await filter(page, "Coaching staff").click();
+    await expect.poll(visibleHrefs).not.toContain(NFL_FILE);
+  });
+
+  test("a link with ?category=club opens on the partnership news, in English and Nepali", async ({ page }) => {
+    for (const [lang, name, title] of [["en", "Club announcements", NFL_FACTS.title], ["ne", "क्लब घोषणा", NFL_FACTS.title_ne]]) {
+      await page.goto(`/news.html?category=club&lang=${lang}`);
+      await expect(page.locator("html")).toHaveAttribute("lang", lang);
+      await expect(filter(page, name), lang).toHaveAttribute("aria-pressed", "true");
+      await expect(page.locator(".news-card:visible"), lang).toHaveCount(ARTICLES.filter(a => a.category === "club").length);
+      await expect(page.locator(".news-card:visible").first().locator("h2:visible"), lang).toHaveText(title);
+      await expect(page.locator(".news-card:visible").first(), lang).toHaveClass(/news-featured/);
+    }
+  });
+});
+
+test.describe("the partnership news article", () => {
+  test("the amounts agree: Rs 96.05 crore = Rs 960.5 million = ९६ करोड ५ लाख", () => {
+    const CRORE = 1e7, LAKH = 1e5, MILLION = 1e6;
+    expect(Math.round(96.05 * CRORE)).toBe(Math.round(960.5 * MILLION));
+    expect(96 * CRORE + 5 * LAKH).toBe(Math.round(96.05 * CRORE));
+  });
+
+  test("opens in English with its headline, Club announcements category, date, summary and the facts as written", async ({ page }) => {
+    await open(page, NFL_FILE);
+    const main = page.locator("main");
+    const body = main.locator(".news-body:visible");
+    await expect(page).toHaveTitle(`${NFL_FACTS.title} | Karnali Surkhet FC`);
+    await expect(main.locator("h1:visible")).toHaveText(NFL_FACTS.title);
+    await expect(main.locator(".news-meta")).toContainText("Club announcements");
+    await expect(main.locator(".news-meta time")).toHaveAttribute("datetime", "2026-12-08");
+    await expect(main.locator(".news-meta time span:visible")).toHaveText("8 December 2026");
+    await expect(main.locator(".news-lede:visible")).toHaveText(NFL_FACTS.summary);
+    await expect(body).toContainText(NFL_FACTS.signed);
+    await expect(body).toContainText(NFL_FACTS.kickOff);
+    await expect(body.locator("strong", { hasText: "Rs 96.05 crore" })).toHaveText("Rs 96.05 crore");
+    await expect(main.locator("figure.news-figure img")).toHaveAttribute("alt", /worth 96\.05 crores over five years$/);
+    await expect(main.locator(".news-body[data-lang-only=ne]")).toBeHidden();
+    await expect(main.locator("a.share-link")).toHaveCount(2);
+  });
+
+  test("opens in Nepali with the Nepali headline, Bikram Sambat dates and the amount ९६ करोड ५ लाख", async ({ page }) => {
+    await open(page, NFL_FILE, "ne");
+    const main = page.locator("main");
+    const body = main.locator(".news-body:visible");
+    await expect(page).toHaveTitle(`${NFL_FACTS.title_ne} | कर्णाली सुर्खेत एफसी`);
+    await expect(main.locator("h1:visible")).toHaveText(NFL_FACTS.title_ne);
+    await expect(main.locator(".news-meta time span:visible")).toHaveText(NFL_FACTS.date_ne);
+    await expect(main.locator(".news-meta")).toContainText("क्लब घोषणा");
+    await expect(main.locator(".news-lede:visible")).toHaveText(NFL.summary_ne);
+    await expect(main.locator(".news-lede:visible")).toContainText(NFL_FACTS.term_ne);
+    await expect(body).toHaveAttribute("lang", "ne");
+    await expect(body.locator("strong", { hasText: NFL_FACTS.amount_ne })).toHaveText(NFL_FACTS.amount_ne);
+    await expect(body).toContainText(NFL_FACTS.term_ne);
+    await expect(body).toContainText(NFL_FACTS.signed_ne);
+    await expect(body).toContainText(NFL_FACTS.kickOff_ne);
+    await expect(page.locator("main [data-lang-only=en]:visible")).toHaveCount(0);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", NFL.summary_ne);
+    await expect(main.locator("figure.news-figure img")).toHaveAttribute("alt", NFL.image_alt_ne);
+  });
+
+  test("switching language on the page swaps the date and photo description both ways", async ({ page }) => {
+    await open(page, NFL_FILE);
+    const date = page.locator("main .news-meta time span:visible");
+    const img = page.locator("figure.news-figure img");
+    await expect(img).toHaveAttribute("alt", NFL.image_alt);
+    await page.locator(".lang").first().click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "ne");
+    await expect(date).toHaveText(NFL_FACTS.date_ne);
+    await expect(img).toHaveAttribute("alt", NFL.image_alt_ne);
+    await expect(page.locator("main .news-body:visible")).toContainText(NFL_FACTS.amount_ne);
+    await page.locator(".lang").first().click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(date).toHaveText("8 December 2026");
+    await expect(img).toHaveAttribute("alt", NFL.image_alt);
+    await expect(page.locator("main .news-body:visible")).toContainText(NFL_FACTS.signed);
+  });
+
+  test("the poster is shown at its real size, 450 × 593, and its width/height attributes match", async ({ page }) => {
+    expect(imageSize(NFL_FACTS.poster.src.slice(1)), "the poster file itself").toEqual([NFL_FACTS.poster.width, NFL_FACTS.poster.height]);
+    await open(page, NFL_FILE);
+    const img = page.locator("figure.news-figure img");
+    await expect(img).toHaveAttribute("src", NFL_FACTS.poster.src);
+    await expect(img).toHaveAttribute("width", String(NFL_FACTS.poster.width));
+    await expect(img).toHaveAttribute("height", String(NFL_FACTS.poster.height));
+    await expect.poll(() => img.evaluate(i => i.complete && i.naturalWidth)).toBe(NFL_FACTS.poster.width);
+    expect(await img.evaluate(i => i.naturalHeight)).toBe(NFL_FACTS.poster.height);
+    await expectRealSize(img, "partnership poster");
+  });
+
+  test("social previews and JSON-LD use its 1200 × 630 share picture and this article's address", async ({ page }) => {
+    expect(jpegSize(path.join(PUBLIC, NFL_FACTS.share))).toEqual({ width: 1200, height: 630 });
+    await open(page, NFL_FILE);
+    const share = `${SITE}/${NFL_FACTS.share}`;
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", share);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", NFL_URL);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", NFL_URL);
+    await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "article");
+    await expect(page.locator('meta[property="article:published_time"]')).toHaveAttribute("content", "2026-12-08");
+    const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+    expect(ld).toMatchObject({ "@type": "NewsArticle", headline: NFL_FACTS.title, datePublished: "2026-12-08", image: [share], mainEntityOfPage: NFL_URL });
+    expect(ld.headline.length).toBeLessThanOrEqual(110);
+  });
+
+  test("share links carry this article's address, and the share is counted for this article", async ({ page }) => {
+    await open(page, NFL_FILE);
+    const fb = new URL(await page.locator('a.share-link[data-share="facebook"]').getAttribute("href"));
+    expect(fb.searchParams.get("u")).toBe(NFL_URL);
+    const wa = new URL(await page.locator('a.share-link[data-share="whatsapp"]').getAttribute("href"));
+    expect(wa.searchParams.get("text")).toBe(`${NFL_FACTS.title} ${NFL_URL}`);
+    await page.evaluate(() => window.addEventListener("click", e => e.preventDefault()));
+    await page.locator('a.share-link[data-share="whatsapp"]').click();
+    const events = () => page.evaluate(() => dataLayer.filter(a => a[0] === "event").map(a => ({ name: a[1], ...a[2] })));
+    await expect.poll(events).toContainEqual({ name: "share", method: "whatsapp", content_type: "article", item_id: `news/${NFL.slug}` });
+    expect((await events()).filter(e => e.name === "contact_click")).toEqual([]);
+  });
+
+  test("fits phone screens in English and Nepali", async ({ page }, testInfo) => {
+    test.skip(!isPhone(testInfo), "phones only");
+    for (const lang of ["en", "ne"]) {
+      await open(page, NFL_FILE, lang);
+      expect(await overflowing(page), lang).toEqual([]);
+    }
+  });
+});
+
 
 // ---- Share buttons and Google Analytics -------------------------------------------------
 

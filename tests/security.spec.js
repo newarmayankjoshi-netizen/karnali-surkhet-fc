@@ -101,15 +101,36 @@ test("no page loads Google Fonts or other unexpected outside services", () => {
   const external = new Set([...sources.matchAll(/(?:src|href)=["'](https?:\/\/[^/"']+)/g)].map(m => m[1]));
   const allowed = ["https://www.googletagmanager.com", "https://challenges.cloudflare.com", "https://commons.wikimedia.org", "https://creativecommons.org", "https://karnalisurkhetfc.com",
     // Plain links to the club's social media pages (nothing is loaded from them).
-    "https://www.facebook.com", "https://www.instagram.com",
+    "https://www.facebook.com", "https://www.instagram.com", "https://www.tiktok.com",
     // News share buttons: plain links to WhatsApp's share page (Facebook's sharer is on www.facebook.com above).
     "https://wa.me"];
   expect([...external].filter(o => !allowed.includes(o))).toEqual([]);
-  // Social media is linked only: no Facebook/Instagram scripts, pixels, embeds or images that would track visitors.
+  // Social media is linked only: no Facebook/Instagram/TikTok scripts, pixels, embeds or images that would track visitors.
   expect(sources).not.toMatch(/src=["']https?:\/\/[^"']*(facebook|instagram|fbcdn|connect\.facebook)/i);
   expect(csp).not.toMatch(/facebook|instagram|fbcdn/i);
+  // TikTok (8 Dec 2026): no embed script (tiktok.com/embed.js), pixel (analytics.tiktok.com), CDN images or iframes.
+  expect(sources).not.toMatch(/(src|data)=["']https?:\/\/[^"']*(tiktok|tiktokcdn|ttwstatic|byteoversea|ibytedtos)/i);
+  expect(sources).not.toMatch(/tiktokcdn|ttwstatic|analytics\.tiktok|tiktok\.com\/embed|class=["'][^"']*tiktok-embed|ttq\./i);
+  expect(sources).not.toMatch(/<(iframe|embed|object|blockquote)\b[^>]*tiktok/i);
+  expect(csp).not.toMatch(/tiktok|bytedance|byteoversea|ttwstatic/i);
   expect(sources, "WhatsApp is only linked to, never loaded").not.toMatch(/src=["']https?:\/\/[^"']*(wa\.me|whatsapp)/i);
   expect(csp).not.toMatch(/wa\.me|whatsapp/i);
+});
+
+// What the browser actually requests, not just what the HTML says: scripts such as site.js could
+// add an embed or pixel at run time. Social sites (Facebook, Instagram, TikTok) are links only.
+test("no page makes any request to Facebook, Instagram or TikTok while a visitor browses it, in English and Nepali", async ({ page }) => {
+  test.setTimeout(120000);
+  const social = [];
+  page.on("request", r => { if (/facebook|fbcdn|instagram|tiktok|byteoversea|ttwstatic|ibytedtos/i.test(new URL(r.url()).hostname)) social.push(r.url()); });
+  for (const file of PAGES) {
+    for (const lang of file === "index.html" || file === "contact.html" ? LANGS : ["en"]) {
+      await open(page, file, lang);
+      await page.locator("footer").scrollIntoViewIfNeeded();
+      await expect(page.locator("footer")).toBeVisible();
+    }
+  }
+  expect(social).toEqual([]);
 });
 
 // Personal contact details: only the club's own address is published. Team

@@ -1,4 +1,4 @@
-// Facebook and Instagram links: footer "Follow us" column on every page,
+// Facebook, Instagram and TikTok (8 Dec 2026) links: footer "Follow us" column on every page,
 // the contact page, and the structured data (JSON-LD) search engines read.
 const { test, expect, PAGES, PUBLIC, open, isDesktopChrome } = require("./helpers");
 const fs = require("node:fs");
@@ -7,6 +7,7 @@ const path = require("node:path");
 const SOCIAL = [
   { name: "Facebook", ne: "फेसबुक", url: "https://www.facebook.com/KarnaliSurkhetFC" },
   { name: "Instagram", ne: "इन्स्टाग्राम", url: "https://www.instagram.com/karnalisurkhetfc/" },
+  { name: "TikTok", ne: "टिकटक", url: "https://www.tiktok.com/@karnalisurkhetfc" },
 ];
 const NEW_TAB = { en: "(opens in a new tab)", ne: "(नयाँ ट्याबमा खुल्छ)" };
 // Every deployed page with the full footer (the 404 page has a short footer).
@@ -33,7 +34,7 @@ async function expectSocialLinks(area, lang) {
 
 test.describe("footer social links", () => {
   for (const file of FULL_FOOTER) {
-    test(`${file} footer has Follow us with Facebook and Instagram links`, async ({ page }, testInfo) => {
+    test(`${file} footer has Follow us with Facebook, Instagram and TikTok links`, async ({ page }, testInfo) => {
       test.skip(!isDesktopChrome(testInfo) && !/iphone/.test(testInfo.project.name), "run on desktop Chrome and iPhone");
       await open(page, file);
       const column = page.locator("footer .foot > div").filter({ has: page.getByRole("heading", { name: "Follow us", exact: true }) });
@@ -77,6 +78,39 @@ test.describe("footer social links", () => {
   });
 });
 
+// TikTok was added on 8 Dec 2026, right after Instagram. Checked in the raw HTML of every
+// published page (and the 404 page, which has no social links), so no page misses it.
+test.describe("TikTok link", () => {
+  const TIKTOK = SOCIAL.find(s => s.name === "TikTok").url;
+  test("every page that links to Instagram also links to TikTok, right after it, with the same safe attributes", ({}, testInfo) => {
+    test.skip(!isDesktopChrome(testInfo), "checks page files, runs once");
+    for (const file of [...PAGES, "404.html"].filter((f, i, all) => all.indexOf(f) === i)) {
+      const s = fs.readFileSync(path.join(PUBLIC, file), "utf8");
+      const links = [...s.matchAll(/<a\b[^>]*class="social-link"[^>]*>[\s\S]*?<\/a>/g)].map(m => m[0]);
+      const insta = links.filter(a => a.includes('href="https://www.instagram.com/'));
+      const tiktok = links.filter(a => a.includes(`href="${TIKTOK}"`));
+      expect(tiktok.length, `${file}: one TikTok link per Instagram link`).toBe(insta.length);
+      for (const [i, a] of links.entries()) {
+        if (a.includes('href="https://www.instagram.com/')) expect(links[i + 1], `${file}: TikTok right after Instagram`).toContain(`href="${TIKTOK}"`);
+      }
+      for (const a of tiktok) {
+        expect(a, file).toContain('target="_blank"');
+        expect(a, file).toContain('rel="noopener noreferrer"');
+        expect(a, file).toMatch(/<svg class="social-icon"[^>]*aria-hidden="true"/);
+        expect(a, file).toContain('>TikTok<span class="sr-only"> (opens in a new tab)</span></a>');
+      }
+      // No other TikTok address anywhere (embeds, scripts, tiktokcdn, a second account). Only
+      // domain-like text counts, so the word "TikTok." at the end of a sentence is fine.
+      expect([...new Set(s.match(/[^"'\s>]*tiktok[\w-]*\.[a-z]{2,}[^"'\s<]*/gi) || [])], file).toEqual(tiktok.length ? [TIKTOK] : []);
+    }
+  });
+
+  test("the TikTok label is translated to Nepali (टिकटक) in lang.js", ({}, testInfo) => {
+    test.skip(!isDesktopChrome(testInfo), "checks a file, runs once");
+    expect(fs.readFileSync(path.join(PUBLIC, "lang.js"), "utf8")).toContain('"TikTok":"टिकटक"');
+  });
+});
+
 test.describe("footer social link size", () => {
   // Each link should be only as wide as its icon + name, not stretched across the whole
   // footer column (a stretched link makes empty space clickable and looks misaligned).
@@ -117,7 +151,7 @@ test.describe("footer social link size", () => {
 
 test.describe("contact page social links", () => {
   for (const lang of ["en", "ne"]) {
-    test(`club administration card lists Facebook and Instagram (${lang})`, async ({ page }) => {
+    test(`club administration card lists Facebook, Instagram and TikTok (${lang})`, async ({ page }) => {
       await open(page, "contact.html", lang);
       const label = page.locator("main p.contact-detail", { hasText: lang === "ne" ? "सामाजिक सञ्जाल" : "Social media" });
       await expect(label).toBeVisible();
@@ -127,7 +161,7 @@ test.describe("contact page social links", () => {
 });
 
 test.describe("structured data", () => {
-  test("home page tells search engines about the club's Facebook and Instagram (JSON-LD sameAs)", async ({ page }, testInfo) => {
+  test("home page tells search engines about the club's Facebook, Instagram and TikTok (JSON-LD sameAs)", async ({ page }, testInfo) => {
     test.skip(!isDesktopChrome(testInfo), "checks page data, runs once");
     await open(page, "index.html");
     const blocks = await page.locator('head script[type="application/ld+json"]').allTextContents();
