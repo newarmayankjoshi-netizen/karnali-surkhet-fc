@@ -1,6 +1,10 @@
 ---
 title: Welcome Bal Gopal Shahukhala to Karnali Surkhet FC
 title_ne: कर्णाली सुर्खेत एफसीमा बाल गोपाल शाहुखलालाई स्वागत
+display_heading: Welcome
+display_heading_ne: स्वागत छ
+display_subheading: Bal Gopal Shahukhala as Head Coach of Karnali Surkhet FC
+display_subheading_ne: कर्णाली सुर्खेत एफसीका मुख्य प्रशिक्षकका रूपमा बाल गोपाल शाहुखला
 slug: welcome-bal-gopal-shahukhala
 date: 2026-12-05
 date_ne: २०८३ मंसिर १९

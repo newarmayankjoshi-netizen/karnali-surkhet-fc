@@ -1,0 +1,30 @@
+{
+  "breaking": null,
+  "videos": [],
+  "galleries": [
+    {
+      "category": "players",
+      "title": "Player announcements",
+      "title_ne": "खेलाडी घोषणा",
+      "photos": [{ "article": "welcome-home-sumit-shrestha" }]
+    },
+    {
+      "category": "events",
+      "title": "Club announcements",
+      "title_ne": "क्लब घोषणा",
+      "photos": [
+        { "article": "welcome-bal-gopal-shahukhala" },
+        { "article": "a-new-era-for-football-in-karnali" }
+      ]
+    }
+  ],
+  "pressEnabled": false,
+  "press": [
+    {
+      "type": "brand",
+      "title": "Download the official club crest",
+      "title_ne": "क्लबको आधिकारिक लोगो डाउनलोड गर्नुहोस्",
+      "file": "/crest.webp"
+    }
+  ]
+}

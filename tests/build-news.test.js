@@ -35,6 +35,8 @@ function tempSite(articles) {
   temps.push(dir);
   for (const d of ["scripts", "news-src/articles", "public/img/news"]) fs.mkdirSync(path.join(dir, d), { recursive: true });
   fs.copyFileSync(SCRIPT, path.join(dir, "scripts", "build-news.js"));
+  fs.copyFileSync(path.join(ROOT, "scripts/news-media.js"), path.join(dir, "scripts/news-media.js"));
+  fs.writeFileSync(path.join(dir, "news-src/media.json"), JSON.stringify({ videos: [], galleries: [], press: [] }));
   for (const f of ["matches.html", "sitemap.xml", "img/news/share-default.jpg", "crest.webp"]) fs.copyFileSync(path.join(PUBLIC, f), path.join(dir, "public", f));
   for (const [name, text] of Object.entries(articles)) fs.writeFileSync(path.join(dir, "news-src", "articles", name), text);
   return dir;
@@ -132,7 +134,7 @@ describe("a valid article", () => {
     assert.strictEqual(run(dir).status, 0);
     const order = [...read(dir, "news.html").matchAll(/href="news\/([a-z-]+)\.html"/g)].map(m => m[1]);
     assert.deepStrictEqual(order, ["newest-a", "newest-b", "older"]);
-    assert.match(read(dir, "news.html"), /<article class="news-card news-featured" data-category="club"><a class="news-card-link" href="news\/newest-a\.html">/);
+    assert.match(read(dir, "news.html"), /<article class="news-card news-featured" data-category="club">.*?<a class="news-card-link" href="news\/newest-a\.html">/);
     assert.strictEqual(read(dir, "news.html").match(/news-featured/g).length, 1);
   });
 
@@ -174,10 +176,10 @@ describe("the build refuses bad articles and changes nothing", () => {
     ["two Nepali markers", article({}, "a\n<!-- ne -->\nb\n<!-- ne -->\nc"), /exactly one <!-- ne --> line/],
     ["no details block", "Just text\n<!-- ne -->\nपाठ\n", /must start with a --- block/],
     ["an unreadable details line", article().replace("category: club", "category club"), /can't read the line/],
-    ["an image that doesn't exist", article({ image: "/img/news/missing.webp", image_alt: "x", image_alt_ne: "x" }), /image \/img\/news\/missing\.webp not found/],
-    ["an image outside /img/", article({ image: "https://example.com/x.jpg", image_alt: "x", image_alt_ne: "x" }), /image must be a file under \/img\//],
+    ["an image that doesn't exist", article({ image: "/img/news/missing.webp", image_alt: "x", image_alt_ne: "x" }), /Invalid or missing public asset: \/img\/news\/missing\.webp/],
+    ["an image outside /img/", article({ image: "https://example.com/x.jpg", image_alt: "x", image_alt_ne: "x" }), /Invalid or missing public asset/],
     ["an image without a Nepali description", article({ image: "/img/news/share-default.jpg", image_alt: "x" }), /needs image_alt and image_alt_ne/],
-    ["a share image that doesn't exist", article({ share_image: "/img/news/nope.jpg" }), /share_image \/img\/news\/nope\.jpg not found/],
+    ["a share image that doesn't exist", article({ share_image: "/img/news/nope.jpg" }), /Invalid or missing public asset: \/img\/news\/nope\.jpg/],
   ];
   for (const [what, text, message] of cases) {
     test(`an article with ${what}`, () => {
@@ -292,7 +294,7 @@ describe("image sizes (imageSize)", () => {
     "/crest.webp": [640, 640], "/crest-sm.webp": [160, 160], "/favicon.png": [48, 48],
     "/img/news/share-default.jpg": [1200, 630], "/img/news/a-new-era-share.jpg": [1200, 630],
     "/img/surkhet-clock-tower-800.webp": [800, 600], "/img/news/a-new-era-poster.webp": [1092, 1440],
-    "/img/news/bal-gopal-shahukhala-poster.webp": [450, 600], "/img/news/bal-gopal-shahukhala-share.jpg": [1200, 630],
+    "/img/news/bal-gopal-shahukhala-poster.webp": [676, 900], "/img/news/bal-gopal-shahukhala-share.jpg": [1200, 630],
   };
   for (const [rel, size] of Object.entries(known)) {
     test(`reads ${rel} as ${size.join(" × ")}`, () => assert.deepStrictEqual(imageSize(rel), size));

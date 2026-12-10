@@ -20,6 +20,7 @@ test.describe("legal pages", () => {
       await open(page, file, "ne");
       // Any run of 3+ English words (outside product names) means a missing translation.
       const english = await page.evaluate(() => [...document.querySelectorAll("main h1, main h2, main p, main button")]
+        .filter(e => !e.closest("[hidden]"))
         .map(e => e.textContent.trim())
         .filter(t => /[a-z]{3,} [a-z]{3,} [a-z]{3,}/i.test(t.replace(/Google[\w ]*|Cloudflare[\w ]*|Firebase|Turnstile|Workspace|Analytics/g, ""))));
       expect(english).toEqual([]);
@@ -103,10 +104,10 @@ test.describe("legal pages", () => {
     const nepaliDigits = s => s.replace(/\d/g, d => "०१२३४५६७८९"[d]);
     await open(page, "privacy.html", "ne");
     await expect(page.locator("main")).toContainText(new RegExp(`अन्तिम अद्यावधिक: ${nepaliDigits(day)} \\S+ ${nepaliDigits(year)}।`));
-    // The latest change (TikTok link, 8 Dec 2026), in both languages.
-    await expect(page.locator("main")).toContainText("अन्तिम अद्यावधिक: ८ डिसेम्बर २०२६।");
+    // The latest change (KSFC TV, 10 Dec 2026), in both languages.
+    await expect(page.locator("main")).toContainText("अन्तिम अद्यावधिक: १० डिसेम्बर २०२६।");
     await open(page, "privacy.html");
-    await expect(page.locator("main")).toContainText("Last updated: 8 December 2026.");
+    await expect(page.locator("main")).toContainText("Last updated: 10 December 2026.");
   });
 
   test("terms name the operator and governing law", async ({ page }) => {
@@ -132,6 +133,6 @@ test.describe("legal pages", () => {
       expect(lastmod, `${file} is in the sitemap`).toBeTruthy();
       expect(lastmod[1] >= updated, `${file}: sitemap lastmod ${lastmod[1]} should not be older than "Last updated" ${updated}`).toBe(true);
     }
-    expect(sitemap).toContain("<loc>https://karnalisurkhetfc.com/privacy.html</loc><lastmod>2026-12-08</lastmod>");
+    expect(sitemap).toContain("<loc>https://karnalisurkhetfc.com/privacy.html</loc><lastmod>2026-12-10</lastmod>");
   });
 });

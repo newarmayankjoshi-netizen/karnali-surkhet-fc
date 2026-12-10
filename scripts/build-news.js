@@ -11,14 +11,16 @@
 "use strict";
 const fs = require("fs");
 const path = require("path");
+const { mediaTemplates } = require("./news-media");
 
 const ROOT = path.join(__dirname, "..");
 const SRC = path.join(ROOT, "news-src", "articles");
 const PUBLIC = path.join(ROOT, "public"); // the published website (firebase.json "public")
 const SITE = "https://karnalisurkhetfc.com";
 const SHARE_IMAGE = "/img/news/share-default.jpg";
-const NEWS_JS = "news.js?v=20261204-news";
-const NEWS_CSS = "news.css?v=20261205-cards";
+const NEWS_JS = "news.js?v=20261210-editorial";
+const ARTICLE_JS = "news-article.js?v=20261210-editorial";
+const NEWS_CSS = "news.css?v=20261210-title-wrap";
 
 const CATEGORIES = {
   club: "Club announcements",
@@ -31,6 +33,13 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const fail = (msg) => { throw new Error(msg); };
+
+function asset(rel, directory, extension, source = "Media") {
+  if (typeof rel !== "string" || !rel.startsWith(directory) || !/^\/[\w./-]+$/.test(rel) ||
+    rel.split("/").some((part, i) => i > 0 && (!part || part === "." || part === "..")) ||
+    !extension.test(rel) || !fs.existsSync(path.join(PUBLIC, rel)) ||
+    !fs.statSync(path.join(PUBLIC, rel)).isFile()) fail(`${source}: Invalid or missing public asset: ${rel}`);
+}
 
 // ---- Reading articles -------------------------------------------------------
 
@@ -53,31 +62,44 @@ function parseArticle(file) {
     if (!meta[key]) fail(`${name}: missing "${key}"`);
   }
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(meta.slug)) fail(`${name}: slug may only use a-z, 0-9 and single hyphens`);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(meta.date) || Number.isNaN(Date.parse(meta.date + "T00:00:00Z"))) fail(`${name}: date must be YYYY-MM-DD`);
-  if (!CATEGORIES[meta.category]) fail(`${name}: category must be one of ${Object.keys(CATEGORIES).join(", ")}`);
+  const utc = new Date(meta.date + "T00:00:00Z");
+  if (Number.isNaN(+utc) || utc.toISOString().slice(0, 10) !== meta.date) fail(`${name}: date must be YYYY-MM-DD`);
+  if (!Object.hasOwn(CATEGORIES, meta.category)) fail(`${name}: category must be one of ${Object.keys(CATEGORIES).join(", ")}`);
   if (meta.image) {
-    if (!/^\/img\/[\w./-]+\.(webp|png|jpe?g)$/.test(meta.image)) fail(`${name}: image must be a file under /img/`);
-    if (!fs.existsSync(path.join(PUBLIC, meta.image))) fail(`${name}: image ${meta.image} not found`);
+    asset(meta.image, "/img/", /\.(webp|png|jpe?g)$/, name);
     if (!meta.image_alt || !meta.image_alt_ne) fail(`${name}: an image needs image_alt and image_alt_ne`);
   }
-  if (meta.share_image && !fs.existsSync(path.join(PUBLIC, meta.share_image))) fail(`${name}: share_image ${meta.share_image} not found`);
-  return { ...meta, file: name, en: markdown(parts[0], name), ne: markdown(parts[1], name) };
+  if (meta.share_image) asset(meta.share_image, "/img/", /\.(png|jpe?g)$/, name);
+  if (meta.featured && !["true", "false"].includes(meta.featured)) fail(`${name}: featured must be true or false`);
+  if (parts.some((part) => !part.trim())) fail(`${name}: both article bodies are required`);
+  // Welcome announcements have H1 "Welcome" and an H2 name line, so their sections are H3.
+  const level = meta.display_heading ? 3 : 2;
+  const minutes = (body) => Math.max(1, Math.ceil(body.trim().split(/\s+/).length / 200));
+  return { ...meta, id: meta.id || meta.slug, tags: (meta.tags || "").split(",").map((tag) => tag.trim()).filter(Boolean),
+    related: (meta.related || "").split(",").map((slug) => slug.trim()).filter(Boolean),
+    file: name, en: markdown(parts[0], name, level), ne: markdown(parts[1], name, level), minutes: parts.map(minutes) };
 }
 
 function readArticles() {
   const articles = fs.readdirSync(SRC).filter((f) => f.endsWith(".md")).map((f) => parseArticle(path.join(SRC, f)));
   const seen = new Set();
+  const ids = new Set();
   for (const a of articles) {
     if (seen.has(a.slug)) fail(`Two articles use the slug "${a.slug}"`);
     seen.add(a.slug);
+    if (ids.has(a.id)) fail(`Two articles use the identifier "${a.id}"`);
+    ids.add(a.id);
+  }
+  for (const a of articles) {
+    if (a.related.includes(a.slug) || a.related.some((slug) => !seen.has(slug))) fail(`${a.file}: related must reference other article slugs`);
   }
   // Newest first; same day: alphabetical by title so the order never changes at random.
   return articles.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
 }
 
 // A small Markdown subset: paragraphs, ## headings, - lists, **bold**, *italic*,
-// and a line ending in two spaces for a line break. Raw HTML is not allowed.
-function markdown(src, name) {
+// pipe tables, and a line ending in two spaces for a line break. Raw HTML is not allowed.
+function markdown(src, name, level = 2) {
   if (/<[a-z/!]/i.test(src)) fail(`${name}: HTML tags are not allowed in the article text`);
   const inline = (s) => esc(s)
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
@@ -85,7 +107,16 @@ function markdown(src, name) {
   const out = [];
   for (const block of src.trim().split(/\n\s*\n/)) {
     const lines = block.split("\n");
-    if (/^##\s/.test(block)) out.push(`<h2>${inline(block.replace(/^##\s+/, "").trim())}</h2>`);
+    if (/^##\s/.test(block)) out.push(`<h${level}>${inline(block.replace(/^##\s+/, "").trim())}</h${level}>`);
+    else if (lines.length >= 3 && lines.every((line) => /^\|.+\|$/.test(line)) && /^\|(?:\s*-{3,}\s*\|)+$/.test(lines[1])) {
+      const [headers, separator, ...rows] = lines.map((line) => line.slice(1, -1).split("|").map((cell) => cell.trim()));
+      if ([separator, ...rows].some((row) => row.length !== headers.length)) fail(`${name}: table rows must have the same number of columns`);
+      const heading = headers.map((cell) => `<th scope="col">${inline(cell)}</th>`).join("");
+      const body = rows.map(([label, ...cells]) =>
+        `<tr><th scope="row">${inline(label)}</th>${cells.map((cell) => `<td>${inline(cell)}</td>`).join("")}</tr>`).join("\n");
+      out.push(`<table class="news-table"><thead><tr>${heading}</tr></thead><tbody>\n${body}\n</tbody></table>`);
+    }
+    else if (lines.every((l) => /^>\s/.test(l))) out.push(`<blockquote><p>${lines.map((l) => inline(l.replace(/^>\s+/, ""))).join(" ")}</p></blockquote>`);
     else if (lines.every((l) => /^-\s/.test(l))) out.push(`<ul>${lines.map((l) => `<li>${inline(l.replace(/^-\s+/, "").trim())}</li>`).join("")}</ul>`);
     else out.push(`<p>${lines.map((l, i) => inline(l.trim()) + (i < lines.length - 1 ? (/ {2}$/.test(l) ? "<br>" : " ") : "")).join("")}</p>`);
   }
@@ -123,6 +154,7 @@ const both = (tag, en, ne, cls = "") => {
   const c = cls ? ` class="${cls}"` : "";
   return `<${tag}${c} data-lang-only="en">${en}</${tag}><${tag}${c} data-lang-only="ne" lang="ne" hidden>${ne}</${tag}>`;
 };
+const t = (en, ne) => both("span", esc(en), esc(ne));
 const dateHtml = (a) => `<time datetime="${a.date}">${both("span", enDate(a.date), esc(a.date_ne))}</time>`;
 
 // ---- Page shell from matches.html -----------------------------------------------
@@ -149,6 +181,7 @@ function page({ sh, title, titleNe, description, descriptionNe, url, type, image
     `<meta name="description" content="${esc(description)}">`,
     `<meta name="ksfc-title-ne" content="${esc(titleNe)}"><meta name="ksfc-description-ne" content="${esc(descriptionNe)}">`,
     `<meta property="og:type" content="${type}"><meta property="og:site_name" content="Karnali Surkhet FC"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">`,
+    `<meta property="og:locale" content="en_GB"><meta property="og:locale:alternate" content="ne_NP">`,
     `<meta property="og:image" content="${SITE}${image}"><meta property="og:image:alt" content="${esc(imageAlt)}"><meta name="twitter:card" content="summary_large_image">`,
     `  <link rel="canonical" href="${url}">`,
     `  <meta property="og:url" content="${url}">`,
@@ -163,29 +196,45 @@ function page({ sh, title, titleNe, description, descriptionNe, url, type, image
 
 // ---- News index -------------------------------------------------------------------
 
-function card(a, i) {
+function card(a, i, media) {
   const img = a.image || "/crest.webp";
-  return `<article class="news-card${i === 0 ? " news-featured" : ""}" data-category="${a.category}">` +
-    `<a class="news-card-link" href="news/${a.slug}.html">` +
-    `<div class="news-card-media"><img src="${img.slice(1)}" alt="" ${sizeAttrs(img)} loading="${i === 0 ? "eager" : "lazy"}" decoding="async"></div>` +
+  const loading = i === 0 ? "eager" : "lazy";
+  const thumbnail = (!a.image && media.coverImage(a.category, loading)) ||
+    `<img src="${img.slice(1)}" alt="" ${sizeAttrs(img)} loading="${loading}"${i === 0 ? ' fetchpriority="high"' : ""} decoding="async">`;
+  return `<article class="news-card${i === 0 ? " news-featured" : i < 3 ? " news-secondary" : ""}" data-category="${a.category}">` +
+    `<span class="news-tags" hidden>${esc(a.tags.join(" "))}</span><a class="news-card-link" href="news/${a.slug}.html">` +
+    `<div class="news-card-media">${thumbnail}</div>` +
     `<div class="news-card-body"><div class="label news-meta"><span>${CATEGORIES[a.category]}</span> · ${dateHtml(a)}</div>` +
-    both("h2", esc(a.title), esc(a.title_ne)) +
+    both("h3", esc(a.title), esc(a.title_ne)) +
     both("p", esc(a.summary), esc(a.summary_ne), "news-summary") +
     `<span class="news-more">Read article</span></div></a></article>`;
 }
 
-function indexPage(sh, articles) {
+function indexPage(sh, articles, media) {
   const used = Object.keys(CATEGORIES).filter((c) => articles.some((a) => a.category === c));
   const filters = `<div class="news-filters" hidden><span class="news-filter-label">Filter by category</span>` +
     `<button type="button" class="news-filter" data-filter="all" aria-pressed="true">All</button>` +
     used.map((c) => `<button type="button" class="news-filter" data-filter="${c}" aria-pressed="false">${CATEGORIES[c]}</button>`).join("") + `</div>`;
-  const main = `<section class="section news-index" style="background:#09271d;border-block:1px solid var(--line)"><div class="wrap">` +
-    `<div class="section-head"><div><div class="label">Club news</div><h1 class="title">Latest<br><em>news.</em></h1></div>` +
-    `<p class="sub">Announcements, signings and updates from Karnali Surkhet FC.</p></div>` +
-    filters +
-    `<div class="news-list">${articles.map(card).join("\n")}</div>` +
-    `<p class="news-empty" hidden>No articles in this category yet.</p>` +
-    `</div></section>`;
+  const featured = articles.find((a) => a.featured === "true") || articles.find((a) => a.featured !== "false");
+  const ordered = featured ? [featured, ...articles.filter((a) => a !== featured)] : articles;
+  const cards = ordered.map((a, i) => card(a, featured ? i : i + 3, media));
+  const cover = media.coverImage("masthead", "eager");
+  const main = `<section class="news-index"><header class="news-masthead">${cover ? `<div class="news-masthead-cover">${cover}</div>` : ""}<div class="wrap">
+    <h1>${t("News & Media Centre", "समाचार तथा मिडिया केन्द्र")}</h1>
+    <nav class="media-nav" aria-label="News and media">
+      <a href="#latest">${t("Latest news", "ताजा समाचार")}</a>
+      <a href="#ksfc-tv">${t("KSFC TV", "केएसएफसी टीभी")}</a>
+      <a href="#galleries">${t("Galleries", "तस्बिर सङ्ग्रह")}</a>${media.pressEnabled ? `
+      <a href="#press">${t("Press centre", "प्रेस केन्द्र")}</a>` : ""}
+    </nav></div></header><div class="wrap news-content">
+    ${media.breaking()}<section id="latest" class="latest-news">
+    ${both("h2", "Latest news", "ताजा समाचार")}
+    <div class="news-tools" hidden><label class="news-search">${t("Search news", "समाचार खोज्नुहोस्")}
+      <input type="search" autocomplete="off" maxlength="120"></label>${filters}</div>
+    <div class="news-list${featured ? " news-editorial" : ""}">${cards.join("\n")}</div><p class="news-empty" role="status"${articles.length ? " hidden" : ""}>No articles in this category yet.</p>
+    <div class="news-search-empty" role="status" hidden>${t("No articles match your search.", "तपाईंको खोजसँग मिल्ने कुनै लेख भेटिएन।")}</div>
+    <p class="news-pagination" hidden><button type="button" class="news-load">${t("Load more", "थप समाचार हेर्नुहोस्")}</button></p>
+    </section>${media.index()}</div></section>`;
   const scripts = sh.scripts.replace(/(<script src="lang\.js)/, `<script src="${NEWS_JS}"></script>\n$1`);
   return page({
     sh, main, scripts, root: false, type: "website",
@@ -198,43 +247,64 @@ function indexPage(sh, articles) {
 
 // ---- Article pages -------------------------------------------------------------------
 
-function articlePage(sh, a) {
+function articlePage(sh, a, articles, media) {
   const url = `${SITE}/news/${a.slug}.html`;
   const shareImage = a.share_image || SHARE_IMAGE;
   const fb = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`;
   const wa = `https://wa.me/?text=${encodeURIComponent(`${a.title} ${url}`)}`;
   const newTab = '<span class="sr-only"> (opens in a new tab)</span>';
+  const caption = a.image_caption ? t(a.image_caption, a.image_caption_ne || a.image_caption) : "";
+  const credit = a.image_credit ? `<small>${t(a.image_credit, a.image_credit_ne || a.image_credit)}</small>` : "";
+  const x = `https://x.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(a.title)}`;
   const figure = a.image
-    ? `<figure class="news-figure"><img src="${a.image}" alt="${esc(a.image_alt)}" data-alt-ne="${esc(a.image_alt_ne)}" ${sizeAttrs(a.image)} loading="eager" decoding="async"></figure>`
+    ? `<figure class="news-figure"><img src="${a.image}" alt="${esc(a.image_alt)}" data-alt-ne="${esc(a.image_alt_ne)}" ${sizeAttrs(a.image)} loading="eager" fetchpriority="high" decoding="async">${caption || credit ? `<figcaption>${caption}${credit}</figcaption>` : ""}</figure>`
     : "";
   const ld = {
     "@context": "https://schema.org",
     "@type": "NewsArticle",
     headline: a.title,
-    description: a.summary,
+    description: a.seo_description || a.summary,
     datePublished: a.date,
     image: [`${SITE}${shareImage}`],
     mainEntityOfPage: url,
     inLanguage: ["en", "ne"],
-    author: { "@type": "Organization", name: "Karnali Surkhet FC", url: `${SITE}/` },
+    author: a.author ? { "@type": "Person", name: a.author } : { "@type": "Organization", name: "Karnali Surkhet FC", url: `${SITE}/` },
     publisher: { "@type": "Organization", name: "Karnali Surkhet FC", logo: { "@type": "ImageObject", url: `${SITE}/crest.webp` } },
   };
+  const index = articles.indexOf(a);
+  const related = a.related.length ? [...new Set(a.related)].map((slug) => articles.find((item) => item.slug === slug))
+    : articles.filter((item) => item !== a).sort((left, right) => Number(right.category === a.category) - Number(left.category === a.category)).slice(0, 3);
+  const storyLink = (item) => `<a href="/news/${item.slug}.html">${t(item.title, item.title_ne)}</a>`;
+  const neighbour = (item, en, ne, rel) => item ? `<div><span>${t(en, ne)}</span>${storyLink(item).replace("<a ", `<a rel="${rel}" `)}</div>` : "";
+  const minutesNe = new Intl.NumberFormat("ne-NP", { numberingSystem: "deva" }).format(a.minutes[1]);
   const main = `<article class="section news-article"><div class="wrap news-wrap">` +
     `<p class="news-back"><a href="news.html">← All news</a></p>` +
     `<div class="label news-meta"><span>${CATEGORIES[a.category]}</span> · ${dateHtml(a)}</div>` +
-    both("h1", esc(a.title), esc(a.title_ne), "news-title") +
+    (a.display_heading
+      ? both("h1", esc(a.display_heading), esc(a.display_heading_ne || a.display_heading), "news-title news-welcome") +
+        both("h2", esc(a.display_subheading || a.title), esc(a.display_subheading_ne || a.title_ne), "news-title news-announcement-title")
+      : both("h1", esc(a.title), esc(a.title_ne), "news-title")) +
     both("p", esc(a.summary), esc(a.summary_ne), "news-lede") +
-    figure +
+    `<p class="news-reading">${t(`${a.minutes[0]} min read`, `पढ्न ${minutesNe} मिनेट`)}${a.author ? ` · ${t(a.author, a.author_ne || a.author)}` : ""}</p>` +
+    (a.featured_video ? media.articleVideo(a.featured_video) : figure) +
     `<div class="news-body" data-lang-only="en">\n${a.en}\n</div>` +
     `<div class="news-body" data-lang-only="ne" lang="ne" hidden>\n${a.ne}\n</div>` +
     `<div class="news-share"><span class="news-share-label">Share this article</span>` +
     `<a class="share-link" data-share="facebook" href="${esc(fb)}" target="_blank" rel="noopener noreferrer">Facebook${newTab}</a>` +
-    `<a class="share-link" data-share="whatsapp" href="${esc(wa)}" target="_blank" rel="noopener noreferrer">WhatsApp${newTab}</a></div>` +
+    `<a class="share-link" data-share="whatsapp" href="${esc(wa)}" target="_blank" rel="noopener noreferrer">WhatsApp${newTab}</a>
+` +
+    `<a class="share-link" data-share="x" href="${esc(x)}" target="_blank" rel="noopener noreferrer">X${newTab}</a>
+    <button class="share-link" type="button" data-copy-link hidden>${t("Copy link", "लिङ्क प्रतिलिपि गर्नुहोस्")}</button></div>
+    <p class="news-copy-status" role="status" hidden></p>` +
+    `<nav class="news-neighbours" aria-label="Article navigation">${neighbour(articles[index - 1], "Newer article", "नयाँ लेख", "prev")}
+    ${neighbour(articles[index + 1], "Older article", "पुरानो लेख", "next")}</nav>` +
+    (related.length ? `<section class="news-related">${both("h2", "Related articles", "सम्बन्धित लेखहरू")}<ul>${related.map((item) => `<li>${storyLink(item)}</li>`).join("")}</ul></section>` : "") +
     `</div></article>`;
   return page({
-    sh, main, scripts: sh.scripts, root: true, type: "article",
-    title: `${a.title} | Karnali Surkhet FC`, titleNe: `${a.title_ne} | कर्णाली सुर्खेत एफसी`,
-    description: a.summary, descriptionNe: a.summary_ne, url,
+    sh, main, scripts: sh.scripts + `\n<script src="${ARTICLE_JS}"></script>` +
+      (a.featured_video ? `\n<script src="${NEWS_JS}"></script>` : ""), root: true, type: "article",
+    title: `${a.seo_title || a.title} | Karnali Surkhet FC`, titleNe: `${a.seo_title_ne || a.title_ne} | कर्णाली सुर्खेत एफसी`,
+    description: a.seo_description || a.summary, descriptionNe: a.seo_description_ne || a.summary_ne, url,
     image: shareImage, imageAlt: a.share_image ? a.title : "Karnali Surkhet FC snow leopard crest",
     extraHead: `<meta property="article:published_time" content="${a.date}"><meta property="article:section" content="${CATEGORIES[a.category]}">\n` +
       `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`,
@@ -257,12 +327,13 @@ function sitemap(articles) {
 
 // ---- Main -------------------------------------------------------------------
 
-function build() {
+function build(data = JSON.parse(fs.readFileSync(path.join(SRC, "..", "media.json"), "utf8"))) {
   const articles = readArticles();
   const sh = shell();
   const files = new Map();
-  files.set("news.html", indexPage(sh, articles));
-  for (const a of articles) files.set(`news/${a.slug}.html`, articlePage(sh, a));
+  const media = mediaTemplates({ both, esc, sizeAttrs, asset, fail }, data, articles);
+  files.set("news.html", indexPage(sh, articles, media));
+  for (const a of articles) files.set(`news/${a.slug}.html`, articlePage(sh, a, articles, media));
   files.set("sitemap.xml", sitemap(articles));
   return files;
 }

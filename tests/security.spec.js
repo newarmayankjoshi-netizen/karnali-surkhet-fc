@@ -103,7 +103,7 @@ test("no page loads Google Fonts or other unexpected outside services", () => {
     // Plain links to the club's social media pages (nothing is loaded from them).
     "https://www.facebook.com", "https://www.instagram.com", "https://www.tiktok.com",
     // News share buttons: plain links to WhatsApp's share page (Facebook's sharer is on www.facebook.com above).
-    "https://wa.me"];
+    "https://wa.me", "https://x.com", "https://www.youtube.com"];
   expect([...external].filter(o => !allowed.includes(o))).toEqual([]);
   // Social media is linked only: no Facebook/Instagram/TikTok scripts, pixels, embeds or images that would track visitors.
   expect(sources).not.toMatch(/src=["']https?:\/\/[^"']*(facebook|instagram|fbcdn|connect\.facebook)/i);
@@ -115,6 +115,8 @@ test("no page loads Google Fonts or other unexpected outside services", () => {
   expect(csp).not.toMatch(/tiktok|bytedance|byteoversea|ttwstatic/i);
   expect(sources, "WhatsApp is only linked to, never loaded").not.toMatch(/src=["']https?:\/\/[^"']*(wa\.me|whatsapp)/i);
   expect(csp).not.toMatch(/wa\.me|whatsapp/i);
+  expect(sources).not.toMatch(/src=["']https?:\/\/(?:x\.com|www\.youtube\.com)/i);
+  expect(csp.match(/frame-src ([^;]+)/)[1].split(" ").sort()).toEqual(["https://challenges.cloudflare.com", "https://www.youtube-nocookie.com"]);
 });
 
 // What the browser actually requests, not just what the HTML says: scripts such as site.js could
@@ -229,8 +231,9 @@ test.describe("only the public/ folder is published", () => {
     expect(files, "public/ looks empty").toEqual(expect.arrayContaining(["index.html", "sitemap.xml", "robots.txt", "security.txt", "fonts/OFL.txt", "img/news/share-default.jpg"]));
     // macOS Finder drops .DS_Store files everywhere; Firebase hides them ("**/.*").
     const real = files.filter(f => !f.endsWith("/") && !/(^|\/)\.DS_Store$/.test(f));
-    const wrongType = real.filter(f => !/\.(html|js|css|webp|png|jpg|svg|woff2|xml|txt)$/.test(f));
-    expect(wrongType, "only html, js, css, webp, png, jpg, svg, woff2, xml and txt files belong in public/").toEqual([]);
+    const wrongType = real.filter(f => !/\.(html|js|css|webp|png|jpe?g|svg|woff2|xml|txt)$/.test(f)
+      && !/^media\/[\w/-]+\.(pdf|zip)$/.test(f));
+    expect(wrongType, "website files and approved media downloads only").toEqual([]);
     const txt = real.filter(f => f.endsWith(".txt"));
     expect(txt.sort(), "the only text files are robots.txt, security.txt and the font licence").toEqual(["fonts/OFL.txt", "robots.txt", "security.txt"]);
     // Repo files and folders that must stay outside public/ (any of them would be published).
