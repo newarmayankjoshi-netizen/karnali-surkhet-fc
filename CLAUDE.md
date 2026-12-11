@@ -31,7 +31,7 @@ Official website of Karnali Surkhet FC (The Snow Leopards), Surkhet, Karnali Pro
 - New cookies, data collection or third-party services must be added to `privacy.html` (English + Nepali) and to the CSP in `firebase.json`.
 - Only files in `public/` are published, so anything that must not be public stays outside it (dotfiles inside it are excluded too). Never set `hosting.public` back to the repo root.
 - Use root paths (`/file.js`) in `public/404.html`: it's served for missing URLs at any depth.
-- Publishing a person's photo or contact details needs their written consent (Sabin Shrestha, Sujit Basnet, Bal Gopal Shahukhala, Sumit Shrestha and Aman Pratap Adhikary have given it).
+- Publishing a person's photo or contact details needs their written consent (Sabin Shrestha, Sujit Basnet, Bal Gopal Shahukhala, Sumit Shrestha, Aman Pratap Adhikary and Dharbendra Kunwar have given it).
 - Privacy notice promises: enquiry emails deleted 2 years after last reply; requests answered within 30 days. Update "Last updated" dates on `privacy.html`/`terms.html` when changing them.
 
 ## Lessons learned

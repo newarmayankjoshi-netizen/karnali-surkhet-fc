@@ -81,8 +81,12 @@ test("Load more reveals the next group and takes keyboard focus to the first new
   await page.route("**/news.html?lang=en", (route) => route.fulfill({ contentType: "text/html", body: html }));
   await open(page, "news.html");
   await expect(page.locator(".news-card:visible")).toHaveCount(5);
+  // Every card is shown after one click (the real list plus the two copies, as long as that is 10 or fewer).
+  const total = html.match(/<article class="news-card[ "]/g).length;
+  expect(total).toBeGreaterThan(5);
+  expect(total).toBeLessThanOrEqual(10);
   await page.getByRole("button", { name: "Load more" }).click();
-  await expect(page.locator(".news-card:visible")).toHaveCount(7);
+  await expect(page.locator(".news-card:visible")).toHaveCount(total);
   await expect(page.locator(".news-card").nth(5).locator("a")).toBeFocused();
   await expect(page.getByRole("button", { name: "Load more" })).toBeHidden();
 });
