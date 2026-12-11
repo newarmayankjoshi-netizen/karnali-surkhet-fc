@@ -583,7 +583,7 @@ test.describe("news list with several articles", () => {
   test("the coach's card photo is the 676 × 900 poster, with matching width and height", async ({ page }) => {
     await open(page, "news.html");
     const img = cards(page).filter({ has: page.locator(`a[href="${COACH_FILE}"]`) }).locator(".news-card-media img");
-    await expect(img).toHaveAttribute("src", "img/news/bal-gopal-shahukhala-poster.webp");
+    await expect(img).toHaveAttribute("src", "img/news/bal-gopal-shahukhala-head-coach-poster.webp");
     await expect(img).toHaveAttribute("width", "676");
     await expect(img).toHaveAttribute("height", "900");
     await expectRealSize(img, "coach card");
@@ -686,7 +686,7 @@ test.describe("the head coach's welcome article", () => {
   test("the poster is 676 × 900 and its width/height attributes match", async ({ page }) => {
     await open(page, COACH_FILE);
     const img = page.locator("figure.news-figure img");
-    await expect(img).toHaveAttribute("src", "/img/news/bal-gopal-shahukhala-poster.webp");
+    await expect(img).toHaveAttribute("src", "/img/news/bal-gopal-shahukhala-head-coach-poster.webp");
     await expect(img).toHaveAttribute("width", "676");
     await expect(img).toHaveAttribute("height", "900");
     await expect.poll(() => img.evaluate(i => i.complete && i.naturalWidth)).toBe(676);
@@ -696,7 +696,7 @@ test.describe("the head coach's welcome article", () => {
 
   test("social previews and JSON-LD use the coach's 1200 × 630 share picture and this article's address", async ({ page }) => {
     await open(page, COACH_FILE);
-    const share = `${SITE}/img/news/bal-gopal-shahukhala-share.jpg`;
+    const share = `${SITE}/img/news/bal-gopal-shahukhala-head-coach-share.jpg`;
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", share);
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", COACH_URL);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", COACH_URL);
@@ -705,7 +705,7 @@ test.describe("the head coach's welcome article", () => {
     const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
     expect(ld).toMatchObject({ "@type": "NewsArticle", headline: COACH.title, datePublished: "2026-12-05", image: [share], mainEntityOfPage: COACH_URL });
     expect(ld.headline.length).toBeLessThanOrEqual(110);
-    expect(jpegSize(path.join(PUBLIC, "img/news/bal-gopal-shahukhala-share.jpg"))).toEqual({ width: 1200, height: 630 });
+    expect(jpegSize(path.join(PUBLIC, "img/news/bal-gopal-shahukhala-head-coach-share.jpg"))).toEqual({ width: 1200, height: 630 });
   });
 
   test("share links carry this article's address, and the share is counted for this article", async ({ page }) => {
@@ -1751,7 +1751,7 @@ test.describe("publishing", () => {
     };
     walk("");
     expect(pictures).toEqual(expect.arrayContaining(["/crest.webp", "/crest-sm.webp", "/favicon.png", "/img/news/share-default.jpg", "/img/surkhet-clock-tower-800.webp", "/img/news/a-new-era-poster.webp",
-      "/img/news/bal-gopal-shahukhala-poster.webp", "/img/news/bal-gopal-shahukhala-share.jpg"]));
+      "/img/news/bal-gopal-shahukhala-head-coach-poster.webp", "/img/news/bal-gopal-shahukhala-head-coach-share.jpg"]));
     await open(page, "news.html");
     for (const rel of pictures) {
       const decoded = await page.evaluate(src => new Promise((ok, no) => {

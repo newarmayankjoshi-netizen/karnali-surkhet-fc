@@ -259,7 +259,7 @@ function digitalSourceTypes(buf) {
 const images = publishedFiles().filter(f => IMAGE.test(f));
 
 test("finds the published images (public/img/ and public/ itself), and none of the hidden ones", () => {
-  for (const f of ["crest.webp", "favicon.png", "img/news/share-default.jpg", "img/news/bal-gopal-shahukhala-share.jpg", "img/pattern.svg"]) {
+  for (const f of ["crest.webp", "favicon.png", "img/news/share-default.jpg", "img/news/bal-gopal-shahukhala-head-coach-share.jpg", "img/pattern.svg"]) {
     assert.ok(images.includes(f), `${f} should be checked`);
   }
   assert.ok(images.every(f => !/^(tests|private|functions|news-src|scripts|node_modules)\//.test(f)), images.join(", "));
@@ -285,6 +285,7 @@ describe("AI labels the club keeps (club decision, 8 Dec 2026)", () => {
   for (const f of ["img/news/nfl-xtreme-partnership-poster.webp", "img/news/nfl-xtreme-partnership-share.jpg",
     "img/news/sumit-shrestha-poster.webp", "img/news/sumit-shrestha-share.jpg",
     "img/news/aman-pratap-adhikary-poster.webp", "img/news/aman-pratap-adhikary-share.jpg",
+    "img/news/bal-gopal-shahukhala-head-coach-poster.webp", "img/news/bal-gopal-shahukhala-head-coach-share.jpg",
     "img/news/dharbendra-kunwar-poster.webp", "img/news/dharbendra-kunwar-share.jpg"]) {
     test(`${f} still says it is AI-made (IPTC trainedAlgorithmicMedia)`, () => {
       const buf = fs.readFileSync(path.join(PUBLIC, f));

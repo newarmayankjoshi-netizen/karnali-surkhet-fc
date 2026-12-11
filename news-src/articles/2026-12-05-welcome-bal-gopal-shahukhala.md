@@ -11,10 +11,10 @@ date_ne: २०८३ मंसिर १९
 category: coaching
 summary: Karnali Surkhet FC welcomes AFC Pro Licence holder Bal Gopal Shahukhala as the club's Head Coach.
 summary_ne: कर्णाली सुर्खेत एफसीले एएफसी प्रो लाइसेन्सधारी बाल गोपाल शाहुखलालाई क्लबको मुख्य प्रशिक्षकका रूपमा स्वागत गरेको छ।
-image: /img/news/bal-gopal-shahukhala-poster.webp
+image: /img/news/bal-gopal-shahukhala-head-coach-poster.webp
 image_alt: Welcome poster for Bal Gopal Shahukhala, Head Coach of Karnali Surkhet FC
 image_alt_ne: कर्णाली सुर्खेत एफसीका मुख्य प्रशिक्षक बाल गोपाल शाहुखलाको स्वागत पोस्टर
-share_image: /img/news/bal-gopal-shahukhala-share.jpg
+share_image: /img/news/bal-gopal-shahukhala-head-coach-share.jpg
 ---
 Karnali Surkhet FC is delighted to welcome **Bal Gopal Shahukhala** as the club's Head Coach.
 

@@ -294,7 +294,7 @@ describe("image sizes (imageSize)", () => {
     "/crest.webp": [640, 640], "/crest-sm.webp": [160, 160], "/favicon.png": [48, 48],
     "/img/news/share-default.jpg": [1200, 630], "/img/news/a-new-era-share.jpg": [1200, 630],
     "/img/surkhet-clock-tower-800.webp": [800, 600], "/img/news/a-new-era-poster.webp": [1092, 1440],
-    "/img/news/bal-gopal-shahukhala-poster.webp": [676, 900], "/img/news/bal-gopal-shahukhala-share.jpg": [1200, 630],
+    "/img/news/bal-gopal-shahukhala-head-coach-poster.webp": [676, 900], "/img/news/bal-gopal-shahukhala-head-coach-share.jpg": [1200, 630],
   };
   for (const [rel, size] of Object.entries(known)) {
     test(`reads ${rel} as ${size.join(" × ")}`, () => assert.deepStrictEqual(imageSize(rel), size));
