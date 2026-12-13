@@ -15,7 +15,7 @@ module.exports = defineConfig({
   // Safari/iPhone emulation) and checks time out at random. Use half the CPU,
   // allow more time per check, and retry once; tests that only pass on retry
   // are still listed as "flaky" in the report.
-  workers: "50%",
+  workers: Number(process.env.KSFC_TEST_WORKERS) || "50%",
   retries: 1,
   expect: { timeout: 10_000 },
   timeout: 60_000,
