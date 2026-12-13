@@ -91,31 +91,12 @@ test("Load more reveals the next group and takes keyboard focus to the first new
   await expect(page.getByRole("button", { name: "Load more" })).toBeHidden();
 });
 
-test("Dharbendra Kunwar’s welcome in Australia shows the video and both photos in English and Nepali", async ({ page, request }) => {
-  const src = "/video/dharbendra-australia.mp4";
-  const probe = await request.get(src, { headers: { Range: "bytes=0-1" } });
-  expect(probe.status()).toBe(206);
-  expect(probe.headers()["content-type"]).toBe("video/mp4");
-  expect(probe.headers()["content-range"]).toMatch(/^bytes 0-1\/\d+$/);
-  expect(await probe.body()).toHaveLength(2);
+test("Dharbendra Kunwar’s welcome gallery has only the two photos in English and Nepali", async ({ page }) => {
   for (const [language, name] of [["en", "Dharbendra Kunwar"], ["ne", "धर्वेन्द्र कुँवर"]]) {
     await open(page, "news.html", language);
     await page.locator("#galleries select").selectOption("players");
     const album = page.locator(".gallery-group").filter({ has: page.getByRole("heading", { name }) });
-    const video = album.locator("video");
-    await expect(video).toBeVisible();
-    await expect(video).toHaveAttribute("src", src);
-    await expect(video).toHaveJSProperty("controls", true);
-    await expect(video).toHaveJSProperty("playsInline", true);
-    if (await video.evaluate((v) => v.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"'))) {
-      await video.scrollIntoViewIfNeeded();
-      await video.evaluate(async (v) => {
-        v.muted = true;
-        await v.play();
-      });
-      await expect.poll(() => video.evaluate((v) => v.currentTime)).toBeGreaterThan(0);
-      await video.evaluate((v) => v.pause());
-    }
+    await expect(album.locator("video, .media-play")).toHaveCount(0);
     await expect(album.locator(".gallery-open")).toHaveCount(2);
     await album.locator(".gallery-open").first().click();
     const image = page.locator(".gallery-dialog img");
@@ -160,6 +141,40 @@ test("gallery supports filtering, keyboard next and previous, Escape and focus r
   await expect(dialog).toBeHidden();
   await expect(first).toBeFocused();
 });
+
+for (const file of ["dharbendra-australia", "dharbendra-message-isolated-voice"]) {
+  test(`KSFC TV plays ${file} under Signings and unloads it on close in both languages`, async ({ page, request }) => {
+    const src = `/video/${file}.mp4`;
+    const probe = await request.get(src, { headers: { Range: "bytes=0-1" } });
+    expect(probe.status()).toBe(206);
+    expect(probe.headers()["content-type"]).toBe("video/mp4");
+    expect(probe.headers()["content-range"]).toMatch(/^bytes 0-1\/\d+$/);
+    expect(await probe.body()).toHaveLength(2);
+    for (const language of ["en", "ne"]) {
+      await open(page, "news.html", language);
+      const link = page.locator(`#ksfc-tv [data-media-category="signings"] .media-play[href="${src}"]`);
+      await link.click();
+      const dialog = page.locator(".video-dialog");
+      const video = dialog.locator("video");
+      await expect(video).toBeVisible();
+      await expect(video).toHaveAttribute("src", src);
+      await expect(video).toHaveJSProperty("controls", true);
+      await expect(video).toHaveJSProperty("playsInline", true);
+      await expect(dialog.locator("iframe")).toHaveCount(0);
+      if (await video.evaluate((v) => v.canPlayType("video/mp4"))) {
+        await video.evaluate(async (v) => {
+          v.muted = true;
+          await v.play();
+        });
+        await expect.poll(() => video.evaluate((v) => v.currentTime)).toBeGreaterThan(0);
+      }
+      await dialog.locator(".media-close").click();
+      await expect(dialog).toBeHidden();
+      await expect(video).toHaveCount(0);
+      await expect(link).toBeFocused();
+    }
+  });
+}
 
 test("configured video only requests an embed on playback and closing unloads it", async ({ page }) => {
   const video = { id: "test-video", youtube: "test_video1", title: "Test video", title_ne: "परीक्षण भिडियो",

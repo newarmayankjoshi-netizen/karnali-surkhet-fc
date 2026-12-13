@@ -148,11 +148,20 @@
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         opener = link;
-        const embed = document.createElement("iframe");
-        embed.src = `https://www.youtube-nocookie.com/embed/${link.dataset.youtube}?autoplay=1&hl=${lang()}`;
-        embed.title = link.querySelector(`[data-lang-only="${lang()}"]`).textContent;
-        embed.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-        embed.allowFullscreen = true;
+        const title = link.querySelector(`[data-lang-only="${lang()}"]`).textContent;
+        const embed = document.createElement(link.dataset.youtube ? "iframe" : "video");
+        if (link.dataset.youtube) {
+          embed.src = `https://www.youtube-nocookie.com/embed/${link.dataset.youtube}?autoplay=1&hl=${lang()}`;
+          embed.title = title;
+          embed.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+          embed.allowFullscreen = true;
+        } else {
+          embed.setAttribute("aria-label", title);
+          embed.controls = true;
+          embed.playsInline = true;
+          embed.autoplay = true;
+          embed.src = link.getAttribute("href");
+        }
         frame.classList.toggle("video-portrait", link.dataset.format === "portrait");
         frame.replaceChildren(embed);
         player.showModal();
@@ -160,6 +169,7 @@
     });
     player.querySelector(".media-close").addEventListener("click", () => player.close());
     player.addEventListener("close", () => {
+      frame.querySelector("video")?.pause();
       frame.replaceChildren();
       opener?.focus();
     });

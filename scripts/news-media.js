@@ -37,7 +37,8 @@ function mediaTemplates({ both, esc, sizeAttrs, asset, fail }, data, articles) {
   for (const v of data.videos) {
     requireText(v, ["id", "title", "title_ne"], "Video");
     if (!/^[a-z0-9-]+$/.test(v.id) || videoIds.has(v.id) || !Object.hasOwn(VIDEO, v.category) ||
-      !YOUTUBE.test(v.youtube || "") || !["portrait", "landscape"].includes(v.format)) fail(`Invalid video: ${v.id}`);
+      (v.src ? v.youtube !== undefined : !YOUTUBE.test(v.youtube || "")) || !["portrait", "landscape"].includes(v.format)) fail(`Invalid video: ${v.id}`);
+    if (v.src) asset(v.src, "/video/", /\.mp4$/i);
     videoIds.add(v.id);
     if (v.duration && !/^(?:\d+:)?\d{1,2}:[0-5]\d$/.test(v.duration)) fail(`Invalid duration: ${v.id}`);
     asset(v.thumbnail || covers[`tv-${v.category}`]?.src, "/img/", /\.(webp|png|jpe?g)$/i);
@@ -60,7 +61,7 @@ function mediaTemplates({ both, esc, sizeAttrs, asset, fail }, data, articles) {
     return cover ? image(cover.src, cover.alt, cover.alt_ne, loading) : "";
   };
   const videoCard = (v) => `<article class="media-card media-video${v.featured ? " media-video-featured" : ""}" data-media-category="${v.category}">
-    <a class="media-play" href="https://www.youtube.com/watch?v=${v.youtube}" data-youtube="${v.youtube}" data-format="${v.format}">
+    <a class="media-play" ${v.src ? `href="${esc(v.src)}"` : `href="https://www.youtube.com/watch?v=${v.youtube}" data-youtube="${v.youtube}"`} data-format="${v.format}">
       <span class="media-thumbnail">${v.thumbnail ? image(v.thumbnail) : coverImage(`tv-${v.category}`)}<span class="play-icon" aria-hidden="true">▶</span></span>
       ${title(v)} ${v.duration ? `<span class="media-duration">${esc(v.duration)}</span>` : ""}
     </a></article>`;
@@ -71,6 +72,8 @@ function mediaTemplates({ both, esc, sizeAttrs, asset, fail }, data, articles) {
     : "";
   const section = (id, titleEn, titleNe, content) => `<section class="media-section" id="${id}">${heading(titleEn, titleNe)}${content}</section>`;
 
+  const videoNotice = (videos) => videos.some(v => v.youtube)
+    ? copy("Playing a YouTube video connects to YouTube.", "युट्युब भिडियो चलाउँदा युट्युबसँग जडान हुन्छ।") : "";
   function videoDialog() {
     return `<dialog class="media-dialog video-dialog" aria-labelledby="video-dialog-title">
       <div class="media-dialog-bar"><h2 id="video-dialog-title">KSFC TV</h2><button type="button" class="media-close">${t("Close", "बन्द गर्नुहोस्")}</button></div>
@@ -82,7 +85,7 @@ function mediaTemplates({ both, esc, sizeAttrs, asset, fail }, data, articles) {
       `<figure class="media-card"><div class="media-thumbnail">${coverImage(`tv-${category}`)}</div><figcaption>${t(...names)}</figcaption></figure>`).join("");
     const tv = section("ksfc-tv", "KSFC TV", "केएसएफसी टीभी",
       controls(videos, VIDEO, t("Video category", "भिडियो वर्ग")) +
-      (videos.length ? copy("Playing a video connects to YouTube.", "भिडियो चलाउँदा युट्युबसँग जडान हुन्छ।") +
+      (videos.length ? videoNotice(videos) +
         `<div class="media-grid">${videos.map(videoCard).join("")}</div>${videoDialog()}`
         : copy("No videos are available yet.", "अहिलेसम्म कुनै भिडियो उपलब्ध छैन।") +
           (categoryCovers ? `<div class="media-grid">${categoryCovers}</div>` : "")));
@@ -152,7 +155,7 @@ function mediaTemplates({ both, esc, sizeAttrs, asset, fail }, data, articles) {
     if (!id) return "";
     const video = data.videos.find((v) => v.id === id);
     if (!video) fail(`Article uses an unregistered video: ${id}`);
-    return copy("Playing a video connects to YouTube.", "भिडियो चलाउँदा युट्युबसँग जडान हुन्छ।") + videoCard(video) + videoDialog();
+    return videoNotice([video]) + videoCard(video) + videoDialog();
   }
 
   return { index, breaking, articleVideo, coverImage, pressEnabled: data.pressEnabled === true };

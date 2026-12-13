@@ -18,9 +18,9 @@ const SRC = path.join(ROOT, "news-src", "articles");
 const PUBLIC = path.join(ROOT, "public"); // the published website (firebase.json "public")
 const SITE = "https://karnalisurkhetfc.com";
 const SHARE_IMAGE = "/img/news/share-default.jpg";
-const NEWS_JS = "news.js?v=20261210-editorial";
+const NEWS_JS = "news.js?v=20261214-ksfc-tv";
 const ARTICLE_JS = "news-article.js?v=20261210-editorial";
-const NEWS_CSS = "news.css?v=20261214-player-message";
+const NEWS_CSS = "news.css?v=20261214-ksfc-tv";
 
 const CATEGORIES = {
   club: "Club announcements",

@@ -1,16 +1,32 @@
 {
   "breaking": null,
-  "videos": [],
+  "videos": [
+    {
+      "id": "dharbendra-kunwar-coming-home",
+      "title": "Why Dharbendra Kunwar Is Coming Home to Play for Karnali",
+      "title_ne": "धर्वेन्द्र कुँवर किन कर्णालीका लागि खेल्न स्वदेश फर्किँदै छन्?",
+      "category": "signings",
+      "src": "/video/dharbendra-message-isolated-voice.mp4",
+      "thumbnail": "/img/news/dharbendra-kunwar-greeting.jpg",
+      "format": "portrait",
+      "duration": "0:40"
+    },
+    {
+      "id": "dharbendra-kunwar-welcome",
+      "title": "Karnali Surkhet FC welcomes Dharbendra Kunwar in Australia",
+      "title_ne": "अस्ट्रेलियामा कर्णाली सुर्खेत एफसीद्वारा धर्वेन्द्र कुँवरको स्वागत",
+      "category": "signings",
+      "src": "/video/dharbendra-australia.mp4",
+      "thumbnail": "/img/news/dharbendra-australia-2.jpg",
+      "format": "portrait",
+      "duration": "0:36"
+    }
+  ],
   "galleries": [
     {
       "category": "players",
       "title": "Karnali Surkhet FC owners welcome Dharbendra Kunwar in Australia",
       "title_ne": "अस्ट्रेलियामा कर्णाली सुर्खेत एफसीका सञ्चालकद्वारा धर्वेन्द्र कुँवरको स्वागत",
-      "video": {
-        "src": "/video/dharbendra-australia.mp4",
-        "caption": "Video · The owners present Kunwar with ceremonial scarves in Australia.",
-        "caption_ne": "भिडियो · अस्ट्रेलियामा सञ्चालकहरूले कुँवरलाई खादा लगाएर स्वागत गरे।"
-      },
       "photos": [
         {
           "src": "/img/news/dharbendra-australia-1.jpg",
