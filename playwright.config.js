@@ -21,7 +21,8 @@ module.exports = defineConfig({
   timeout: 60_000,
   reporter: [["list"], ["html", { outputFolder: "tests/report", open: "never" }]],
   outputDir: "tests/results",
-  use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure" },
+  // Record only retries so successful tests don't fill the disk with temporary traces.
+  use: { baseURL: `http://localhost:${PORT}`, trace: "on-first-retry" },
   webServer: { command: "node tests/server.js", port: PORT, reuseExistingServer: false, env: { PORT: String(PORT) } },
   projects: [
     { name: "desktop-chrome", use: { ...devices["Desktop Chrome"], ...desktop({ width: 1440, height: 900 }) } },

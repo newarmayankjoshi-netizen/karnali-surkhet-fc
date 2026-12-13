@@ -42,6 +42,7 @@ English first, then a line `<!-- ne -->`, then the Nepali text. Supported format
 | `tags` | Comma-separated search terms. Include English and Nepali equivalents as needed. |
 | `image_caption`, `image_caption_ne` | Verified photo caption in both languages. |
 | `image_credit`, `image_credit_ne` | Approved credit. Proper names can share the same spelling. |
+| `local_video` | MP4 under `/video/` with `image` as the poster. Use either this or `featured_video`. |
 | `featured_video` | The ID of an approved entry in `media.json`. The article displays a click-to-play video in the hero position. |
 | `author`, `author_ne` | Optional approved byline and its Nepali form. Without a byline, structured data credits the club. |
 | `seo_title`, `seo_title_ne` | Optional search titles. The headline is the default. |
@@ -58,7 +59,7 @@ Edit `media.json` and rebuild. The JSON and Markdown live outside the hosting di
 
 - **Breaking news.** Set `breaking` to `{"enabled":true,"article":"existing-article-slug"}`. Set it to `null` or set `enabled` to `false` to hide the banner.
 - **KSFC TV.** Add an entry to `videos` with `id`, the official YouTube video ID in `youtube`, `title`, `title_ne`, `category`, a local `thumbnail` under `/img/`, and `format` set to `portrait` or `landscape`. Set `featured` to `true` to promote it. Add `duration` as `m:ss` or `h:mm:ss` if verified. Categories are `signings`, `interviews`, `club`, `backstage`, `training`, `highlights` and `supporters`. YouTube is contacted only after the visitor chooses to play. Verify that each approved video permits embedding before release.
-- **Galleries.** Add a gallery with `title`, `title_ne`, `category`, and `photos`. Each photo can reference an existing article with `{"article":"article-slug"}`, or specify `src`, `alt`, `alt_ne`, `caption`, `caption_ne`, and approved `credit` and `credit_ne` where available. Categories are `players`, `training`, `events`, `matchday`, `supporters` and `community`.
+- **Galleries.** Add a gallery with `title`, `title_ne`, `category`, and `photos`. Each photo can reference an existing article with `{"article":"article-slug"}`, or specify `src`, `alt`, `alt_ne`, `caption`, `caption_ne`, and approved `credit` and `credit_ne` where available. An optional gallery `video` object takes `src` (an MP4 under `/video/`), `caption` and `caption_ne`. The first photo is the poster. Categories are `players`, `training`, `events`, `matchday`, `supporters` and `community`.
 - **Press centre.** The section and navigation link are paused. Set `pressEnabled` to `true` when the section is ready. Add approved files under `public/media/`, then add a `press` entry with `title`, `title_ne`, `file` and `type` (`release`, `brand` or `kit`). The crest download points to the existing official file at `/crest.webp`. Record rights and attribution before publishing any new materials. The accreditation section can be connected to a future approved application workflow.
 - **Preview.** Run `npm run build:news` and `npm test`. Review both languages, credits, social images, keyboard access, and local links before publishing. Follow the project’s review requirements and request approval before creating a Firebase preview channel.
 

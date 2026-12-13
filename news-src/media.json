@@ -4,6 +4,32 @@
   "galleries": [
     {
       "category": "players",
+      "title": "Karnali Surkhet FC owners welcome Dharbendra Kunwar in Australia",
+      "title_ne": "अस्ट्रेलियामा कर्णाली सुर्खेत एफसीका सञ्चालकद्वारा धर्वेन्द्र कुँवरको स्वागत",
+      "video": {
+        "src": "/video/dharbendra-australia.mp4",
+        "caption": "Video · The owners present Kunwar with ceremonial scarves in Australia.",
+        "caption_ne": "भिडियो · अस्ट्रेलियामा सञ्चालकहरूले कुँवरलाई खादा लगाएर स्वागत गरे।"
+      },
+      "photos": [
+        {
+          "src": "/img/news/dharbendra-australia-1.jpg",
+          "alt": "Dharbendra Kunwar wears a red patterned scarf as he stands between the two club owners.",
+          "alt_ne": "रातो बुट्टेदार खादा लगाएका धर्वेन्द्र कुँवर क्लबका दुई सञ्चालकको बीचमा उभिएका छन्।",
+          "caption": "The owners meet Dharbendra Kunwar in Australia and welcome him to Karnali Surkhet FC.",
+          "caption_ne": "अस्ट्रेलियामा धर्वेन्द्र कुँवरसँग भेट गर्दै सञ्चालकहरूले उनलाई कर्णाली सुर्खेत एफसीमा स्वागत गरे।"
+        },
+        {
+          "src": "/img/news/dharbendra-australia-2.jpg",
+          "alt": "Full-length portrait of Kunwar smiling between the owners beside a fenced football pitch.",
+          "alt_ne": "तारबारले घेरिएको फुटबल मैदानछेउमा दुई सञ्चालकको बीचमा मुस्कुराइरहेका कुँवरको पूर्णकदको तस्बिर।",
+          "caption": "Kunwar poses with the club owners by the pitch after the welcome.",
+          "caption_ne": "स्वागतपछि फुटबल मैदानछेउमा क्लबका सञ्चालकहरूसँग कुँवर।"
+        }
+      ]
+    },
+    {
+      "category": "players",
       "title": "Player announcements",
       "title_ne": "खेलाडी घोषणा",
       "photos": [{ "article": "welcome-home-sumit-shrestha" }]

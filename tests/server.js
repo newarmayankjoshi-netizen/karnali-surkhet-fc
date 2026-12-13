@@ -13,6 +13,7 @@ const PUBLIC = path.join(ROOT, config.public);
 const PORT = Number(process.env.PORT || 4173);
 
 const TYPES = {
+  ".mp4": "video/mp4",
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css",
   ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg",
   ".pdf": "application/pdf", ".zip": "application/zip", ".jpeg": "image/jpeg",
@@ -63,7 +64,28 @@ const server = http.createServer((req, res) => {
     res.writeHead(404, { ...headersFor("/404.html"), "Content-Type": TYPES[".html"] });
     return res.end(fs.readFileSync(path.join(PUBLIC, "404.html")));
   }
-  res.writeHead(200, { ...headersFor(urlPath), "Content-Type": TYPES[path.extname(file)] || "application/octet-stream" });
+  const ext = path.extname(file);
+  const headers = { ...headersFor(urlPath), "Content-Type": TYPES[ext] || "application/octet-stream" };
+  if (ext === ".mp4") {
+    const size = fs.statSync(file).size;
+    headers["Accept-Ranges"] = "bytes";
+    headers["Content-Length"] = size;
+    // Safari probes the first two bytes before requesting the rest of a video.
+    const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || "");
+    if (req.method === "GET" && range && (range[1] || range[2])) {
+      const start = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+      const end = range[1] && range[2] ? Math.min(size - 1, Number(range[2])) : size - 1;
+      if (start > end) {
+        res.writeHead(416, { ...headers, "Content-Length": 0, "Content-Range": "bytes */" + size });
+        return res.end();
+      }
+      headers["Content-Range"] = "bytes " + start + "-" + end + "/" + size;
+      headers["Content-Length"] = end - start + 1;
+      res.writeHead(206, headers);
+      return fs.createReadStream(file, { start, end }).pipe(res);
+    }
+  }
+  res.writeHead(200, headers);
   fs.createReadStream(file).pipe(res);
 });
 

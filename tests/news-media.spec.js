@@ -91,6 +91,43 @@ test("Load more reveals the next group and takes keyboard focus to the first new
   await expect(page.getByRole("button", { name: "Load more" })).toBeHidden();
 });
 
+test("Dharbendra Kunwar’s welcome in Australia shows the video and both photos in English and Nepali", async ({ page, request }) => {
+  const src = "/video/dharbendra-australia.mp4";
+  const probe = await request.get(src, { headers: { Range: "bytes=0-1" } });
+  expect(probe.status()).toBe(206);
+  expect(probe.headers()["content-type"]).toBe("video/mp4");
+  expect(probe.headers()["content-range"]).toMatch(/^bytes 0-1\/\d+$/);
+  expect(await probe.body()).toHaveLength(2);
+  for (const [language, name] of [["en", "Dharbendra Kunwar"], ["ne", "धर्वेन्द्र कुँवर"]]) {
+    await open(page, "news.html", language);
+    await page.locator("#galleries select").selectOption("players");
+    const album = page.locator(".gallery-group").filter({ has: page.getByRole("heading", { name }) });
+    const video = album.locator("video");
+    await expect(video).toBeVisible();
+    await expect(video).toHaveAttribute("src", src);
+    await expect(video).toHaveJSProperty("controls", true);
+    await expect(video).toHaveJSProperty("playsInline", true);
+    if (await video.evaluate((v) => v.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"'))) {
+      await video.scrollIntoViewIfNeeded();
+      await video.evaluate(async (v) => {
+        v.muted = true;
+        await v.play();
+      });
+      await expect.poll(() => video.evaluate((v) => v.currentTime)).toBeGreaterThan(0);
+      await video.evaluate((v) => v.pause());
+    }
+    await expect(album.locator(".gallery-open")).toHaveCount(2);
+    await album.locator(".gallery-open").first().click();
+    const image = page.locator(".gallery-dialog img");
+    for (const index of [1, 2]) {
+      await expect(image).toHaveAttribute("src", new RegExp(`/dharbendra-australia-${index}\\.jpg$`));
+      await image.evaluate((img) => img.decode());
+      await expect(image).toBeVisible();
+      if (index === 1) await page.keyboard.press("ArrowRight");
+    }
+  }
+});
+
 test("gallery supports filtering, keyboard next and previous, Escape and focus return", async ({ page }) => {
   await open(page, "news.html", "ne");
   const filter = page.locator("#galleries select");
@@ -187,4 +224,23 @@ test("axe checks the landing page, article and open image lightbox", async ({ pa
   await audit();
   await open(page, "news/welcome-home-sumit-shrestha.html", "ne");
   await audit();
+});
+
+test("the lead story plays Dharbendra’s message in both languages", async ({ page }) => {
+  for (const language of ["en", "ne"]) {
+    await open(page, "news.html", language);
+    await page.locator(".news-featured a").click();
+    await expect(page).toHaveURL(/dharbendra-kunwar-message-to-karnali-fans\.html/);
+    const video = page.locator(".news-figure video");
+    await expect(video).toHaveAttribute("poster", "/img/news/dharbendra-kunwar-greeting.jpg");
+    await expect(video).toHaveAttribute("src", "/video/dharbendra-message-isolated-voice.mp4");
+    await expect(video).toHaveJSProperty("controls", true);
+    await expect(video).toHaveAccessibleName(language === "en" ? /Why Dharbendra Kunwar Is Coming Home/ : /धर्वेन्द्र कुँवर किन कर्णालीका लागि/);
+    await video.scrollIntoViewIfNeeded();
+    if (await video.evaluate(v => v.canPlayType('video/mp4; codecs="avc1.64001f, mp4a.40.2"'))) {
+      await video.evaluate(async v => { v.muted = true; await v.play(); });
+      await expect.poll(() => video.evaluate(v => v.currentTime)).toBeGreaterThan(0);
+      await video.evaluate(v => v.pause());
+    }
+  }
 });

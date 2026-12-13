@@ -89,9 +89,18 @@ function mediaTemplates({ both, esc, sizeAttrs, asset, fail }, data, articles) {
     const galleries = data.galleries.map((g, i) => {
       requireText(g, ["title", "title_ne"], "Gallery");
       if (!Object.hasOwn(GALLERY, g.category) || !g.photos.length) fail(`Invalid gallery: ${g.title}`);
-      return `<section class="gallery-group" data-media-category="${g.category}"><h3>${title(g)}</h3><div class="media-grid">${g.photos.map(photo).map((p) =>
+      const photos = g.photos.map(photo);
+      const video = g.video;
+      if (video) {
+        requireText(video, ["caption", "caption_ne"], "Gallery video");
+        asset(video.src, "/video/", /\.mp4$/i);
+      }
+      const clip = video ? `<figure class="media-card">
+        <video controls playsinline preload="none" poster="${esc(photos[0].src)}" src="${esc(video.src)}" aria-labelledby="clip-${i}"></video>
+        <figcaption id="clip-${i}">${t(video.caption, video.caption_ne)}</figcaption></figure>` : "";
+      return `<section class="gallery-group" data-media-category="${g.category}"><h3>${title(g)}</h3><div class="media-grid">${photos.map((p) =>
         `<figure class="media-card"><a class="gallery-open" data-gallery="${i}" href="${esc(p.src)}">${image(p.src, p.alt, p.alt_ne)}</a>
-         <figcaption>${t(p.caption, p.caption_ne)}${p.credit ? `<small>${t(p.credit, p.credit_ne || p.credit)}</small>` : ""}</figcaption></figure>`).join("")}</div></section>`;
+         <figcaption>${t(p.caption, p.caption_ne)}${p.credit ? `<small>${t(p.credit, p.credit_ne || p.credit)}</small>` : ""}</figcaption></figure>`).join("")}${clip}</div></section>`;
     }).join("");
     const gallery = section("galleries", "Galleries", "तस्बिर सङ्ग्रह",
       controls(data.galleries, GALLERY, t("Gallery category", "तस्बिर सङ्ग्रहको वर्ग")) +

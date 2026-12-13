@@ -20,7 +20,7 @@ const SITE = "https://karnalisurkhetfc.com";
 const SHARE_IMAGE = "/img/news/share-default.jpg";
 const NEWS_JS = "news.js?v=20261210-editorial";
 const ARTICLE_JS = "news-article.js?v=20261210-editorial";
-const NEWS_CSS = "news.css?v=20261210-title-wrap";
+const NEWS_CSS = "news.css?v=20261214-player-message";
 
 const CATEGORIES = {
   club: "Club announcements",
@@ -68,6 +68,10 @@ function parseArticle(file) {
   if (meta.image) {
     asset(meta.image, "/img/", /\.(webp|png|jpe?g)$/, name);
     if (!meta.image_alt || !meta.image_alt_ne) fail(`${name}: an image needs image_alt and image_alt_ne`);
+  }
+  if (meta.local_video) {
+    asset(meta.local_video, "/video/", /\.mp4$/, name);
+    if (!meta.image || meta.featured_video) fail(`${name}: local_video requires a poster image and cannot accompany featured_video`);
   }
   if (meta.share_image) asset(meta.share_image, "/img/", /\.(png|jpe?g)$/, name);
   if (meta.featured && !["true", "false"].includes(meta.featured)) fail(`${name}: featured must be true or false`);
@@ -256,7 +260,9 @@ function articlePage(sh, a, articles, media) {
   const caption = a.image_caption ? t(a.image_caption, a.image_caption_ne || a.image_caption) : "";
   const credit = a.image_credit ? `<small>${t(a.image_credit, a.image_credit_ne || a.image_credit)}</small>` : "";
   const x = `https://x.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(a.title)}`;
-  const figure = a.image
+  const figure = a.local_video
+    ? `<figure class="news-figure"><video controls playsinline preload="none" poster="${a.image}" src="${a.local_video}" aria-labelledby="video-title"></video><figcaption id="video-title">${t(a.title, a.title_ne)}</figcaption></figure>`
+    : a.image
     ? `<figure class="news-figure"><img src="${a.image}" alt="${esc(a.image_alt)}" data-alt-ne="${esc(a.image_alt_ne)}" ${sizeAttrs(a.image)} loading="eager" fetchpriority="high" decoding="async">${caption || credit ? `<figcaption>${caption}${credit}</figcaption>` : ""}</figure>`
     : "";
   const ld = {
