@@ -10,7 +10,7 @@ for (const file of PAGES) {
         // URLs return 404, which navigation.spec.js checks.
         expect(res.status()).toBe(200);
         await expect(page.locator("main")).toBeVisible();
-        await expect(page).toHaveTitle(/Karnali Surkhet FC|कर्णाली/);
+        await expect(page).toHaveTitle(/Surkhet Karnali FC|कर्णाली/);
       });
 
       test("fits the screen (no sideways scrolling)", async ({ page }) => {

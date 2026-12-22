@@ -22,12 +22,11 @@ const COUNTRIES = new Map([
 
 const INTERESTS = new Map([
   ["unsure", "Not sure yet"],
-  ["principal", "Principal Partner"],
-  ["official", "Official Partner"],
-  ["global-founding", "Global Founding Partner"],
-  ["community", "Community Partner"],
-  ["digital", "Digital Partner"],
-  ["match-event", "Match & Event Partner"],
+  ["title-sponsor", "Title Sponsor"],
+  ["co-sponsor", "Co-Sponsor"],
+  ["premium-sponsor", "Premium Sponsor"],
+  ["official-sponsor", "Official Sponsor"],
+  ["associate-sponsor", "Associate Sponsor"],
 ]);
 
 const BUDGETS = {
@@ -108,27 +107,27 @@ function clubEmail(submission) {
 // Fixed text only: nothing the visitor typed is repeated, so the form can't be used
 // to send someone else a message through the club.
 const ACKNOWLEDGEMENT = {
-  subject: "Thank you for your partnership enquiry | Karnali Surkhet FC",
+  subject: "Thank you for your partnership enquiry | Surkhet Karnali FC",
   text: [
-    "Thank you for registering your interest in partnering with Karnali Surkhet FC.",
+    "Thank you for registering your interest in partnering with Surkhet Karnali FC.",
     "",
     "We have received your enquiry. A member of our commercial team will contact you soon to discuss partnership opportunities.",
     "",
     "If you did not submit this enquiry, you can ignore this email. We will not contact you again.",
     "",
-    "Karnali Surkhet FC",
+    "Surkhet Karnali FC",
     "The Snow Leopards",
     "https://karnalisurkhetfc.com",
     "",
     "—",
     "",
-    "कर्णाली सुर्खेत एफसीसँग साझेदारी गर्न रुचि देखाउनुभएकोमा धन्यवाद।",
+    "सुर्खेत कर्णाली एफसीसँग साझेदारी गर्न रुचि देखाउनुभएकोमा धन्यवाद।",
     "",
     "हामीले तपाईंको सोधपुछ प्राप्त गरेका छौं। साझेदारीका अवसरबारे छलफल गर्न हाम्रो व्यावसायिक टोलीले छिट्टै तपाईंलाई सम्पर्क गर्नेछ।",
     "",
     "यदि यो सोधपुछ तपाईंले पठाउनुभएको होइन भने यो इमेल बेवास्ता गर्न सक्नुहुन्छ। हामी तपाईंलाई फेरि सम्पर्क गर्ने छैनौं।",
     "",
-    "कर्णाली सुर्खेत एफसी",
+    "सुर्खेत कर्णाली एफसी",
     "स्नो लेपर्ड्स",
   ].join("\n"),
 };

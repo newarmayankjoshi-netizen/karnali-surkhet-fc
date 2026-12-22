@@ -3,20 +3,20 @@ title: Welcome Home, Dharbendra Kunwar
 title_ne: स्वागत छ, धर्वेन्द्र कुँवर
 display_heading: Welcome
 display_heading_ne: स्वागत छ
-display_subheading: Dharbendra Kunwar as City Star Signing of Karnali Surkhet FC
-display_subheading_ne: कर्णाली सुर्खेत एफसीको सिटी स्टार साइनिङका रूपमा धर्वेन्द्र कुँवर
+display_subheading: Dharbendra Kunwar as City Star Signing of Surkhet Karnali FC
+display_subheading_ne: सुर्खेत कर्णाली एफसीको सिटी स्टार साइनिङका रूपमा धर्वेन्द्र कुँवर
 slug: welcome-home-dharbendra-kunwar
 date: 2026-12-11
 date_ne: २०८३ मंसिर २५
 category: players
-summary: Jumla-born forward and Nepal U-20 captain Dharbendra Kunwar comes home to Karnali as Karnali Surkhet FC's City Star signing for the Nepal Football League.
-summary_ne: जुम्लामा जन्मिएका फरवार्ड तथा नेपाल यु-२० टोलीका कप्तान धर्वेन्द्र कुँवर नेपाल फुटबल लिगका लागि कर्णाली सुर्खेत एफसीको सिटी स्टार साइनिङका रूपमा कर्णाली फर्किएका छन्।
+summary: Jumla-born forward and Nepal U-20 captain Dharbendra Kunwar comes home to Karnali as Surkhet Karnali FC's City Star signing for the Nepal Football League.
+summary_ne: जुम्लामा जन्मिएका फरवार्ड तथा नेपाल यु-२० टोलीका कप्तान धर्वेन्द्र कुँवर नेपाल फुटबल लिगका लागि सुर्खेत कर्णाली एफसीको सिटी स्टार साइनिङका रूपमा कर्णाली फर्किएका छन्।
 image: /img/news/dharbendra-kunwar-poster.webp
-image_alt: Welcome Home poster for Dharbendra Kunwar, City Star signing of Karnali Surkhet FC, wearing the club's green kit
-image_alt_ne: क्लबको हरियो पोसाकमा धर्वेन्द्र कुँवर, कर्णाली सुर्खेत एफसीको सिटी स्टार साइनिङको स्वागत पोस्टर
+image_alt: Welcome Home poster for Dharbendra Kunwar, City Star signing of Surkhet Karnali FC, wearing the club's green kit
+image_alt_ne: क्लबको हरियो पोसाकमा धर्वेन्द्र कुँवर, सुर्खेत कर्णाली एफसीको सिटी स्टार साइनिङको स्वागत पोस्टर
 share_image: /img/news/dharbendra-kunwar-share.jpg
 ---
-Karnali Surkhet FC is proud to announce **Dharbendra Kunwar** as the club's **City Star signing** for the Nepal Football League.
+Surkhet Karnali FC is proud to announce **Dharbendra Kunwar** as the club's **City Star signing** for the Nepal Football League.
 
 A forward from Jumla and captain of Nepal's under-20 team, Dharbendra brings pace, goals and leadership to the Snow Leopards, and comes home to play for Karnali.
 
@@ -36,7 +36,7 @@ Welcome home, Dharbendra. This is your home now, and the Snow Leopards are proud
 
 <!-- ne -->
 
-कर्णाली सुर्खेत एफसी **धर्वेन्द्र कुँवर**लाई नेपाल फुटबल लिगका लागि क्लबको **सिटी स्टार साइनिङ**का रूपमा घोषणा गर्न पाउँदा गर्वित छ।
+सुर्खेत कर्णाली एफसी **धर्वेन्द्र कुँवर**लाई नेपाल फुटबल लिगका लागि क्लबको **सिटी स्टार साइनिङ**का रूपमा घोषणा गर्न पाउँदा गर्वित छ।
 
 जुम्लाका फरवार्ड तथा नेपाल यु-२० टोलीका कप्तान धर्वेन्द्रले स्नो लेपर्ड्समा गति, गोल र नेतृत्व ल्याउनेछन्, र कर्णालीका लागि खेल्न घर फर्किएका छन्।
 

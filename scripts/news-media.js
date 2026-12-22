@@ -76,14 +76,14 @@ function mediaTemplates({ both, esc, sizeAttrs, asset, fail }, data, articles) {
     ? copy("Playing a YouTube video connects to YouTube.", "युट्युब भिडियो चलाउँदा युट्युबसँग जडान हुन्छ।") : "";
   function videoDialog() {
     return `<dialog class="media-dialog video-dialog" aria-labelledby="video-dialog-title">
-      <div class="media-dialog-bar"><h2 id="video-dialog-title">KSFC TV</h2><button type="button" class="media-close">${t("Close", "बन्द गर्नुहोस्")}</button></div>
+      <div class="media-dialog-bar"><h2 id="video-dialog-title">SKFC TV</h2><button type="button" class="media-close">${t("Close", "बन्द गर्नुहोस्")}</button></div>
       <div class="video-frame"></div></dialog>`;
   }
   function index() {
     const videos = [...data.videos].sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
     const categoryCovers = Object.entries(VIDEO).filter(([category]) => covers[`tv-${category}`]).map(([category, names]) =>
       `<figure class="media-card"><div class="media-thumbnail">${coverImage(`tv-${category}`)}</div><figcaption>${t(...names)}</figcaption></figure>`).join("");
-    const tv = section("ksfc-tv", "KSFC TV", "केएसएफसी टीभी",
+    const tv = section("ksfc-tv", "SKFC TV", "एसकेएफसी टीभी",
       controls(videos, VIDEO, t("Video category", "भिडियो वर्ग")) +
       (videos.length ? videoNotice(videos) +
         `<div class="media-grid">${videos.map(videoCard).join("")}</div>${videoDialog()}`

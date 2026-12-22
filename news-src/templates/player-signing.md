@@ -2,8 +2,8 @@
 # Player signing. Copy this file to news-src/articles/YYYY-MM-DD-short-name.md,
 # replace every {{...}}, then run: npm run build:news
 # A player's photo or contact details need their written consent first.
-title: Karnali Surkhet FC Signs {{PLAYER NAME}}
-title_ne: कर्णाली सुर्खेत एफसीमा {{PLAYER NAME IN NEPALI}} अनुबन्धित
+title: Surkhet Karnali FC Signs {{PLAYER NAME}}
+title_ne: सुर्खेत कर्णाली एफसीमा {{PLAYER NAME IN NEPALI}} अनुबन्धित
 slug: {{player-name}}-signs
 date: {{YYYY-MM-DD}}
 date_ne: {{२०८३ मंसिर १७ — check on hamropatro.com}}
@@ -12,10 +12,10 @@ summary: {{PLAYER NAME}} joins The Snow Leopards ahead of the {{SEASON}} season.
 summary_ne: {{SEASON IN NEPALI}} सिजनअघि {{PLAYER NAME IN NEPALI}} स्नो लेपर्ड्समा सामेल।
 # Optional photo (needs the player's written consent):
 # image: /img/news/{{player-name}}.webp
-# image_alt: {{PLAYER NAME}} in the Karnali Surkhet FC kit
-# image_alt_ne: कर्णाली सुर्खेत एफसीको जर्सीमा {{PLAYER NAME IN NEPALI}}
+# image_alt: {{PLAYER NAME}} in the Surkhet Karnali FC kit
+# image_alt_ne: सुर्खेत कर्णाली एफसीको जर्सीमा {{PLAYER NAME IN NEPALI}}
 ---
-Karnali Surkhet FC is pleased to announce the signing of **{{PLAYER NAME}}**, a {{POSITION}} from {{HOMETOWN}}.
+Surkhet Karnali FC is pleased to announce the signing of **{{PLAYER NAME}}**, a {{POSITION}} from {{HOMETOWN}}.
 
 {{One or two paragraphs about the player: career so far, strengths, why they joined.}}
 
@@ -27,7 +27,7 @@ Welcome to the den, {{FIRST NAME}}.
 
 <!-- ne -->
 
-कर्णाली सुर्खेत एफसीले {{HOMETOWN IN NEPALI}}का {{POSITION IN NEPALI}} **{{PLAYER NAME IN NEPALI}}**सँग अनुबन्ध गरेको घोषणा गर्न पाउँदा खुसी छ।
+सुर्खेत कर्णाली एफसीले {{HOMETOWN IN NEPALI}}का {{POSITION IN NEPALI}} **{{PLAYER NAME IN NEPALI}}**सँग अनुबन्ध गरेको घोषणा गर्न पाउँदा खुसी छ।
 
 {{Nepali version of the paragraphs above.}}
 

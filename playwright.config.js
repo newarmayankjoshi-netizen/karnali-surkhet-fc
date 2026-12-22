@@ -2,7 +2,7 @@
 // See tests/README.md for what's covered and how to add tests.
 const { defineConfig, devices } = require("@playwright/test");
 
-const PORT = 4173;
+const PORT = Number(process.env.KSFC_TEST_PORT || 4173);
 const desktop = size => ({ viewport: size, timezoneId: "Asia/Kathmandu" });
 
 module.exports = defineConfig({

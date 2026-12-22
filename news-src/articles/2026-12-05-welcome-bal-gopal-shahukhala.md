@@ -1,22 +1,22 @@
 ---
-title: Welcome Bal Gopal Shahukhala to Karnali Surkhet FC
-title_ne: कर्णाली सुर्खेत एफसीमा बाल गोपाल शाहुखलालाई स्वागत
+title: Welcome Bal Gopal Shahukhala to Surkhet Karnali FC
+title_ne: सुर्खेत कर्णाली एफसीमा बाल गोपाल शाहुखलालाई स्वागत
 display_heading: Welcome
 display_heading_ne: स्वागत छ
-display_subheading: Bal Gopal Shahukhala as Head Coach of Karnali Surkhet FC
-display_subheading_ne: कर्णाली सुर्खेत एफसीका मुख्य प्रशिक्षकका रूपमा बाल गोपाल शाहुखला
+display_subheading: Bal Gopal Shahukhala as Head Coach of Surkhet Karnali FC
+display_subheading_ne: सुर्खेत कर्णाली एफसीका मुख्य प्रशिक्षकका रूपमा बाल गोपाल शाहुखला
 slug: welcome-bal-gopal-shahukhala
 date: 2026-12-05
 date_ne: २०८३ मंसिर १९
 category: coaching
-summary: Karnali Surkhet FC welcomes AFC Pro Licence holder Bal Gopal Shahukhala as the club's Head Coach.
-summary_ne: कर्णाली सुर्खेत एफसीले एएफसी प्रो लाइसेन्सधारी बाल गोपाल शाहुखलालाई क्लबको मुख्य प्रशिक्षकका रूपमा स्वागत गरेको छ।
+summary: Surkhet Karnali FC welcomes AFC Pro Licence holder Bal Gopal Shahukhala as the club's Head Coach.
+summary_ne: सुर्खेत कर्णाली एफसीले एएफसी प्रो लाइसेन्सधारी बाल गोपाल शाहुखलालाई क्लबको मुख्य प्रशिक्षकका रूपमा स्वागत गरेको छ।
 image: /img/news/bal-gopal-shahukhala-head-coach-poster.webp
-image_alt: Welcome poster for Bal Gopal Shahukhala, Head Coach of Karnali Surkhet FC
-image_alt_ne: कर्णाली सुर्खेत एफसीका मुख्य प्रशिक्षक बाल गोपाल शाहुखलाको स्वागत पोस्टर
+image_alt: Welcome poster for Bal Gopal Shahukhala, Head Coach of Surkhet Karnali FC
+image_alt_ne: सुर्खेत कर्णाली एफसीका मुख्य प्रशिक्षक बाल गोपाल शाहुखलाको स्वागत पोस्टर
 share_image: /img/news/bal-gopal-shahukhala-head-coach-share.jpg
 ---
-Karnali Surkhet FC is delighted to welcome **Bal Gopal Shahukhala** as the club's Head Coach.
+Surkhet Karnali FC is delighted to welcome **Bal Gopal Shahukhala** as the club's Head Coach.
 
 Bal Gopal holds the AFC Pro Licence, the highest coaching qualification awarded by the Asian Football Confederation. He completed the one-year AFC Pro Diploma course with Football Australia in 2026, three years after earning his AFC A Licence through the Qatar Football Association.
 
@@ -28,7 +28,7 @@ That approach matches the club's own ambition to be a competitive, professionall
 
 As Head Coach, Bal Gopal will lead the team's preparations for the Nepal Football League.
 
-Please join us in welcoming Bal Gopal to Karnali Surkhet FC.
+Please join us in welcoming Bal Gopal to Surkhet Karnali FC.
 
 **One Land. One Roar.**
 
@@ -36,7 +36,7 @@ Please join us in welcoming Bal Gopal to Karnali Surkhet FC.
 
 <!-- ne -->
 
-कर्णाली सुर्खेत एफसी **बाल गोपाल शाहुखला**लाई क्लबको मुख्य प्रशिक्षकका रूपमा स्वागत गर्न पाउँदा हर्षित छ।
+सुर्खेत कर्णाली एफसी **बाल गोपाल शाहुखला**लाई क्लबको मुख्य प्रशिक्षकका रूपमा स्वागत गर्न पाउँदा हर्षित छ।
 
 बाल गोपालसँग एसियाली फुटबल परिसंघ (एएफसी) ले प्रदान गर्ने सर्वोच्च प्रशिक्षण योग्यता, एएफसी प्रो लाइसेन्स छ। उनले सन् २०२६ मा फुटबल अस्ट्रेलियामार्फत एक वर्षे एएफसी प्रो डिप्लोमा कोर्स पूरा गरेका हुन्। त्यसको तीन वर्षअघि उनले कतार फुटबल संघमार्फत एएफसी ‘ए’ लाइसेन्स प्राप्त गरेका थिए।
 
@@ -48,7 +48,7 @@ Please join us in welcoming Bal Gopal to Karnali Surkhet FC.
 
 मुख्य प्रशिक्षकका रूपमा बाल गोपालले नेपाल फुटबल लिगका लागि टोलीको तयारीको नेतृत्व गर्नेछन्।
 
-कर्णाली सुर्खेत एफसीमा बाल गोपाललाई स्वागत गर्न हामीसँग जोडिनुहोस्।
+सुर्खेत कर्णाली एफसीमा बाल गोपाललाई स्वागत गर्न हामीसँग जोडिनुहोस्।
 
 **एउटै माटो। एउटै गर्जन।**
 

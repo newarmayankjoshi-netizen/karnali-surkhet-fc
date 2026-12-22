@@ -51,7 +51,7 @@ for (const width of [375, 390, 768, 1024, 1440, 1920]) {
           await page.screenshot({ path: path.join(ROOT, "docs/review", `news-${width}.jpg`), type: "jpeg", quality: 85, fullPage: true });
         }
       }
-      await page.locator(".news-featured a").click();
+      await page.locator('a.news-card-link[href="news/dharbendra-kunwar-message-to-karnali-fans.html"]').click();
       await expect(page.locator("h1.news-title:visible")).toBeVisible();
       expect(await overflow()).toBeLessThanOrEqual(1);
       if (language === "en" && [390, 1440].includes(width) && process.env.KSFC_REVIEW_SCREENSHOTS === "1") {
@@ -143,7 +143,7 @@ test("gallery supports filtering, keyboard next and previous, Escape and focus r
 });
 
 for (const file of ["dharbendra-australia", "dharbendra-message-isolated-voice"]) {
-  test(`KSFC TV plays ${file} under Signings and unloads it on close in both languages`, async ({ page, request }) => {
+  test(`SKFC TV plays ${file} under Signings and unloads it on close in both languages`, async ({ page, request }) => {
     const src = `/video/${file}.mp4`;
     const probe = await request.get(src, { headers: { Range: "bytes=0-1" } });
     expect(probe.status()).toBe(206);
@@ -241,10 +241,10 @@ test("axe checks the landing page, article and open image lightbox", async ({ pa
   await audit();
 });
 
-test("the lead story plays Dharbendra’s message in both languages", async ({ page }) => {
+test("Dharbendra’s news article plays his message in both languages", async ({ page }) => {
   for (const language of ["en", "ne"]) {
     await open(page, "news.html", language);
-    await page.locator(".news-featured a").click();
+    await page.locator('a.news-card-link[href="news/dharbendra-kunwar-message-to-karnali-fans.html"]').click();
     await expect(page).toHaveURL(/dharbendra-kunwar-message-to-karnali-fans\.html/);
     const video = page.locator(".news-figure video");
     await expect(video).toHaveAttribute("poster", "/img/news/dharbendra-kunwar-greeting.jpg");

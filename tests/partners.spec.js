@@ -63,16 +63,21 @@ test.describe("partner page", () => {
       await expect(cta).toHaveText(lang === "ne" ? NE.becomePartner + " →" : "Become a partner →");
       await expect(hero.locator(".partner-pillars article.card")).toHaveCount(3);
 
-      const tiers = page.locator("main #partnerships .partner-tier h3");
+      const tiers = page.locator("main #partnerships .partner-tier");
       await expect(tiers).toHaveText(lang === "ne"
-        ? ["प्रमुख साझेदार", "आधिकारिक साझेदार", "विश्वव्यापी संस्थापक साझेदार", "सामुदायिक साझेदार", "डिजिटल साझेदार", "खेल तथा कार्यक्रम साझेदार"]
-        : ["Principal Partner", "Official Partner", "Global Founding Partner", "Community Partner", "Digital Partner", "Match & Event Partner"]);
+        ? ["मुख्य प्रायोजक", "सह प्रायोजक", "प्रिमियम प्रायोजक", "आधिकारिक प्रायोजक", "सहयोगी प्रायोजक"]
+        : ["Title Sponsor", "Co-Sponsor", "Premium Sponsor", "Official Sponsor", "Associate Sponsor"]);
+      await expect(page.locator(".partner-tier-list")).not.toContainText(/NPR|रु\./);
+      await expect(tiers.locator("h3")).toHaveCount(5);
       await expect(page.locator("main #partnerships .partner-small")).toContainText(lang === "ne" ? "नेपाल फुटबल लिग" : "Nepal Football League commercial rights");
       await expect(page.locator('main #partnerships .partner-band a[href="#partner-enquiry"]')).toHaveText(lang === "ne" ? "साझेदारी प्रस्ताव माग्नुहोस्" : "Request a partnership proposal");
 
       await expect(page.locator("main #partner-enquiry #partner-enquiry-form")).toBeVisible();
+      await expect(page.locator('select[name="interest"] option')).toHaveText(lang === "ne"
+        ? ["अहिले निश्चित छैन", "मुख्य प्रायोजक", "सह प्रायोजक", "प्रिमियम प्रायोजक", "आधिकारिक प्रायोजक", "सहयोगी प्रायोजक"]
+        : ["Not sure yet", "Title Sponsor", "Co-Sponsor", "Premium Sponsor", "Official Sponsor", "Associate Sponsor"]);
       await expect(form(page)).toHaveAttribute("action", "/api/partner");
-      await expect(page).toHaveTitle(lang === "ne" ? "साझेदार बन्नुहोस् | कर्णाली सुर्खेत एफसी" : "Become a Partner | Karnali Surkhet FC");
+      await expect(page).toHaveTitle(lang === "ne" ? "साझेदार बन्नुहोस् | सुर्खेत कर्णाली एफसी" : "Become a Partner | Surkhet Karnali FC");
     });
   }
 
@@ -197,12 +202,12 @@ test.describe("sending a partnership enquiry", () => {
   test("Submit waits for the Cloudflare check, then sends exactly the form's details", async ({ page, api }) => {
     await open(page, "partners.html");
     await expect(submit(page)).toBeEnabled();
-    await fill(page, { country: "AU", interest: "digital", budget: "band2", prospectus: true });
+    await fill(page, { country: "AU", interest: "premium-sponsor", budget: "band2", prospectus: true });
     await submit(page).click();
     await expect(status(page)).toHaveAttribute("data-state", "sent");
     expect(api.partnerPosts).toEqual([{
       company: PERSON.company, name: PERSON.name, email: PERSON.email, phone: PERSON.phone,
-      country: "AU", industry: PERSON.industry, interest: "digital", budget: "band2",
+      country: "AU", industry: PERSON.industry, interest: "premium-sponsor", budget: "band2",
       objectives: PERSON.objectives, prospectus: true, consent: true, website: "", turnstileToken: "test-token",
     }]);
     expect(api.posts, "nothing goes to the contact form API").toEqual([]);
@@ -305,7 +310,7 @@ test.describe("sending a partnership enquiry", () => {
 
   test("Google Analytics gets the partnership type and market, never personal details", async ({ page, api }) => {
     await open(page, "partners.html");
-    for (const [country, interest, market] of [["NP", "principal", "nepal"], ["AU", "global-founding", "australia"], ["GB", "match-event", "international"]]) {
+    for (const [country, interest, market] of [["NP", "title-sponsor", "nepal"], ["AU", "co-sponsor", "australia"], ["GB", "associate-sponsor", "international"]]) {
       await expect(submit(page)).toBeEnabled();
       await fill(page, { country, interest, budget: "band2", prospectus: true });
       await submit(page).click();
@@ -321,7 +326,7 @@ test.describe("sending a partnership enquiry", () => {
     const ev = await events(page);
     expect(ev).toContainEqual({ name: "contact_form_error", params: { form_id: "partner-enquiry-form", error_type: "limited" } });
     const sent = JSON.stringify(ev);
-    for (const value of [...Object.values(PERSON), "sponsor", "example.com", "400 111", "band2"]) expect(sent).not.toContain(value);
+    for (const value of [...Object.values(PERSON), "example.com", "400 111", "band2"]) expect(sent).not.toContain(value);
     expect(sent).not.toMatch(/@|\d{6,}/);
   });
 });

@@ -1,20 +1,20 @@
 ---
-title: Aman Pratap Adhikary as CEO and Director of Football of Karnali Surkhet FC
-title_ne: कर्णाली सुर्खेत एफसीका प्रमुख कार्यकारी अधिकृत तथा फुटबल निर्देशकका रूपमा अमन प्रताप अधिकारी
+title: Aman Pratap Adhikary as CEO and Director of Football of Surkhet Karnali FC
+title_ne: सुर्खेत कर्णाली एफसीका प्रमुख कार्यकारी अधिकृत तथा फुटबल निर्देशकका रूपमा अमन प्रताप अधिकारी
 display_heading: Welcome
 display_heading_ne: स्वागत छ
 slug: aman-pratap-adhikary-ceo-director-of-football
 date: 2026-12-09
 date_ne: २०८३ मंसिर २३
 category: club
-summary: Former A Division footballer Aman Pratap Adhikary joins Karnali Surkhet FC as Chief Executive Officer and Director of Football.
-summary_ne: ‘ए’ डिभिजनका पूर्वखेलाडी अमन प्रताप अधिकारी कर्णाली सुर्खेत एफसीको प्रमुख कार्यकारी अधिकृत तथा फुटबल निर्देशकका रूपमा क्लबमा आबद्ध भएका छन्।
+summary: Former A Division footballer Aman Pratap Adhikary joins Surkhet Karnali FC as Chief Executive Officer and Director of Football.
+summary_ne: ‘ए’ डिभिजनका पूर्वखेलाडी अमन प्रताप अधिकारी सुर्खेत कर्णाली एफसीको प्रमुख कार्यकारी अधिकृत तथा फुटबल निर्देशकका रूपमा क्लबमा आबद्ध भएका छन्।
 image: /img/news/aman-pratap-adhikary-poster.webp
-image_alt: Karnali Surkhet FC welcome poster for Aman Pratap Adhikary, CEO and Director of Football
-image_alt_ne: कर्णाली सुर्खेत एफसीका प्रमुख कार्यकारी अधिकृत तथा फुटबल निर्देशक अमन प्रताप अधिकारीको स्वागत पोस्टर
+image_alt: Surkhet Karnali FC welcome poster for Aman Pratap Adhikary, CEO and Director of Football
+image_alt_ne: सुर्खेत कर्णाली एफसीका प्रमुख कार्यकारी अधिकृत तथा फुटबल निर्देशक अमन प्रताप अधिकारीको स्वागत पोस्टर
 share_image: /img/news/aman-pratap-adhikary-share.jpg
 ---
-Karnali Surkhet FC is pleased to announce the appointment of **Aman Pratap Adhikary** as the club's **Chief Executive Officer and Director of Football**.
+Surkhet Karnali FC is pleased to announce the appointment of **Aman Pratap Adhikary** as the club's **Chief Executive Officer and Director of Football**.
 
 Aman has spent his life in Nepali football: as a player, as a voice of the game and as a leader of large professional teams. He brings that experience to the Snow Leopards as the club prepares for the first season of the Nepal Football League.
 
@@ -42,7 +42,7 @@ As Chief Executive Officer and Director of Football, Aman will lead the club's o
 | Television productions | Himalaya Roadies, Ko Banchha Crorepati, The Poet Idol and Kripa Unplugged |
 | Public speaking | TEDx speaker |
 
-Welcome to Karnali Surkhet FC, Aman.
+Welcome to Surkhet Karnali FC, Aman.
 
 **One Land. One Roar.**
 
@@ -50,7 +50,7 @@ Welcome to Karnali Surkhet FC, Aman.
 
 <!-- ne -->
 
-कर्णाली सुर्खेत एफसी **अमन प्रताप अधिकारी**लाई क्लबको **प्रमुख कार्यकारी अधिकृत तथा फुटबल निर्देशक**का रूपमा नियुक्त गरेको घोषणा गर्न पाउँदा हर्षित छ।
+सुर्खेत कर्णाली एफसी **अमन प्रताप अधिकारी**लाई क्लबको **प्रमुख कार्यकारी अधिकृत तथा फुटबल निर्देशक**का रूपमा नियुक्त गरेको घोषणा गर्न पाउँदा हर्षित छ।
 
 अमनले आफ्नो जीवन नेपाली फुटबलमै बिताएका छन्: खेलाडीका रूपमा, खेलको आवाजका रूपमा र ठूला व्यावसायिक टोलीका नेतृत्वकर्ताका रूपमा। नेपाल फुटबल लिगको पहिलो सिजनको तयारी गरिरहेको क्लबमा उनले यही अनुभव ल्याउनेछन्।
 
@@ -78,7 +78,7 @@ Welcome to Karnali Surkhet FC, Aman.
 | टेलिभिजन कार्यक्रम | हिमालय रोडिज, को बन्छ करोडपति, द पोइट आइडल र कृपा अनप्लग्ड |
 | सार्वजनिक वक्तृत्व | टेडएक्स वक्ता |
 
-कर्णाली सुर्खेत एफसीमा स्वागत छ, अमन।
+सुर्खेत कर्णाली एफसीमा स्वागत छ, अमन।
 
 **एउटै माटो। एउटै गर्जन।**
 

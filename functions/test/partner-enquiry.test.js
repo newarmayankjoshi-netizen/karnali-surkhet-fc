@@ -15,7 +15,7 @@ const valid = {
   phone: "+61 400 111 222",
   country: "AU",
   industry: "Test Industry",
-  interest: "digital",
+  interest: "premium-sponsor",
   budget: "band2",
   objectives: "Reach supporters in Sydney.\r\nTest objectives line two.",
   prospectus: true,
@@ -40,7 +40,7 @@ test("a complete partner enquiry is accepted and cleaned up", () => {
   const s = partner.readPartnerSubmission(valid);
   assert.deepEqual(s, {
     company: valid.company, name: valid.name, email: valid.email, phone: valid.phone,
-    country: "AU", industry: valid.industry, interest: "digital", budget: "band2", currency: "AUD",
+    country: "AU", industry: valid.industry, interest: "premium-sponsor", budget: "band2", currency: "AUD",
     objectives: "Reach supporters in Sydney.\nTest objectives line two.", prospectus: true,
   });
   // Optional fields can be left out; budget defaults to "to be discussed".
@@ -58,7 +58,7 @@ test("each country gets the right budget currency, and only that currency's band
   assert.equal(partner.currencyFor("AU"), "AUD");
   for (const code of ["GB", "US", "CA", "NZ", "JP", "KR", "QA", "AE", "SA", "KW", "MY", "HK", "IN", "OTHER"]) assert.equal(partner.currencyFor(code), "USD", code);
   assert.deepEqual([...partner.COUNTRIES.keys()], ["NP", "AU", "GB", "US", "CA", "NZ", "JP", "KR", "QA", "AE", "SA", "KW", "MY", "HK", "IN", "OTHER"]);
-  assert.deepEqual([...partner.INTERESTS.keys()], ["unsure", "principal", "official", "global-founding", "community", "digital", "match-event"]);
+  assert.deepEqual([...partner.INTERESTS.keys()], ["unsure", "title-sponsor", "co-sponsor", "premium-sponsor", "official-sponsor", "associate-sponsor"]);
   for (const country of ["NP", "AU", "US"]) for (const budget of ["tbd", "band1", "band2", "band3", "band4"]) {
     assert.ok(partner.readPartnerSubmission({ ...valid, country, budget }), `${country} ${budget}`);
   }
@@ -93,7 +93,7 @@ test("the club email lists every detail; the acknowledgement is fixed bilingual 
   const email = partner.clubEmail(partner.readPartnerSubmission(valid));
   assert.equal(email.subject, "[Partnership enquiry] Test Trading Pvt Ltd");
   for (const line of ["Company / organisation: Test Trading Pvt Ltd", "Contact person: Test Sponsor", "Email: sponsor@example.test",
-    "Contact number: +61 400 111 222", "Country: Australia", "Industry: Test Industry", "Partnership interest: Digital Partner",
+    "Contact number: +61 400 111 222", "Country: Australia", "Industry: Test Industry", "Partnership interest: Premium Sponsor",
     "Indicative budget: AUD 5,000–10,000", "Prospectus requested: Yes", "Agreed to be contacted: Yes"]) {
     assert.ok(email.text.split("\n").includes(line), line);
   }
@@ -254,7 +254,7 @@ test("partner handler: sends the club email and the acknowledgement, refuses bad
   assert.equal(club.to, "admin@karnalisurkhetfc.com");
   assert.deepEqual(club.replyTo, { address: valid.email });
   assert.equal(club.bcc, undefined);
-  assert.deepEqual(club.from, { name: "Karnali Surkhet FC website", address: "sender@example.test" });
+  assert.deepEqual(club.from, { name: "Surkhet Karnali FC website", address: "sender@example.test" });
   assert.deepEqual({ subject: club.subject, text: club.text }, partner.clubEmail(partner.readPartnerSubmission(valid)));
   assert.equal(ack.to, valid.email);
   assert.deepEqual(ack.replyTo, { address: "admin@karnalisurkhetfc.com" });

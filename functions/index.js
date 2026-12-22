@@ -152,7 +152,7 @@ exports.sendContactMessage = onRequest({
       text: ["Name: " + submission.name, "Email: " + submission.email, "Enquiry type: " + ENQUIRY_TYPES.get(submission.type), "", submission.message].join("\n"),
     };
     const result = await smtp.sendMail({
-      from: { name: "Karnali Surkhet FC website", address: from },
+      from: { name: "Surkhet Karnali FC website", address: from },
       to: RECIPIENT,
       replyTo: { address: submission.email },
       subject: email.subject,
@@ -170,7 +170,7 @@ exports.sendContactMessage = onRequest({
   try {
     if (!await reserveAcknowledgement(getFirestore())) return res.status(200).json({ sent: true, acknowledged: false });
     const result = await smtp.sendMail({
-      from: { name: "Karnali Surkhet FC", address: from },
+      from: { name: "Surkhet Karnali FC", address: from },
       to: submission.email,
       replyTo: { address: RECIPIENT },
       subject: ACKNOWLEDGEMENT.subject,

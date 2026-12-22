@@ -169,7 +169,7 @@ test.describe("structured data", () => {
     const data = JSON.parse(blocks[0]);
     expect(data["@context"]).toBe("https://schema.org");
     expect(data["@type"]).toBe("SportsTeam");
-    expect(data.name).toBe("Karnali Surkhet FC");
+    expect(data.name).toBe("Surkhet Karnali FC");
     expect(data.url).toBe("https://karnalisurkhetfc.com/");
     expect(data.sameAs).toEqual(SOCIAL.map(s => s.url));
     // The logo it names must actually exist.

@@ -8,13 +8,13 @@ slug: {{name}}-appointed-{{role}}
 date: {{YYYY-MM-DD}}
 date_ne: {{२०८३ मंसिर १७ — check on hamropatro.com}}
 category: coaching
-summary: Karnali Surkhet FC appoints {{NAME}} as {{ROLE}}.
-summary_ne: कर्णाली सुर्खेत एफसीले {{NAME IN NEPALI}}लाई {{ROLE IN NEPALI}}मा नियुक्त गरेको छ।
+summary: Surkhet Karnali FC appoints {{NAME}} as {{ROLE}}.
+summary_ne: सुर्खेत कर्णाली एफसीले {{NAME IN NEPALI}}लाई {{ROLE IN NEPALI}}मा नियुक्त गरेको छ।
 # image: /img/news/{{name}}.webp
-# image_alt: {{NAME}}, {{ROLE}} of Karnali Surkhet FC
-# image_alt_ne: कर्णाली सुर्खेत एफसीका {{ROLE IN NEPALI}} {{NAME IN NEPALI}}
+# image_alt: {{NAME}}, {{ROLE}} of Surkhet Karnali FC
+# image_alt_ne: सुर्खेत कर्णाली एफसीका {{ROLE IN NEPALI}} {{NAME IN NEPALI}}
 ---
-Karnali Surkhet FC has appointed **{{NAME}}** as {{ROLE}}.
+Surkhet Karnali FC has appointed **{{NAME}}** as {{ROLE}}.
 
 {{Experience, qualifications and previous clubs.}}
 
@@ -24,7 +24,7 @@ Karnali Surkhet FC has appointed **{{NAME}}** as {{ROLE}}.
 
 <!-- ne -->
 
-कर्णाली सुर्खेत एफसीले **{{NAME IN NEPALI}}**लाई {{ROLE IN NEPALI}}मा नियुक्त गरेको छ।
+सुर्खेत कर्णाली एफसीले **{{NAME IN NEPALI}}**लाई {{ROLE IN NEPALI}}मा नियुक्त गरेको छ।
 
 {{Nepali version of the paragraphs above.}}
 

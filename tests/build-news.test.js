@@ -149,7 +149,7 @@ describe("a valid article", () => {
     const dir = tempSite({ "a.md": article({ title: 'Fish & "Chips"', summary: "Less > more" }, "Tom & Jerry's 5 > 3.\n<!-- ne -->\nनेपाली") });
     assert.strictEqual(run(dir).status, 0);
     const html = read(dir, "news/test-article.html");
-    assert.match(html, /<title>Fish &amp; &quot;Chips&quot; \| Karnali Surkhet FC<\/title>/);
+    assert.match(html, /<title>Fish &amp; &quot;Chips&quot; \| Surkhet Karnali FC<\/title>/);
     assert.match(html, /<p>Tom &amp; Jerry's 5 &gt; 3\.<\/p>/);
     const ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
     assert.strictEqual(ld.headline, 'Fish & "Chips"');
@@ -331,7 +331,7 @@ describe("image sizes (imageSize)", () => {
     const out = (f) => path.join(dir, f);
     const ok = (cmd, args) => assert.strictEqual(spawnSync(cmd, args, { encoding: "utf8" }).status, 0, `${cmd} ${args.join(" ")}`);
     ok("cwebp", ["-quiet", "-lossless", "-resize", "301", "157", path.join(PUBLIC, "favicon.png"), "-o", out("lossless.webp")]);
-    ok("cwebp", ["-quiet", "-q", "50", "-resize", "301", "157", path.join(PUBLIC, "favicon.png"), "-o", out("lossy.webp")]);
+    ok("cwebp", ["-quiet", "-q", "50", "-noalpha", "-resize", "301", "157", path.join(PUBLIC, "favicon.png"), "-o", out("lossy.webp")]);
     fs.writeFileSync(out("exif.bin"), "Exif\0\0test");
     ok("webpmux", ["-set", "exif", out("exif.bin"), out("lossy.webp"), "-o", out("extended.webp")]);
     const kinds = { "lossless.webp": "VP8L", "lossy.webp": "VP8 ", "extended.webp": "VP8X" };

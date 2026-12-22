@@ -30,7 +30,7 @@ test.describe("legal pages", () => {
   test("privacy notice covers what privacy laws require", async ({ page }) => {
     await open(page, "privacy.html");
     const text = await page.locator("main").innerText();
-    for (const required of [/run by Karnali Surkhet FC/i, /Legal basis/i, /Who receives your information/i, /United States/i, /two years/i, /Your rights/i, /30 days/i, /data protection authority/i, /under 16/i, /Last updated: \d{1,2} \w+ \d{4}/, /European Union.*asked before analytics cookies/i]) {
+    for (const required of [/run by Surkhet Karnali FC/i, /Legal basis/i, /Who receives your information/i, /United States/i, /two years/i, /Your rights/i, /30 days/i, /data protection authority/i, /under 16/i, /Last updated: \d{1,2} \w+ \d{4}/, /European Union.*asked before analytics cookies/i]) {
       expect(text, `privacy notice should mention ${required}`).toMatch(required);
     }
   });
@@ -104,7 +104,7 @@ test.describe("legal pages", () => {
     const nepaliDigits = s => s.replace(/\d/g, d => "०१२३४५६७८९"[d]);
     await open(page, "privacy.html", "ne");
     await expect(page.locator("main")).toContainText(new RegExp(`अन्तिम अद्यावधिक: ${nepaliDigits(day)} \\S+ ${nepaliDigits(year)}।`));
-    // The latest change (KSFC TV, 10 Dec 2026), in both languages.
+    // The latest change (SKFC TV, 10 Dec 2026), in both languages.
     await expect(page.locator("main")).toContainText("अन्तिम अद्यावधिक: १० डिसेम्बर २०२६।");
     await open(page, "privacy.html");
     await expect(page.locator("main")).toContainText("Last updated: 10 December 2026.");
@@ -113,7 +113,7 @@ test.describe("legal pages", () => {
   test("terms name the operator and governing law", async ({ page }) => {
     await open(page, "terms.html");
     const text = await page.locator("main").innerText();
-    expect(text).toMatch(/operated by Karnali Surkhet FC/i);
+    expect(text).toMatch(/operated by Surkhet Karnali FC/i);
     expect(text).toMatch(/governed by the laws of Nepal/i);
     expect(text).toMatch(/Last updated: \d{1,2} \w+ \d{4}/);
   });

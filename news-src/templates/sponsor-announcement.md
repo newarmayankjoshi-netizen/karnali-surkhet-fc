@@ -2,19 +2,19 @@
 # Sponsor or partner announcement. Copy this file to news-src/articles/YYYY-MM-DD-short-name.md,
 # replace every {{...}}, then run: npm run build:news
 # Use a partner's logo only with their written permission.
-title: {{PARTNER}} Becomes {{PARTNERSHIP TYPE}} of Karnali Surkhet FC
-title_ne: {{PARTNER IN NEPALI}} कर्णाली सुर्खेत एफसीको {{PARTNERSHIP TYPE IN NEPALI}}
+title: {{PARTNER}} Becomes {{PARTNERSHIP TYPE}} of Surkhet Karnali FC
+title_ne: {{PARTNER IN NEPALI}} सुर्खेत कर्णाली एफसीको {{PARTNERSHIP TYPE IN NEPALI}}
 slug: {{partner}}-partnership
 date: {{YYYY-MM-DD}}
 date_ne: {{२०८३ मंसिर १७ — check on hamropatro.com}}
 category: partners
-summary: Karnali Surkhet FC welcomes {{PARTNER}} as {{PARTNERSHIP TYPE}}.
-summary_ne: कर्णाली सुर्खेत एफसीले {{PARTNER IN NEPALI}}लाई {{PARTNERSHIP TYPE IN NEPALI}}का रूपमा स्वागत गरेको छ।
+summary: Surkhet Karnali FC welcomes {{PARTNER}} as {{PARTNERSHIP TYPE}}.
+summary_ne: सुर्खेत कर्णाली एफसीले {{PARTNER IN NEPALI}}लाई {{PARTNERSHIP TYPE IN NEPALI}}का रूपमा स्वागत गरेको छ।
 # image: /img/news/{{partner}}.webp
 # image_alt: {{PARTNER}} logo
 # image_alt_ne: {{PARTNER IN NEPALI}}को लोगो
 ---
-Karnali Surkhet FC is proud to welcome **{{PARTNER}}** as {{PARTNERSHIP TYPE}}.
+Surkhet Karnali FC is proud to welcome **{{PARTNER}}** as {{PARTNERSHIP TYPE}}.
 
 {{What the partner does and what the partnership includes.}}
 
@@ -26,7 +26,7 @@ Businesses interested in partnering with the club can get in touch through our c
 
 <!-- ne -->
 
-कर्णाली सुर्खेत एफसीले **{{PARTNER IN NEPALI}}**लाई {{PARTNERSHIP TYPE IN NEPALI}}का रूपमा स्वागत गर्न पाउँदा गौरवान्वित छ।
+सुर्खेत कर्णाली एफसीले **{{PARTNER IN NEPALI}}**लाई {{PARTNERSHIP TYPE IN NEPALI}}का रूपमा स्वागत गर्न पाउँदा गौरवान्वित छ।
 
 {{Nepali version of the paragraphs above.}}
 

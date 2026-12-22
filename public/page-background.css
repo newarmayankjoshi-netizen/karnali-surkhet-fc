@@ -1,0 +1,124 @@
+/* Match the lavender used on the Owners page. */
+main {
+  --page-surface: #eae8ff;
+  --cream: #0f142b;
+  --muted: #505569;
+  --lavender: #620ace;
+  --gold: #694b16;
+  --line: #31296b35;
+  background: var(--page-surface);
+  color: var(--cream);
+}
+
+/* Interior section backgrounds override legacy page-specific gradients. */
+main > :is(section, article),
+.page-club #club,
+.page-history #history,
+.page-matches #matches,
+.page-members #members,
+.page-contact #contact,
+.page-academy #academy,
+.page-partners #partners,
+.page-news #news {
+  background: var(--page-surface) !important;
+}
+
+main :is(.hero p, .home-partner-inner p, .partner-lead, .partner-intro,
+  .partner-small, .kv-lead, .kv-roman, .kv-promise-text, .news-body) {
+  color: var(--muted);
+}
+
+main :is(.hero h1 span, .title em, .news-back a, .news-related a, .news-neighbours a) {
+  color: var(--lavender);
+}
+
+main .hero h1 span {
+  background: none;
+}
+
+main :is(.btn, .ticker, .chant, .academy-lead, .contact-submit) {
+  background-color: #c39aff;
+  color: #0f142b;
+}
+
+main .btn.alt {
+  background-color: transparent;
+  color: inherit;
+  border-color: currentColor;
+}
+
+main :is(.kv-vm-photo, .media-dialog,
+  .news-figure, .news-body blockquote, .news-table thead, .hero-meta div,
+  .product-caption) {
+  --cream: #faf9ff;
+  --muted: #b6bfdf;
+  --lavender: #c39aff;
+  --gold: #ffc369;
+  --line: #ffffff30;
+  color: var(--cream);
+}
+
+main :is(.partner-check, .news-body strong, .media-section .media-card p) {
+  color: var(--cream);
+}
+
+main :is(.news-filter, .share-link) {
+  border-color: var(--line);
+}
+
+main .news-filter[aria-pressed="true"],
+main :is(.news-search input, .media-category select, .news-pagination button) {
+  color: #faf9ff;
+}
+
+main .news-masthead-cover { display: none; }
+main .kv-promise { --kv-gold: #694b16; }
+
+/* Use matching surfaces for text cards and forms across interior pages. */
+main :is(.card, .countdown, .contact-form-card, .partner-band,
+  .kv-value, .news-card, .media-card, .press-resource, .perk) {
+  --cream: #0f142b;
+  --muted: #505569;
+  --lavender: #620ace;
+  --gold: #694b16;
+  --line: #31296b35;
+  background: linear-gradient(145deg, #faf8ff, #e6dfff);
+  border-color: var(--line);
+  color: var(--cream);
+}
+
+:is(.page-contact, .page-partners) main .contact-field :is(input, select, textarea) {
+  background-color: #fbfaff;
+  border-color: #8475ab;
+  color: var(--cream);
+  color-scheme: light;
+}
+
+:is(.page-contact, .page-partners) main
+  :is(.contact-form-note, .contact-form-status, .partner-pillars p) {
+  color: var(--muted);
+}
+
+:is(.page-contact, .page-partners) main .contact-form-status:is([data-state="error"], [data-state="limited"]) {
+  color: #922448;
+}
+
+main .kv-value:hover {
+  background: #ded5fa;
+}
+
+main :is(.kv-value p, .kv-pillar p) {
+  color: var(--muted);
+}
+
+main .kv-value {
+  --kv-gold: var(--lavender);
+}
+
+main .kv-value:hover .kv-icon svg {
+  stroke: #faf9ff;
+}
+
+main .media-duration {
+  color: var(--gold);
+}

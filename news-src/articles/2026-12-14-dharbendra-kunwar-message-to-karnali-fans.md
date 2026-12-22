@@ -5,8 +5,8 @@ slug: dharbendra-kunwar-message-to-karnali-fans
 date: 2026-12-14
 date_ne: २०८३ मंसिर २८
 category: players
-summary: In a video message from Australia, the Jumla forward greets Karnali fans as he prepares to return to Nepali football with Karnali Surkhet FC.
-summary_ne: कर्णाली सुर्खेत एफसीबाट नेपाली फुटबलमा फर्कने तयारीमा रहेका जुम्लाका फरवार्ड धर्वेन्द्र कुँवरले अस्ट्रेलियाबाट कर्णालीका समर्थकलाई भिडियो सन्देश पठाएका छन्।
+summary: In a video message from Australia, the Jumla forward greets Karnali fans as he prepares to return to Nepali football with Surkhet Karnali FC.
+summary_ne: सुर्खेत कर्णाली एफसीबाट नेपाली फुटबलमा फर्कने तयारीमा रहेका जुम्लाका फरवार्ड धर्वेन्द्र कुँवरले अस्ट्रेलियाबाट कर्णालीका समर्थकलाई भिडियो सन्देश पठाएका छन्।
 image: /img/news/dharbendra-kunwar-greeting.jpg
 image_alt: Dharbendra Kunwar greets fans with his palms together on a football pitch.
 image_alt_ne: फुटबल मैदानमा हात जोडेर समर्थकलाई नमस्कार गर्दै धर्वेन्द्र कुँवर।
@@ -16,7 +16,7 @@ In Sarmi, a village in Jumla, **Dharbendra Kunwar** learned to play football wit
 
 Around September 2026, Kunwar moved to Australia. Three months later, an offer from home gave him a reason to return to Nepali football.
 
-As **Karnali Surkhet FC’s City Star signing**, Kunwar will represent his own province in the Nepal Football League. What drew him home was the chance to play for the people of Karnali who have stood by him.
+As **Surkhet Karnali FC’s City Star signing**, Kunwar will represent his own province in the Nepal Football League. What drew him home was the chance to play for the people of Karnali who have stood by him.
 
 The club’s owners met Kunwar in Australia and welcomed him with ceremonial scarves.
 
@@ -26,6 +26,6 @@ The club’s owners met Kunwar in Australia and welcomed him with ceremonial sca
 
 सन् २०२६ को सेप्टेम्बरतिर धर्वेन्द्र अस्ट्रेलिया गए। करिब तीन महिनापछि आफ्नै प्रदेशको क्लबबाट आएको प्रस्तावले उनलाई नेपाली फुटबलमा फर्कने अवसर दियो।
 
-**कर्णाली सुर्खेत एफसीका सिटी स्टार** धर्वेन्द्र अब नेपाल फुटबल लिगमा आफ्नै प्रदेशको प्रतिनिधित्व गर्नेछन्। सधैँ आफूलाई साथ दिँदै आएका कर्णालीवासीका लागि खेल्ने चाहनाले उनलाई स्वदेश फर्कन प्रेरित गर्‍यो।
+**सुर्खेत कर्णाली एफसीका सिटी स्टार** धर्वेन्द्र अब नेपाल फुटबल लिगमा आफ्नै प्रदेशको प्रतिनिधित्व गर्नेछन्। सधैँ आफूलाई साथ दिँदै आएका कर्णालीवासीका लागि खेल्ने चाहनाले उनलाई स्वदेश फर्कन प्रेरित गर्‍यो।
 
 अस्ट्रेलियामा क्लबका सञ्चालकहरूले धर्वेन्द्रलाई खादा लगाएर स्वागत गरे।

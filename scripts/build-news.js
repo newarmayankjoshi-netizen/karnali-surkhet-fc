@@ -20,7 +20,7 @@ const SITE = "https://karnalisurkhetfc.com";
 const SHARE_IMAGE = "/img/news/share-default.jpg";
 const NEWS_JS = "news.js?v=20261214-ksfc-tv";
 const ARTICLE_JS = "news-article.js?v=20261210-editorial";
-const NEWS_CSS = "news.css?v=20261214-ksfc-tv";
+const NEWS_CSS = "news.css?v=20261222-poster-gallery";
 
 const CATEGORIES = {
   club: "Club announcements",
@@ -102,7 +102,7 @@ function readArticles() {
 }
 
 // A small Markdown subset: paragraphs, ## headings, - lists, **bold**, *italic*,
-// pipe tables, and a line ending in two spaces for a line break. Raw HTML is not allowed.
+// pipe tables, image blocks, and two trailing spaces for a line break. Raw HTML is not allowed.
 function markdown(src, name, level = 2) {
   if (/<[a-z/!]/i.test(src)) fail(`${name}: HTML tags are not allowed in the article text`);
   const inline = (s) => esc(s)
@@ -111,7 +111,17 @@ function markdown(src, name, level = 2) {
   const out = [];
   for (const block of src.trim().split(/\n\s*\n/)) {
     const lines = block.split("\n");
-    if (/^##\s/.test(block)) out.push(`<h${level}>${inline(block.replace(/^##\s+/, "").trim())}</h${level}>`);
+    if (lines.every((line) => line.startsWith("!["))) {
+      const images = lines.map((line) => {
+        const match = line.match(/^!\[([^\]]+)\]\(([^)]+)\)$/);
+        if (!match || !match[1].trim()) fail(`${name}: article images need alt text and a local path`);
+        const [, alt, src] = match;
+        asset(src, "/img/", /\.(webp|png|jpe?g)$/, name);
+        return `<img src="${src}" alt="${esc(alt)}" ${sizeAttrs(src)} loading="lazy" decoding="async">`;
+      });
+      out.push(`<div class="news-posters">${images.join("")}</div>`);
+    }
+    else if (/^##\s/.test(block)) out.push(`<h${level}>${inline(block.replace(/^##\s+/, "").trim())}</h${level}>`);
     else if (lines.length >= 3 && lines.every((line) => /^\|.+\|$/.test(line)) && /^\|(?:\s*-{3,}\s*\|)+$/.test(lines[1])) {
       const [headers, separator, ...rows] = lines.map((line) => line.slice(1, -1).split("|").map((cell) => cell.trim()));
       if ([separator, ...rows].some((row) => row.length !== headers.length)) fail(`${name}: table rows must have the same number of columns`);
@@ -184,7 +194,7 @@ function page({ sh, title, titleNe, description, descriptionNe, url, type, image
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(description)}">`,
     `<meta name="ksfc-title-ne" content="${esc(titleNe)}"><meta name="ksfc-description-ne" content="${esc(descriptionNe)}">`,
-    `<meta property="og:type" content="${type}"><meta property="og:site_name" content="Karnali Surkhet FC"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">`,
+    `<meta property="og:type" content="${type}"><meta property="og:site_name" content="Surkhet Karnali FC"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">`,
     `<meta property="og:locale" content="en_GB"><meta property="og:locale:alternate" content="ne_NP">`,
     `<meta property="og:image" content="${SITE}${image}"><meta property="og:image:alt" content="${esc(imageAlt)}"><meta name="twitter:card" content="summary_large_image">`,
     `  <link rel="canonical" href="${url}">`,
@@ -193,7 +203,7 @@ function page({ sh, title, titleNe, description, descriptionNe, url, type, image
     `<link rel="stylesheet" href="${NEWS_CSS}">`,
     sh.icon,
   ].filter(Boolean).join("\n");
-  let html = `${sh.start}${meta}\n${sh.style}\n</head><body class="page-news">\n${sh.header}<main id="top">\n${main}\n</main>${sh.footer}${scripts}\n</body></html>\n`;
+  let html = `${sh.start}${meta}\n${sh.style}\n<link rel="stylesheet" href="/page-background.css?v=20261222-interior">\n</head><body class="page-news">\n${sh.header}<main id="top">\n${main}\n</main>${sh.footer}${scripts}\n</body></html>\n`;
   if (root) html = rootPaths(html);
   return html;
 }
@@ -227,7 +237,7 @@ function indexPage(sh, articles, media) {
     <h1>${t("News & Media Centre", "समाचार तथा मिडिया केन्द्र")}</h1>
     <nav class="media-nav" aria-label="News and media">
       <a href="#latest">${t("Latest news", "ताजा समाचार")}</a>
-      <a href="#ksfc-tv">${t("KSFC TV", "केएसएफसी टीभी")}</a>
+      <a href="#ksfc-tv">${t("SKFC TV", "एसकेएफसी टीभी")}</a>
       <a href="#galleries">${t("Galleries", "तस्बिर सङ्ग्रह")}</a>${media.pressEnabled ? `
       <a href="#press">${t("Press centre", "प्रेस केन्द्र")}</a>` : ""}
     </nav></div></header><div class="wrap news-content">
@@ -242,10 +252,10 @@ function indexPage(sh, articles, media) {
   const scripts = sh.scripts.replace(/(<script src="lang\.js)/, `<script src="${NEWS_JS}"></script>\n$1`);
   return page({
     sh, main, scripts, root: false, type: "website",
-    title: "News | Karnali Surkhet FC", titleNe: "समाचार | कर्णाली सुर्खेत एफसी",
-    description: "Latest news, announcements and signings from Karnali Surkhet FC, The Snow Leopards.",
-    descriptionNe: "स्नो लेपर्ड्स, कर्णाली सुर्खेत एफसीका ताजा समाचार, घोषणा र खेलाडी अनुबन्ध।",
-    url: `${SITE}/news.html`, image: SHARE_IMAGE, imageAlt: "Karnali Surkhet FC snow leopard crest",
+    title: "News | Surkhet Karnali FC", titleNe: "समाचार | सुर्खेत कर्णाली एफसी",
+    description: "Latest news, announcements and signings from Surkhet Karnali FC, The Snow Leopards.",
+    descriptionNe: "स्नो लेपर्ड्स, सुर्खेत कर्णाली एफसीका ताजा समाचार, घोषणा र खेलाडी अनुबन्ध।",
+    url: `${SITE}/news.html`, image: SHARE_IMAGE, imageAlt: "Surkhet Karnali FC snow leopard crest",
   });
 }
 
@@ -274,8 +284,8 @@ function articlePage(sh, a, articles, media) {
     image: [`${SITE}${shareImage}`],
     mainEntityOfPage: url,
     inLanguage: ["en", "ne"],
-    author: a.author ? { "@type": "Person", name: a.author } : { "@type": "Organization", name: "Karnali Surkhet FC", url: `${SITE}/` },
-    publisher: { "@type": "Organization", name: "Karnali Surkhet FC", logo: { "@type": "ImageObject", url: `${SITE}/crest.webp` } },
+    author: a.author ? { "@type": "Person", name: a.author } : { "@type": "Organization", name: "Surkhet Karnali FC", url: `${SITE}/` },
+    publisher: { "@type": "Organization", name: "Surkhet Karnali FC", logo: { "@type": "ImageObject", url: `${SITE}/crest.webp` } },
   };
   const index = articles.indexOf(a);
   const related = a.related.length ? [...new Set(a.related)].map((slug) => articles.find((item) => item.slug === slug))
@@ -309,9 +319,9 @@ function articlePage(sh, a, articles, media) {
   return page({
     sh, main, scripts: sh.scripts + `\n<script src="${ARTICLE_JS}"></script>` +
       (a.featured_video ? `\n<script src="${NEWS_JS}"></script>` : ""), root: true, type: "article",
-    title: `${a.seo_title || a.title} | Karnali Surkhet FC`, titleNe: `${a.seo_title_ne || a.title_ne} | कर्णाली सुर्खेत एफसी`,
+    title: `${a.seo_title || a.title} | Surkhet Karnali FC`, titleNe: `${a.seo_title_ne || a.title_ne} | सुर्खेत कर्णाली एफसी`,
     description: a.seo_description || a.summary, descriptionNe: a.seo_description_ne || a.summary_ne, url,
-    image: shareImage, imageAlt: a.share_image ? a.title : "Karnali Surkhet FC snow leopard crest",
+    image: shareImage, imageAlt: a.share_image ? a.title : "Surkhet Karnali FC snow leopard crest",
     extraHead: `<meta property="article:published_time" content="${a.date}"><meta property="article:section" content="${CATEGORIES[a.category]}">\n` +
       `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>`,
   });
