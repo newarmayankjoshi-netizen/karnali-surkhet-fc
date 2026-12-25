@@ -11,10 +11,11 @@ date_ne: २०८३ मंसिर २२
 category: players
 summary: Nepal international defender Sumit Shrestha joins Surkhet Karnali FC as the club's marquee player for the Nepal Football League.
 summary_ne: नेपाली राष्ट्रिय टोलीका डिफेन्डर सुमित श्रेष्ठ नेपाल फुटबल लिगका लागि सुर्खेत कर्णाली एफसीको मार्की खेलाडीका रूपमा क्लबमा आबद्ध भएका छन्।
-image: /img/news/sumit-shrestha-poster.webp
-image_alt: Welcome Home poster for Sumit Shrestha, marquee player signing of Surkhet Karnali FC, wearing the club's green kit
-image_alt_ne: क्लबको हरियो पोसाकमा सुमित श्रेष्ठ, सुर्खेत कर्णाली एफसीको मार्की खेलाडीको स्वागत पोस्टर
-share_image: /img/news/sumit-shrestha-share.jpg
+image: /img/news/sumit-shrestha-video-cover.jpg
+image_alt: Sumit Shrestha with his arms folded in a white and purple club shirt, on the purple marquee player announcement poster
+image_alt_ne: सेतो र बैजनी क्लबको पोसाकमा हात बाँधेर उभिएका सुमित श्रेष्ठको बैजनी मार्की खेलाडी घोषणा पोस्टर
+featured_video: sumit-shrestha-marquee
+share_image: /img/news/sumit-shrestha-video-cover.jpg
 ---
 Surkhet Karnali FC is proud to announce **Sumit Shrestha** as the club's **marquee player** for the Nepal Football League.
 

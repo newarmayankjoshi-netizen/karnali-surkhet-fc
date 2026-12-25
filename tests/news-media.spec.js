@@ -142,7 +142,7 @@ test("gallery supports filtering, keyboard next and previous, Escape and focus r
   await expect(first).toBeFocused();
 });
 
-for (const file of ["dharbendra-australia", "dharbendra-message-isolated-voice"]) {
+for (const file of ["dharbendra-australia", "dharbendra-message-isolated-voice", "sumit-shrestha-marquee"]) {
   test(`SKFC TV plays ${file} under Signings and unloads it on close in both languages`, async ({ page, request }) => {
     const src = `/video/${file}.mp4`;
     const probe = await request.get(src, { headers: { Range: "bytes=0-1" } });
@@ -177,7 +177,7 @@ for (const file of ["dharbendra-australia", "dharbendra-message-isolated-voice"]
 }
 
 test("configured video only requests an embed on playback and closing unloads it", async ({ page }) => {
-  const video = { id: "test-video", youtube: "test_video1", title: "Test video", title_ne: "परीक्षण भिडियो",
+  const video = { id: "sumit-shrestha-marquee", youtube: "test_video1", title: "Test video", title_ne: "परीक्षण भिडियो",
     category: "training", format: "portrait", thumbnail: "/img/news/share-default.jpg", featured: true, duration: "1:23" };
   const videos = [video, { ...video, id: "second", youtube: "test_video2", title: "Second test video",
     category: "interviews", format: "landscape", featured: false }];

@@ -2,6 +2,17 @@
   "breaking": null,
   "videos": [
     {
+      "id": "sumit-shrestha-marquee",
+      "title": "Meet Our Marquee: Sumit ‘Messi’ Shrestha",
+      "title_ne": "हाम्रा मार्की खेलाडी: सुमित ‘मेस्सी’ श्रेष्ठ",
+      "category": "signings",
+      "src": "/video/sumit-shrestha-marquee.mp4",
+      "thumbnail": "/img/news/sumit-shrestha-video-cover.jpg",
+      "format": "portrait",
+      "duration": "0:51",
+      "featured": true
+    },
+    {
       "id": "dharbendra-kunwar-coming-home",
       "title": "Why Dharbendra Kunwar Is Coming Home to Play for Karnali",
       "title_ne": "धर्वेन्द्र कुँवर किन कर्णालीका लागि खेल्न स्वदेश फर्किँदै छन्?",

@@ -20,7 +20,7 @@ const SITE = "https://karnalisurkhetfc.com";
 const SHARE_IMAGE = "/img/news/share-default.jpg";
 const NEWS_JS = "news.js?v=20261214-ksfc-tv";
 const ARTICLE_JS = "news-article.js?v=20261210-editorial";
-const NEWS_CSS = "news.css?v=20261222-poster-gallery";
+const NEWS_CSS = "news.css?v=20261226-fullscreen-video";
 
 const CATEGORIES = {
   club: "Club announcements",
