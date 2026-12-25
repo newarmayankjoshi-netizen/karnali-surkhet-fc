@@ -978,7 +978,7 @@ const SUMIT_FACTS = {
     "अब २२ वर्षको उमेरमा उनी सुर्खेत कर्णाली एफसीसँग नयाँ अध्याय सुरु गर्दैछन्।",
   ],
   poster: { src: "/img/news/sumit-shrestha-video-cover.jpg", width: 720, height: 900 },
-  share: "img/news/sumit-shrestha-video-cover.jpg",
+  share: "img/news/sumit-shrestha-video-share.jpg",
 };
 
 test.describe("news list with Sumit Shrestha's welcome", () => {
@@ -1156,7 +1156,7 @@ test.describe("Sumit Shrestha's welcome article", () => {
   });
 
   test("social previews and JSON-LD use the extracted video cover and this article's address", async ({ page }) => {
-    expect(jpegSize(path.join(PUBLIC, SUMIT_FACTS.share))).toEqual({ width: 720, height: 900 });
+    expect(jpegSize(path.join(PUBLIC, SUMIT_FACTS.share))).toEqual({ width: 1200, height: 630 });
     await open(page, SUMIT_FILE);
     const share = `${SITE}/${SUMIT_FACTS.share}`;
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", share);
@@ -1815,7 +1815,15 @@ test.describe("publishing", () => {
     }
     const index = fs.readFileSync(path.join(PUBLIC, "news.html"), "utf8");
     expect(index.match(/<script src="news\.js\?v=[^"]+"><\/script>/g)).toHaveLength(1);
-    for (const f of pages.slice(1)) expect(fs.readFileSync(path.join(PUBLIC, f), "utf8"), `${f} doesn't need news.js`).not.toContain("news.js");
+    for (const article of ARTICLES) {
+      const f = `news/${article.slug}.html`;
+      const html = fs.readFileSync(path.join(PUBLIC, f), "utf8");
+      if (article.featured_video) {
+        expect(html.match(/<script src="\/news\.js\?v=[^"]+"><\/script>/g), `${f} needs the video player`).toHaveLength(1);
+      } else {
+        expect(html, `${f} doesn't need news.js`).not.toContain("news.js");
+      }
+    }
     expect([...versions]).toHaveLength(1);
   });
 });

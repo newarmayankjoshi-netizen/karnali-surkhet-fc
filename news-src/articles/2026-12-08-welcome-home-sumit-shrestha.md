@@ -15,7 +15,7 @@ image: /img/news/sumit-shrestha-video-cover.jpg
 image_alt: Sumit Shrestha with his arms folded in a white and purple club shirt, on the purple marquee player announcement poster
 image_alt_ne: सेतो र बैजनी क्लबको पोसाकमा हात बाँधेर उभिएका सुमित श्रेष्ठको बैजनी मार्की खेलाडी घोषणा पोस्टर
 featured_video: sumit-shrestha-marquee
-share_image: /img/news/sumit-shrestha-video-cover.jpg
+share_image: /img/news/sumit-shrestha-video-share.jpg
 ---
 Surkhet Karnali FC is proud to announce **Sumit Shrestha** as the club's **marquee player** for the Nepal Football League.
 
