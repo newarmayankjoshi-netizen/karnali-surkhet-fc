@@ -418,7 +418,7 @@ test.describe("article page", () => {
     expect(withPhoto.length).toBeGreaterThan(0);
     for (const a of withPhoto) {
       await open(page, `news/${a.slug}.html`);
-      await expectRealSize(page.locator("figure.news-figure img"), a.slug);
+      await expectRealSize(page.locator(a.featured_video ? ".media-thumbnail img" : "figure.news-figure img"), a.slug);
     }
     // The poster is known to be 1092 × 1440.
     await open(page, FIRST_FILE);
@@ -977,8 +977,8 @@ const SUMIT_FACTS = {
     "चर्च ब्वाइज युनाइटेड",
     "अब २२ वर्षको उमेरमा उनी सुर्खेत कर्णाली एफसीसँग नयाँ अध्याय सुरु गर्दैछन्।",
   ],
-  poster: { src: "/img/news/sumit-shrestha-poster.webp", width: 450, height: 492 },
-  share: "img/news/sumit-shrestha-share.jpg",
+  poster: { src: "/img/news/sumit-shrestha-video-cover.jpg", width: 720, height: 900 },
+  share: "img/news/sumit-shrestha-video-cover.jpg",
 };
 
 test.describe("news list with Sumit Shrestha's welcome", () => {
@@ -1010,7 +1010,7 @@ test.describe("news list with Sumit Shrestha's welcome", () => {
     await expect(cards(page).nth(4)).not.toHaveClass(/news-featured/);
   });
 
-  test("its card photo is the 450 × 492 poster, with matching width and height", async ({ page }) => {
+  test("its card photo is the extracted 720 × 900 video cover, with matching dimensions", async ({ page }) => {
     await open(page, "news.html");
     const img = cards(page).filter({ has: page.locator(`a[href="${SUMIT_FILE}"]`) }).locator(".news-card-media img");
     await expect(img).toHaveAttribute("src", SUMIT_FACTS.poster.src.slice(1));
@@ -1118,40 +1118,45 @@ test.describe("Sumit Shrestha's welcome article", () => {
     await expect(body.locator("strong").first()).toHaveText("सुमित श्रेष्ठ");
     await expect(page.locator("main [data-lang-only=en]:visible")).toHaveCount(0);
     await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", SUMIT.summary_ne);
-    await expect(main.locator("figure.news-figure img")).toHaveAttribute("alt", SUMIT.image_alt_ne);
+    await expect(main.locator('.media-play [data-lang-only="ne"]')).toHaveText('हाम्रा मार्की खेलाडी: सुमित ‘मेस्सी’ श्रेष्ठ');
   });
 
-  test("switching language on the page swaps the text, date and photo description both ways", async ({ page }) => {
+  test("switching language swaps the text, date and video title both ways", async ({ page }) => {
     await open(page, SUMIT_FILE);
     const date = page.locator("main .news-meta time span:visible");
-    const img = page.locator("figure.news-figure img");
-    await expect(img).toHaveAttribute("alt", SUMIT.image_alt);
+    const title = page.locator('.media-play [data-lang-only]:visible');
+    await expect(title).toHaveText('Meet Our Marquee: Sumit ‘Messi’ Shrestha');
     await page.locator(".lang").first().click();
     await expect(page.locator("html")).toHaveAttribute("lang", "ne");
     await expect(date).toHaveText(SUMIT_FACTS.date_ne);
-    await expect(img).toHaveAttribute("alt", SUMIT.image_alt_ne);
+    await expect(title).toHaveText('हाम्रा मार्की खेलाडी: सुमित ‘मेस्सी’ श्रेष्ठ');
     await expect(page.locator("main .news-body:visible")).toContainText("लाओसविरुद्ध");
     await page.locator(".lang").first().click();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
     await expect(date).toHaveText("8 December 2026");
-    await expect(img).toHaveAttribute("alt", SUMIT.image_alt);
+    await expect(title).toHaveText('Meet Our Marquee: Sumit ‘Messi’ Shrestha');
     await expect(page.locator("main .news-body:visible")).toContainText("against Laos in March 2023");
   });
 
-  test("the poster is shown at its real size, 450 × 492, and its width/height attributes match", async ({ page }) => {
+  test("the video cover has its real 720 × 900 dimensions and opens the player", async ({ page }) => {
     expect(imageSize(SUMIT_FACTS.poster.src.slice(1)), "the poster file itself").toEqual([SUMIT_FACTS.poster.width, SUMIT_FACTS.poster.height]);
     await open(page, SUMIT_FILE);
-    const img = page.locator("figure.news-figure img");
+    const img = page.locator(".media-thumbnail img");
     await expect(img).toHaveAttribute("src", SUMIT_FACTS.poster.src);
     await expect(img).toHaveAttribute("width", String(SUMIT_FACTS.poster.width));
     await expect(img).toHaveAttribute("height", String(SUMIT_FACTS.poster.height));
     await expect.poll(() => img.evaluate(i => i.complete && i.naturalWidth)).toBe(SUMIT_FACTS.poster.width);
     expect(await img.evaluate(i => i.naturalHeight)).toBe(SUMIT_FACTS.poster.height);
     await expectRealSize(img, "Sumit Shrestha poster");
+    await page.locator('.media-play').click();
+    await expect(page.locator('.video-dialog video')).toHaveAttribute('src', '/video/sumit-shrestha-marquee.mp4');
+    await expect(page.locator('.video-dialog video')).toHaveJSProperty('controls', true);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.video-dialog')).toBeHidden();
   });
 
-  test("social previews and JSON-LD use his 1200 × 630 share picture and this article's address", async ({ page }) => {
-    expect(jpegSize(path.join(PUBLIC, SUMIT_FACTS.share))).toEqual({ width: 1200, height: 630 });
+  test("social previews and JSON-LD use the extracted video cover and this article's address", async ({ page }) => {
+    expect(jpegSize(path.join(PUBLIC, SUMIT_FACTS.share))).toEqual({ width: 720, height: 900 });
     await open(page, SUMIT_FILE);
     const share = `${SITE}/${SUMIT_FACTS.share}`;
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", share);
