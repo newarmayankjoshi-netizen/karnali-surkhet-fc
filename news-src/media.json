@@ -35,6 +35,90 @@
   ],
   "galleries": [
     {
+      "category": "events",
+      "title": "NFL Player Auction, 26 December 2026",
+      "title_ne": "एनएफएल खेलाडी अक्सन, २०८३ पुस ११",
+      "photos": [
+        {
+          "src": "/img/news/nfl-auction-day-venue-entrance.webp",
+          "alt": "The entrance to the player auction venue, with flags of the league's clubs.",
+          "alt_ne": "लिगका क्लबहरूका झन्डासहित खेलाडी अक्सन स्थलको प्रवेशद्वार।",
+          "caption": "The entrance to the player auction venue, with flags of the league's clubs.",
+          "caption_ne": "लिगका क्लबहरूका झन्डासहित खेलाडी अक्सन स्थलको प्रवेशद्वार।"
+        },
+        {
+          "src": "/img/news/nfl-auction-day-club-flag.webp",
+          "alt": "The Surkhet Karnali FC flag outside the auction.",
+          "alt_ne": "अक्सन स्थल बाहिर सुर्खेत कर्णाली एफसीको झन्डा।",
+          "caption": "The Surkhet Karnali FC flag outside the auction.",
+          "caption_ne": "अक्सन स्थल बाहिर सुर्खेत कर्णाली एफसीको झन्डा।"
+        },
+        {
+          "src": "/img/news/nfl-auction-day-player-auction-wall.webp",
+          "alt": "The Nepal Football League player auction display with the crests of the clubs.",
+          "alt_ne": "क्लबहरूका प्रतीक सहितको नेपाल फुटबल लिग खेलाडी अक्सन बोर्ड।",
+          "caption": "The Nepal Football League player auction display with the crests of the clubs.",
+          "caption_ne": "क्लबहरूका प्रतीक सहितको नेपाल फुटबल लिग खेलाडी अक्सन बोर्ड।"
+        },
+        {
+          "src": "/img/news/nfl-auction-day-auction-hall.webp",
+          "alt": "The auction hall before bidding began.",
+          "alt_ne": "बोलकबोल सुरु हुनुअघिको अक्सन हल।",
+          "caption": "The auction hall before bidding began.",
+          "caption_ne": "बोलकबोल सुरु हुनुअघिको अक्सन हल।"
+        },
+        {
+          "src": "/img/news/nfl-auction-day-club-table.webp",
+          "alt": "The Surkhet Karnali FC table facing the auction stage.",
+          "alt_ne": "अक्सन मञ्चअगाडि सुर्खेत कर्णाली एफसीको टेबल।",
+          "caption": "The Surkhet Karnali FC table facing the auction stage.",
+          "caption_ne": "अक्सन मञ्चअगाडि सुर्खेत कर्णाली एफसीको टेबल।"
+        },
+        {
+          "src": "/img/news/nfl-auction-day-club-group.webp",
+          "alt": "The Surkhet Karnali FC delegation in club blazers and scarves.",
+          "alt_ne": "क्लबको ब्लेजर र स्कार्फमा सुर्खेत कर्णाली एफसीको टोली।",
+          "caption": "The Surkhet Karnali FC delegation in club blazers and scarves.",
+          "caption_ne": "क्लबको ब्लेजर र स्कार्फमा सुर्खेत कर्णाली एफसीको टोली।"
+        },
+        {
+          "src": "/img/news/nfl-auction-day-club-group-entrance.webp",
+          "alt": "Members of the club delegation outside the auction hall.",
+          "alt_ne": "अक्सन हल बाहिर क्लब टोलीका सदस्यहरू।",
+          "caption": "Members of the club delegation outside the auction hall.",
+          "caption_ne": "अक्सन हल बाहिर क्लब टोलीका सदस्यहरू।"
+        },
+        {
+          "src": "/img/news/nfl-auction-day-auction-table.webp",
+          "alt": "The club delegation at its table, thumbs up.",
+          "alt_ne": "आफ्नो टेबलमा बुढीऔँला ठड्याउँदै क्लबको टोली।",
+          "caption": "The club delegation at its table, thumbs up.",
+          "caption_ne": "आफ्नो टेबलमा बुढीऔँला ठड्याउँदै क्लबको टोली।"
+        },
+        {
+          "src": "/img/news/nfl-auction-day-star-player-cards.webp",
+          "alt": "The City Star and Marquee player cards on the club's squad board.",
+          "alt_ne": "क्लबको टोली बोर्डमा सिटी स्टार र मार्की खेलाडीका कार्ड।",
+          "caption": "The City Star and Marquee player cards on the club's squad board.",
+          "caption_ne": "क्लबको टोली बोर्डमा सिटी स्टार र मार्की खेलाडीका कार्ड।"
+        },
+        {
+          "src": "/img/news/nfl-auction-day-squad-board.webp",
+          "alt": "The club's squad board and auction paddle.",
+          "alt_ne": "क्लबको टोली बोर्ड र अक्सन प्याडल।",
+          "caption": "The club's squad board and auction paddle.",
+          "caption_ne": "क्लबको टोली बोर्ड र अक्सन प्याडल।"
+        },
+        {
+          "src": "/img/news/nfl-auction-day-club-board-crest.webp",
+          "alt": "The Surkhet Karnali FC crest on the squad board.",
+          "alt_ne": "टोली बोर्डमा सुर्खेत कर्णाली एफसीको प्रतीक।",
+          "caption": "The Surkhet Karnali FC crest on the squad board.",
+          "caption_ne": "टोली बोर्डमा सुर्खेत कर्णाली एफसीको प्रतीक।"
+        }
+      ]
+    },
+    {
       "category": "players",
       "title": "Surkhet Karnali FC owners welcome Dharbendra Kunwar in Australia",
       "title_ne": "अस्ट्रेलियामा सुर्खेत कर्णाली एफसीका सञ्चालकद्वारा धर्वेन्द्र कुँवरको स्वागत",
@@ -59,15 +143,23 @@
       "category": "players",
       "title": "Player announcements",
       "title_ne": "खेलाडी घोषणा",
-      "photos": [{ "article": "welcome-home-sumit-shrestha" }]
+      "photos": [
+        {
+          "article": "welcome-home-sumit-shrestha"
+        }
+      ]
     },
     {
       "category": "events",
       "title": "Club announcements",
       "title_ne": "क्लब घोषणा",
       "photos": [
-        { "article": "welcome-bal-gopal-shahukhala" },
-        { "article": "a-new-era-for-football-in-karnali" }
+        {
+          "article": "welcome-bal-gopal-shahukhala"
+        },
+        {
+          "article": "a-new-era-for-football-in-karnali"
+        }
       ]
     }
   ],

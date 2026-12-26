@@ -77,11 +77,11 @@ test("search matches both languages, combines with category and provides an empt
 test("Load more reveals the next group and takes keyboard focus to the first newly revealed story", async ({ page }) => {
   let html = await readFile(path.join(PUBLIC, "news.html"), "utf8");
   const card = html.match(/<article class="news-card" data-category="[a-z]+">.*?<\/article>/s)[0];
-  html = html.replace(card, (first) => first + card + card);
+  html = html.replace(card, (first) => first + card);
   await page.route("**/news.html?lang=en", (route) => route.fulfill({ contentType: "text/html", body: html }));
   await open(page, "news.html");
   await expect(page.locator(".news-card:visible")).toHaveCount(5);
-  // Every card is shown after one click (the real list plus the two copies, as long as that is 10 or fewer).
+  // Every card is shown after one click (the real list plus the copy, as long as that is 10 or fewer).
   const total = html.match(/<article class="news-card[ "]/g).length;
   expect(total).toBeGreaterThan(5);
   expect(total).toBeLessThanOrEqual(10);
@@ -114,16 +114,16 @@ test("gallery supports filtering, keyboard next and previous, Escape and focus r
   const filter = page.locator("#galleries select");
   await expect(filter.locator("option").first()).toHaveText("सबै");
   await filter.selectOption("events");
-  await expect(page.locator(".gallery-open:visible")).toHaveCount(2);
+  await expect(page.locator(".gallery-open:visible")).toHaveCount(13);
   const first = page.locator(".gallery-open:visible").first();
   await first.focus();
   await page.keyboard.press("Enter");
   const dialog = page.locator(".gallery-dialog");
   await expect(dialog).toBeVisible();
-  await expect(dialog.locator(".gallery-count")).toHaveText("१ / २");
+  await expect(dialog.locator(".gallery-count")).toHaveText("१ / ११");
   const firstSrc = await dialog.locator("img").getAttribute("src");
   await page.keyboard.press("ArrowRight");
-  await expect(dialog.locator(".gallery-count")).toHaveText("२ / २");
+  await expect(dialog.locator(".gallery-count")).toHaveText("२ / ११");
   await expect(dialog.locator("img")).not.toHaveAttribute("src", firstSrc);
   await page.keyboard.press("ArrowLeft");
   await expect(dialog.locator("img")).toHaveAttribute("src", firstSrc);
@@ -136,7 +136,7 @@ test("gallery supports filtering, keyboard next and previous, Escape and focus r
     emit("touchstart", 180, "touches");
     emit("touchend", 70, "changedTouches");
   });
-  await expect(dialog.locator(".gallery-count")).toHaveText("२ / २");
+  await expect(dialog.locator(".gallery-count")).toHaveText("२ / ११");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
   await expect(first).toBeFocused();
@@ -259,3 +259,46 @@ test("Dharbendra’s news article plays his message in both languages", async ({
     }
   }
 });
+
+// All the photos from the player auction of 26 December 2026, shown together.
+const AUCTION_PHOTOS = ["venue-entrance", "club-flag", "player-auction-wall", "auction-hall", "club-table", "club-group",
+  "club-group-entrance", "auction-table", "star-player-cards", "squad-board", "club-board-crest"];
+const AUCTION_ALBUM = metadata.galleries[0];
+const toNe = n => String(n).replace(/\d/g, d => "०१२३४५६७८९"[d]);
+
+for (const [language, title] of [["en", "NFL Player Auction, 26 December 2026"], ["ne", "एनएफएल खेलाडी अक्सन, २०८३ पुस ११"]]) {
+  test(`the first gallery shows all 11 player auction photos, described in ${language === "ne" ? "Nepali" : "English"}`, async ({ page }) => {
+    await open(page, "news.html", language);
+    const album = page.locator("#galleries .gallery-group").first();
+    await expect(album.locator("h3 [data-lang-only]:visible")).toHaveText(title);
+    await expect(album.locator(".gallery-open")).toHaveCount(11);
+    for (const [i, name] of AUCTION_PHOTOS.entries()) {
+      const link = album.locator(".gallery-open").nth(i);
+      await expect(link).toHaveAttribute("href", new RegExp(`/img/news/nfl-auction-day-${name}\\.webp$`));
+      const img = link.locator("img");
+      await expect(img).toHaveAttribute("alt", AUCTION_ALBUM.photos[i][language === "ne" ? "alt_ne" : "alt"]);
+      await img.scrollIntoViewIfNeeded();
+      await expect.poll(() => img.evaluate(e => e.complete && e.naturalWidth), name).toBeGreaterThan(0);
+      const size = await img.evaluate(e => [e.naturalWidth / e.naturalHeight, +e.getAttribute("width") / +e.getAttribute("height")]);
+      expect(size[0], `${name}: width and height match the picture`).toBeCloseTo(size[1], 1);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
+  });
+
+  test(`the auction photos open large and go through all 11, wrapping round, in ${language === "ne" ? "Nepali" : "English"}`, async ({ page }) => {
+    await open(page, "news.html", language);
+    const first = page.locator("#galleries .gallery-group").first().locator(".gallery-open").first();
+    await first.click();
+    const dialog = page.locator(".gallery-dialog");
+    const count = dialog.locator(".gallery-count");
+    for (let i = 0; i <= 11; i++) {
+      const n = i % 11;
+      await expect(count).toHaveText(language === "ne" ? `${toNe(n + 1)} / ११` : `${n + 1} / 11`);
+      await expect(dialog.locator("img.gallery-full")).toHaveAttribute("src", new RegExp(`nfl-auction-day-${AUCTION_PHOTOS[n]}\\.webp$`));
+      await expect(dialog.locator("figcaption [data-lang-only]:visible")).toHaveText(AUCTION_ALBUM.photos[n][language === "ne" ? "caption_ne" : "caption"]);
+      await page.keyboard.press("ArrowRight");
+    }
+    await page.keyboard.press("Escape");
+    await expect(first).toBeFocused();
+  });
+}

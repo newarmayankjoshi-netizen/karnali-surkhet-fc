@@ -45,7 +45,11 @@ const DHAR_URL = `${SITE}/${DHAR_FILE}`;
 const MESSAGE = ARTICLES.find(a => a.slug === "dharbendra-kunwar-message-to-karnali-fans");
 const MESSAGE_FILE = "news/dharbendra-kunwar-message-to-karnali-fans.html";
 const IDENTITY_FILE = "news/new-visual-identity.html";
-const PLAYER_FILES = [MESSAGE_FILE, DHAR_FILE, SUMIT_FILE];
+// The NFL Auction signings (27 Dec 2026), the newest and featured; checked in detail in news-auction.spec.js.
+const AUCTION = ARTICLES.find(a => a.slug === "nfl-auction-2026-new-players");
+const AUCTION_FILE = `news/${AUCTION.slug}.html`;
+const IDENTITY = ARTICLES.find(a => a.slug === "new-visual-identity");
+const PLAYER_FILES = [AUCTION_FILE, MESSAGE_FILE, DHAR_FILE, SUMIT_FILE];
 const NEW_TAB = { en: "(opens in a new tab)", ne: "(नयाँ ट्याबमा खुल्छ)" };
 
 const cards = page => page.locator(".news-list .news-card");
@@ -414,7 +418,9 @@ test.describe("article page", () => {
   });
 
   test("every article photo reserves exactly its picture's size, so the text doesn't jump while it loads", async ({ page }) => {
-    const withPhoto = ARTICLES.filter(a => a.image && !a.local_video);
+    // Squad announcements hide their picture behind the pitch when scripts run; its size is
+    // checked without JavaScript in news-auction.spec.js.
+    const withPhoto = ARTICLES.filter(a => a.image && !a.local_video && a.layout !== "squad");
     expect(withPhoto.length).toBeGreaterThan(0);
     for (const a of withPhoto) {
       await open(page, `news/${a.slug}.html`);
@@ -566,7 +572,7 @@ test.describe("news list with several articles", () => {
     await open(page, "news.html");
     await showAllCards(page);
     const hrefs = await cards(page).locator("a.news-card-link").evaluateAll(as => as.map(a => a.getAttribute("href")));
-    expect(hrefs).toEqual([IDENTITY_FILE, MESSAGE_FILE, DHAR_FILE, AMAN_FILE, SUMIT_FILE, NFL_FILE, COACH_FILE, FIRST_FILE]);
+    expect(hrefs).toEqual([AUCTION_FILE, IDENTITY_FILE, MESSAGE_FILE, DHAR_FILE, AMAN_FILE, SUMIT_FILE, NFL_FILE, COACH_FILE, FIRST_FILE]);
     const coach = cards(page).filter({ has: page.locator(`a[href="${COACH_FILE}"]`) });
     await expect(coach).not.toHaveClass(/news-featured/);
     await expect(page.locator(".news-card.news-featured")).toHaveCount(1);
@@ -616,7 +622,7 @@ test.describe("news list with several articles", () => {
 
     await filter(page, "All").click();
     await expect.poll(visibleHrefs).toEqual(ARTICLES.slice(0, PAGE_SIZE).map(a => `news/${a.slug}.html`));
-    expect(await featuredHrefs()).toEqual([IDENTITY_FILE]);
+    expect(await featuredHrefs()).toEqual([AUCTION_FILE]);
     await showAllCards(page);
     await expect.poll(visibleHrefs).toEqual(ARTICLES.map(a => `news/${a.slug}.html`));
   });
@@ -750,12 +756,12 @@ const NFL_FACTS = {
 };
 
 test.describe("news list with the partnership news", () => {
-  test("the partnership news is listed sixth and is not featured", async ({ page }) => {
-    expect(ARTICLES[5].slug, "sixth article in the sources").toBe(NFL.slug);
+  test("the partnership news is listed seventh and is not featured", async ({ page }) => {
+    expect(ARTICLES[6].slug, "seventh article in the sources").toBe(NFL.slug);
     expect(NFL.date).toBe("2026-12-08");
     await open(page, "news.html");
     await showAllCards(page);
-    const card = cards(page).nth(5);
+    const card = cards(page).nth(6);
     await expect(card.locator("a.news-card-link")).toHaveAttribute("href", NFL_FILE);
     await expect(card).not.toHaveClass(/news-featured/);
     await expect(page.locator(".news-card.news-featured")).toHaveCount(1);
@@ -815,7 +821,7 @@ test.describe("news list with the partnership news", () => {
       await expect(page.locator("html")).toHaveAttribute("lang", lang);
       await expect(filter(page, name), lang).toHaveAttribute("aria-pressed", "true");
       await expect(page.locator(".news-card:visible"), lang).toHaveCount(ARTICLES.filter(a => a.category === "club").length);
-      await expect(page.locator(".news-card:visible").first().locator("h3:visible"), lang).toHaveText(lang === "en" ? ARTICLES[0].title : ARTICLES[0].title_ne);
+      await expect(page.locator(".news-card:visible").first().locator("h3:visible"), lang).toHaveText(lang === "en" ? IDENTITY.title : IDENTITY.title_ne);
       await expect(page.locator(".news-card:visible").nth(1).locator("h3:visible"), lang).toHaveText(first);
       await expect(page.locator(".news-card:visible").first(), lang).toHaveClass(/news-featured/);
       await expect(page.locator(".news-card:visible").nth(2).locator("h3:visible"), lang).toHaveText(second);
@@ -982,11 +988,12 @@ const SUMIT_FACTS = {
 };
 
 test.describe("news list with Sumit Shrestha's welcome", () => {
-  test("Sumit Shrestha's welcome is listed fifth and is not featured", async ({ page }) => {
-    expect(ARTICLES[4].slug, "fifth article in the sources").toBe(SUMIT.slug);
+  test("Sumit Shrestha's welcome is listed sixth and is not featured", async ({ page }) => {
+    expect(ARTICLES[5].slug, "sixth article in the sources").toBe(SUMIT.slug);
     expect(SUMIT.date).toBe("2026-12-08");
     await open(page, "news.html");
-    const card = cards(page).nth(4);
+    await showAllCards(page);
+    const card = cards(page).nth(5);
     await expect(card.locator("a.news-card-link")).toHaveAttribute("href", SUMIT_FILE);
     await expect(card).not.toHaveClass(/news-featured/);
     await expect(page.locator(".news-card.news-featured")).toHaveCount(1);
@@ -1002,16 +1009,17 @@ test.describe("news list with Sumit Shrestha's welcome", () => {
   test("on the same date as the partnership news, it comes first (sorted by title), in the sources and on the page", async ({ page }) => {
     expect(SUMIT.date).toBe(NFL.date);
     expect(SUMIT.title.localeCompare(NFL.title), "Welcome… sorts before Xtreme…").toBeLessThan(0);
-    expect(ARTICLES.slice(4, 6).map(a => a.slug)).toEqual([SUMIT.slug, NFL.slug]);
+    expect(ARTICLES.slice(5, 7).map(a => a.slug)).toEqual([SUMIT.slug, NFL.slug]);
     await open(page, "news.html");
     const hrefs = await cards(page).locator("a.news-card-link").evaluateAll(as => as.map(a => a.getAttribute("href")));
-    expect(hrefs.slice(4, 6)).toEqual([SUMIT_FILE, NFL_FILE]);
+    expect(hrefs.slice(5, 7)).toEqual([SUMIT_FILE, NFL_FILE]);
+    await expect(cards(page).nth(6)).not.toHaveClass(/news-featured/);
     await expect(cards(page).nth(5)).not.toHaveClass(/news-featured/);
-    await expect(cards(page).nth(4)).not.toHaveClass(/news-featured/);
   });
 
   test("its card photo is the extracted 720 × 900 video cover, with matching dimensions", async ({ page }) => {
     await open(page, "news.html");
+    await showAllCards(page);
     const img = cards(page).filter({ has: page.locator(`a[href="${SUMIT_FILE}"]`) }).locator(".news-card-media img");
     await expect(img).toHaveAttribute("src", SUMIT_FACTS.poster.src.slice(1));
     await expect(img).toHaveAttribute("width", String(SUMIT_FACTS.poster.width));
@@ -1021,6 +1029,7 @@ test.describe("news list with Sumit Shrestha's welcome", () => {
 
   test("the card is in Nepali with the Players category खेलाडी and its Bikram Sambat date", async ({ page }) => {
     await open(page, "news.html", "ne");
+    await showAllCards(page);
     const card = cards(page).filter({ has: page.locator(`a[href="${SUMIT_FILE}"]`) });
     await expect(card.locator("h3:visible")).toHaveText(SUMIT_FACTS.title_ne);
     await expect(card.locator(".news-meta")).toContainText("खेलाडी");
@@ -1028,8 +1037,8 @@ test.describe("news list with Sumit Shrestha's welcome", () => {
     await expect(card.locator(".news-summary:visible")).toHaveText(SUMIT.summary_ne);
   });
 
-  test("the Players filter shows Dharbendra Kunwar's message (featured), his welcome, then Sumit Shrestha's, and nothing else", async ({ page }) => {
-    expect(ARTICLES.filter(a => a.category === "players").map(a => a.slug), "the three player articles, newest first").toEqual([MESSAGE.slug, DHAR.slug, SUMIT.slug]);
+  test("the Players filter shows the auction signings (featured), Dharbendra Kunwar's message and welcome, then Sumit Shrestha's, and nothing else", async ({ page }) => {
+    expect(ARTICLES.filter(a => a.category === "players").map(a => a.slug), "the four player articles, newest first").toEqual([AUCTION.slug, MESSAGE.slug, DHAR.slug, SUMIT.slug]);
     await open(page, "news.html");
     await expect(page.locator(".news-filter")).toHaveText(["All", "Club announcements", "Players", "Coaching staff"]);
     const visibleHrefs = () => page.locator(".news-card:visible a.news-card-link").evaluateAll(as => as.map(a => a.getAttribute("href")));
@@ -1048,30 +1057,27 @@ test.describe("news list with Sumit Shrestha's welcome", () => {
     await expect.poll(visibleHrefs).not.toContain(SUMIT_FILE);
   });
 
-  test("the Players filter is खेलाडी in Nepali and shows Dharbendra Kunwar's welcome, then this article", async ({ page }) => {
+  test("the Players filter is खेलाडी in Nepali and lists the four player articles with this one last", async ({ page }) => {
     await open(page, "news.html", "ne");
     await expect(page.locator(".news-filter")).toHaveText(["सबै", "क्लब घोषणा", "खेलाडी", "प्रशिक्षक टोली"]);
     await filter(page, "खेलाडी").click();
     await expect(filter(page, "खेलाडी")).toHaveAttribute("aria-pressed", "true");
     await expect(page).toHaveURL(/[?&]category=players(&|$)/);
-    await expect(page.locator(".news-card:visible")).toHaveCount(3);
-    await expect(page.locator(".news-card:visible h3:visible")).toHaveText([MESSAGE.title_ne, DHAR_FACTS.title_ne, SUMIT_FACTS.title_ne]);
+    await expect(page.locator(".news-card:visible")).toHaveCount(4);
+    await expect(page.locator(".news-card:visible h3:visible")).toHaveText([AUCTION.title_ne, MESSAGE.title_ne, DHAR_FACTS.title_ne, SUMIT_FACTS.title_ne]);
     await expect(page.locator(".news-empty")).toBeHidden();
   });
 
-  test("a link with ?category=players opens on Dharbendra Kunwar's message (featured), his welcome, then Sumit Shrestha's, in English and Nepali", async ({ page }) => {
-    for (const [lang, name, first, second, third] of [["en", "Players", MESSAGE.title, DHAR_FACTS.title, SUMIT_FACTS.title], ["ne", "खेलाडी", MESSAGE.title_ne, DHAR_FACTS.title_ne, SUMIT_FACTS.title_ne]]) {
+  test("a link with ?category=players opens on the auction signings (featured), then Dharbendra Kunwar's and Sumit Shrestha's articles, in English and Nepali", async ({ page }) => {
+    for (const [lang, name, titles] of [["en", "Players", [AUCTION.title, MESSAGE.title, DHAR_FACTS.title, SUMIT_FACTS.title]], ["ne", "खेलाडी", [AUCTION.title_ne, MESSAGE.title_ne, DHAR_FACTS.title_ne, SUMIT_FACTS.title_ne]]]) {
       await page.goto(`/news.html?category=players&lang=${lang}`);
       await expect(page.locator("html")).toHaveAttribute("lang", lang);
       await expect(filter(page, name), lang).toHaveAttribute("aria-pressed", "true");
-      await expect(page.locator(".news-card:visible"), lang).toHaveCount(3);
+      await expect(page.locator(".news-card:visible"), lang).toHaveCount(4);
       expect(await page.locator(".news-card:visible a.news-card-link").evaluateAll(as => as.map(a => a.getAttribute("href"))), lang).toEqual(PLAYER_FILES);
-      await expect(page.locator(".news-card:visible").first().locator("h3:visible"), lang).toHaveText(first);
+      await expect(page.locator(".news-card:visible h3:visible"), lang).toHaveText(titles);
       await expect(page.locator(".news-card:visible").first(), lang).toHaveClass(/news-featured/);
-      await expect(page.locator(".news-card:visible").nth(1).locator("h3:visible"), lang).toHaveText(second);
-      await expect(page.locator(".news-card:visible").nth(1), lang).not.toHaveClass(/news-featured/);
-      await expect(page.locator(".news-card:visible").nth(2).locator("h3:visible"), lang).toHaveText(third);
-      await expect(page.locator(".news-card:visible").nth(2), lang).not.toHaveClass(/news-featured/);
+      for (const i of [1, 2, 3]) await expect(page.locator(".news-card:visible").nth(i), lang).not.toHaveClass(/news-featured/);
     }
   });
 });
@@ -1245,11 +1251,11 @@ const AMAN_FACTS = {
 };
 
 test.describe("news list with Aman Pratap Adhikary's appointment", () => {
-  test("Aman Pratap Adhikary's appointment is listed fourth and is not featured", async ({ page }) => {
-    expect(ARTICLES[3].slug, "fourth article in the sources").toBe(AMAN.slug);
+  test("Aman Pratap Adhikary's appointment is listed fifth and is not featured", async ({ page }) => {
+    expect(ARTICLES[4].slug, "fifth article in the sources").toBe(AMAN.slug);
     expect(AMAN.date).toBe("2026-12-09");
     await open(page, "news.html");
-    const card = cards(page).nth(3);
+    const card = cards(page).nth(4);
     await expect(card.locator("a.news-card-link")).toHaveAttribute("href", AMAN_FILE);
     await expect(card).not.toHaveClass(/news-featured/);
     await expect(page.locator(".news-card.news-featured")).toHaveCount(1);
@@ -1262,8 +1268,8 @@ test.describe("news list with Aman Pratap Adhikary's appointment", () => {
     await expect(card.locator(".news-card-media img")).toHaveAttribute("loading", "lazy");
   });
 
-  test("the order is the identity announcement, the message (14 Dec), Dharbendra Kunwar (11 Dec), Aman (9 Dec), Sumit Shrestha (8 Dec), the partnership (8 Dec), the coach (5 Dec), then the 3 Dec article", async ({ page }) => {
-    const expected = [IDENTITY_FILE, MESSAGE_FILE, DHAR_FILE, AMAN_FILE, SUMIT_FILE, NFL_FILE, COACH_FILE, FIRST_FILE];
+  test("the order is the auction signings (27 Dec), the identity announcement, the message (14 Dec), Dharbendra Kunwar (11 Dec), Aman (9 Dec), Sumit Shrestha (8 Dec), the partnership (8 Dec), the coach (5 Dec), then the 3 Dec article", async ({ page }) => {
+    const expected = [AUCTION_FILE, IDENTITY_FILE, MESSAGE_FILE, DHAR_FILE, AMAN_FILE, SUMIT_FILE, NFL_FILE, COACH_FILE, FIRST_FILE];
     await open(page, "news.html");
     const hrefs = await cards(page).locator("a.news-card-link").evaluateAll(as => as.map(a => a.getAttribute("href")));
     expect(hrefs.filter(h => expected.includes(h))).toEqual(expected);
@@ -1498,11 +1504,11 @@ const DHAR_FACTS = {
 };
 
 test.describe("news list with Dharbendra Kunwar's welcome", () => {
-  test("Dharbendra Kunwar's welcome (11 Dec) is listed third after his video message", async ({ page }) => {
-    expect(ARTICLES[2].slug, "third article in the sources").toBe(DHAR.slug);
+  test("Dharbendra Kunwar's welcome (11 Dec) is listed fourth after his video message", async ({ page }) => {
+    expect(ARTICLES[3].slug, "fourth article in the sources").toBe(DHAR.slug);
     expect(DHAR.date).toBe("2026-12-11");
     await open(page, "news.html");
-    const card = cards(page).nth(2);
+    const card = cards(page).nth(3);
     await expect(card.locator("a.news-card-link")).toHaveAttribute("href", DHAR_FILE);
     await expect(card).not.toHaveClass(/news-featured/);
     await expect(page.locator(".news-card.news-featured")).toHaveCount(1);
@@ -1518,7 +1524,7 @@ test.describe("news list with Dharbendra Kunwar's welcome", () => {
   test("its card photo is the 450 × 600 poster, with matching width and height", async ({ page }) => {
     expect(imageSize(DHAR_FACTS.poster.src.slice(1)), "the poster file itself").toEqual([DHAR_FACTS.poster.width, DHAR_FACTS.poster.height]);
     await open(page, "news.html");
-    const img = cards(page).nth(2).locator(".news-card-media img");
+    const img = cards(page).nth(3).locator(".news-card-media img");
     await expect(img).toHaveAttribute("src", DHAR_FACTS.poster.src.slice(1));
     await expect(img).toHaveAttribute("width", String(DHAR_FACTS.poster.width));
     await expect(img).toHaveAttribute("height", String(DHAR_FACTS.poster.height));
@@ -1527,7 +1533,7 @@ test.describe("news list with Dharbendra Kunwar's welcome", () => {
 
   test("the card is in Nepali with the Players category खेलाडी and its Bikram Sambat date", async ({ page }) => {
     await open(page, "news.html", "ne");
-    const card = cards(page).nth(2);
+    const card = cards(page).nth(3);
     await expect(card.locator("a.news-card-link")).toHaveAttribute("href", DHAR_FILE);
     await expect(card.locator("h3:visible")).toHaveText(DHAR_FACTS.title_ne);
     await expect(card.locator(".news-meta")).toContainText("खेलाडी");
@@ -1535,7 +1541,7 @@ test.describe("news list with Dharbendra Kunwar's welcome", () => {
     await expect(card.locator(".news-summary:visible")).toHaveText(DHAR_FACTS.summary_ne);
   });
 
-  test("the Players filter shows it after his featured video message; Club announcements and Coaching staff don't show it", async ({ page }) => {
+  test("the Players filter shows it after the auction signings and his video message; Club announcements and Coaching staff don't show it", async ({ page }) => {
     expect(DHAR.category).toBe("players");
     await open(page, "news.html");
     const visibleHrefs = () => page.locator(".news-card:visible a.news-card-link").evaluateAll(as => as.map(a => a.getAttribute("href")));

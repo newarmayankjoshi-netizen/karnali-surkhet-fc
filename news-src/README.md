@@ -38,6 +38,7 @@ English first, then a line `<!-- ne -->`, then the Nepali text. Supported format
 | Field | Notes |
 |---|---|
 | `id` | Stable, unique editorial identifier for integrations. Defaults to the slug. |
+| `layout` | `squad` for a squad announcement: position counters, animated player cards and tap-to-enlarge. Each `##` heading must be followed by its card images. |
 | `featured` | `true` gives a story lead priority. When several are marked, the newest wins. `false` excludes a story from the automatic lead. |
 | `tags` | Comma-separated search terms. Include English and Nepali equivalents as needed. |
 | `image_caption`, `image_caption_ne` | Verified photo caption in both languages. |

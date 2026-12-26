@@ -19,8 +19,8 @@ const PUBLIC = path.join(ROOT, "public"); // the published website (firebase.jso
 const SITE = "https://karnalisurkhetfc.com";
 const SHARE_IMAGE = "/img/news/share-default.jpg";
 const NEWS_JS = "news.js?v=20261214-ksfc-tv";
-const ARTICLE_JS = "news-article.js?v=20261210-editorial";
-const NEWS_CSS = "news.css?v=20261226-fullscreen-video";
+const ARTICLE_JS = "news-article.js?v=20261227-viewer";
+const NEWS_CSS = "news.css?v=20261227-half3";
 
 const CATEGORIES = {
   club: "Club announcements",
@@ -293,7 +293,7 @@ function articlePage(sh, a, articles, media) {
   const storyLink = (item) => `<a href="/news/${item.slug}.html">${t(item.title, item.title_ne)}</a>`;
   const neighbour = (item, en, ne, rel) => item ? `<div><span>${t(en, ne)}</span>${storyLink(item).replace("<a ", `<a rel="${rel}" `)}</div>` : "";
   const minutesNe = new Intl.NumberFormat("ne-NP", { numberingSystem: "deva" }).format(a.minutes[1]);
-  const main = `<article class="section news-article"><div class="wrap news-wrap">` +
+  const main = `<article class="section news-article${a.layout === "squad" ? " news-squad" : ""}"><div class="wrap news-wrap">` +
     `<p class="news-back"><a href="news.html">← All news</a></p>` +
     `<div class="label news-meta"><span>${CATEGORIES[a.category]}</span> · ${dateHtml(a)}</div>` +
     (a.display_heading
