@@ -120,6 +120,41 @@
     },
     {
       "category": "players",
+      "title": "Dharbendra Kunwar welcomed at the airport",
+      "title_ne": "विमानस्थलमा धर्वेन्द्र कुँवरको स्वागत",
+      "photos": [
+        {
+          "src": "/img/news/dharbendra-arrival-welcome-1.webp",
+          "alt": "Dharbendra Kunwar, in a club scarf and holding flowers, stands beside a man in a black jacket who points towards him.",
+          "alt_ne": "क्लबको स्कार्फ लगाएर फूल समातेका धर्वेन्द्र कुँवर र उनीतर्फ औँल्याउँदै गरेका कालो ज्याकेट लगाएका एक पुरुष।",
+          "caption": "Dharbendra Kunwar is welcomed at the airport with flowers and a club scarf.",
+          "caption_ne": "विमानस्थलमा फूल र क्लबको स्कार्फसहित धर्वेन्द्र कुँवरको स्वागत।"
+        },
+        {
+          "src": "/img/news/dharbendra-arrival-welcome-2.webp",
+          "alt": "Dharbendra Kunwar smiles with two bouquets in his arms beside a man in a navy jacket.",
+          "alt_ne": "गाढा नीलो ज्याकेट लगाएका एक पुरुषसँगै दुई वटा फूलको गुच्छा समातेर मुस्कुराइरहेका धर्वेन्द्र कुँवर।",
+          "caption": "All smiles as Kunwar poses with his welcome bouquets.",
+          "caption_ne": "स्वागतमा पाएका फूलका गुच्छासहित मुस्कुराउँदै कुँवर।"
+        },
+        {
+          "src": "/img/news/dharbendra-arrival-flowers.webp",
+          "alt": "Side view of Dharbendra Kunwar looking down at his flowers, with a club scarf around his neck.",
+          "alt_ne": "घाँटीमा क्लबको स्कार्फ लगाएर हातका फूलतिर हेरिरहेका धर्वेन्द्र कुँवरको छेउबाट खिचिएको तस्बिर।",
+          "caption": "A quiet moment for Kunwar in Surkhet Karnali FC colours.",
+          "caption_ne": "सुर्खेत कर्णाली एफसीको स्कार्फमा कुँवरको एक शान्त क्षण।"
+        },
+        {
+          "src": "/img/news/dharbendra-arrival-cameras.webp",
+          "alt": "Dharbendra Kunwar, seen between two people in the foreground, is filmed on a phone.",
+          "alt_ne": "अगाडि रहेका दुई जनाको बीचबाट देखिएका धर्वेन्द्र कुँवर, जसको भिडियो फोनमा खिचिँदै छ।",
+          "caption": "Kunwar faces the cameras on his arrival.",
+          "caption_ne": "आगमनका क्रममा क्यामेराअगाडि कुँवर।"
+        }
+      ]
+    },
+    {
+      "category": "players",
       "title": "Surkhet Karnali FC owners welcome Dharbendra Kunwar in Australia",
       "title_ne": "अस्ट्रेलियामा सुर्खेत कर्णाली एफसीका सञ्चालकद्वारा धर्वेन्द्र कुँवरको स्वागत",
       "photos": [

@@ -286,7 +286,8 @@ describe("AI labels the club keeps (club decision, 8 Dec 2026)", () => {
     "img/news/sumit-shrestha-poster.webp", "img/news/sumit-shrestha-share.jpg",
     "img/news/aman-pratap-adhikary-poster.webp", "img/news/aman-pratap-adhikary-share.jpg",
     "img/news/bal-gopal-shahukhala-head-coach-poster.webp", "img/news/bal-gopal-shahukhala-head-coach-share.jpg",
-    "img/news/dharbendra-kunwar-poster.webp", "img/news/dharbendra-kunwar-share.jpg"]) {
+    "img/news/dharbendra-kunwar-poster.webp", "img/news/dharbendra-kunwar-share.jpg",
+    "img/news/dharbendra-kunwar-city-star-poster.webp", "img/news/dharbendra-kunwar-city-star-share.jpg"]) {
     test(`${f} still says it is AI-made (IPTC trainedAlgorithmicMedia)`, () => {
       const buf = fs.readFileSync(path.join(PUBLIC, f));
       assert.deepStrictEqual(digitalSourceTypes(buf), [AI_LABEL]);

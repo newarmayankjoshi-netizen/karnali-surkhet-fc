@@ -92,7 +92,7 @@ test("Load more reveals the next group and takes keyboard focus to the first new
 });
 
 test("Dharbendra Kunwar’s welcome gallery has only the two photos in English and Nepali", async ({ page }) => {
-  for (const [language, name] of [["en", "Dharbendra Kunwar"], ["ne", "धर्वेन्द्र कुँवर"]]) {
+  for (const [language, name] of [["en", "Dharbendra Kunwar in Australia"], ["ne", "अस्ट्रेलियामा"]]) {
     await open(page, "news.html", language);
     await page.locator("#galleries select").selectOption("players");
     const album = page.locator(".gallery-group").filter({ has: page.getByRole("heading", { name }) });
@@ -105,6 +105,31 @@ test("Dharbendra Kunwar’s welcome gallery has only the two photos in English a
       await image.evaluate((img) => img.decode());
       await expect(image).toBeVisible();
       if (index === 1) await page.keyboard.press("ArrowRight");
+    }
+  }
+});
+
+test("Dharbendra Kunwar’s airport welcome gallery shows its four photos with captions in English and Nepali", async ({ page }) => {
+  for (const [language, name, caption] of [
+    ["en", "Dharbendra Kunwar welcomed at the airport", "Dharbendra Kunwar is welcomed at the airport with flowers and a club scarf."],
+    ["ne", "विमानस्थलमा धर्वेन्द्र कुँवरको स्वागत", "विमानस्थलमा फूल र क्लबको स्कार्फसहित धर्वेन्द्र कुँवरको स्वागत।"],
+  ]) {
+    await open(page, "news.html", language);
+    await page.locator("#galleries select").selectOption("players");
+    const album = page.locator(".gallery-group").filter({ has: page.getByRole("heading", { name, exact: true }) });
+    await expect(album.locator(".gallery-open")).toHaveCount(4);
+    await album.locator(".gallery-open").first().click();
+    const dialog = page.locator(".gallery-dialog");
+    await expect(dialog.locator("figcaption")).toContainText(caption);
+    const image = dialog.locator("img.gallery-full");
+    const gallery = metadata.galleries.find((g) => g.title === "Dharbendra Kunwar welcomed at the airport");
+    for (const [i, photo] of ["welcome-1", "welcome-2", "flowers", "cameras"].entries()) {
+      const details = gallery.photos[i];
+      await expect(image).toHaveAttribute("src", new RegExp(`/dharbendra-arrival-${photo}\\.webp$`));
+      await expect(image).toHaveAttribute("alt", language === "ne" ? details.alt_ne : details.alt);
+      await expect(dialog.locator("figcaption")).toContainText(language === "ne" ? details.caption_ne : details.caption);
+      await image.evaluate((img) => img.decode());
+      if (photo !== "cameras") await page.keyboard.press("ArrowRight");
     }
   }
 });

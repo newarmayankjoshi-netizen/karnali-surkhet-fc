@@ -11,10 +11,10 @@ date_ne: २०८३ मंसिर २५
 category: players
 summary: Jumla-born forward and Nepal U-20 captain Dharbendra Kunwar comes home to Karnali as Surkhet Karnali FC's City Star signing for the Nepal Football League.
 summary_ne: जुम्लामा जन्मिएका फरवार्ड तथा नेपाल यु-२० टोलीका कप्तान धर्वेन्द्र कुँवर नेपाल फुटबल लिगका लागि सुर्खेत कर्णाली एफसीको सिटी स्टार साइनिङका रूपमा कर्णाली फर्किएका छन्।
-image: /img/news/dharbendra-kunwar-poster.webp
-image_alt: Welcome Home poster for Dharbendra Kunwar, City Star signing of Surkhet Karnali FC, wearing the club's green kit
-image_alt_ne: क्लबको हरियो पोसाकमा धर्वेन्द्र कुँवर, सुर्खेत कर्णाली एफसीको सिटी स्टार साइनिङको स्वागत पोस्टर
-share_image: /img/news/dharbendra-kunwar-share.jpg
+image: /img/news/dharbendra-kunwar-city-star-poster.webp
+image_alt: Welcome poster for Dharbendra Kunwar, City Star signing of Surkhet Karnali FC, arriving with a suitcase and backpack in a purple and white T-shirt
+image_alt_ne: बैजनी र सेतो टिसर्टमा झोला र सुटकेससहित आइपुगेका धर्वेन्द्र कुँवर, सुर्खेत कर्णाली एफसीको सिटी स्टार साइनिङको स्वागत पोस्टर
+share_image: /img/news/dharbendra-kunwar-city-star-share.jpg
 ---
 Surkhet Karnali FC is proud to announce **Dharbendra Kunwar** as the club's **City Star signing** for the Nepal Football League.
 

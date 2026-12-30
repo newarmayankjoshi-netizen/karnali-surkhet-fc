@@ -1465,8 +1465,8 @@ const DHAR_FACTS = {
   summary: "Jumla-born forward and Nepal U-20 captain Dharbendra Kunwar comes home to Karnali as Surkhet Karnali FC's City Star signing for the Nepal Football League.",
   summary_ne: "जुम्लामा जन्मिएका फरवार्ड तथा नेपाल यु-२० टोलीका कप्तान धर्वेन्द्र कुँवर नेपाल फुटबल लिगका लागि सुर्खेत कर्णाली एफसीको सिटी स्टार साइनिङका रूपमा कर्णाली फर्किएका छन्।",
   date_ne: "२०८३ मंसिर २५", // 11 December 2026 in Bikram Sambat, the publishing date (8 Dec = मंसिर २२, 9 Dec = मंसिर २३)
-  image_alt: "Welcome Home poster for Dharbendra Kunwar, City Star signing of Surkhet Karnali FC, wearing the club's green kit",
-  image_alt_ne: "क्लबको हरियो पोसाकमा धर्वेन्द्र कुँवर, सुर्खेत कर्णाली एफसीको सिटी स्टार साइनिङको स्वागत पोस्टर",
+  image_alt: "Welcome poster for Dharbendra Kunwar, City Star signing of Surkhet Karnali FC, arriving with a suitcase and backpack in a purple and white T-shirt",
+  image_alt_ne: "बैजनी र सेतो टिसर्टमा झोला र सुटकेससहित आइपुगेका धर्वेन्द्र कुँवर, सुर्खेत कर्णाली एफसीको सिटी स्टार साइनिङको स्वागत पोस्टर",
   en: [
     "City Star signing",
     "Nepal Football League",
@@ -1499,8 +1499,8 @@ const DHAR_FACTS = {
     "पछि धर्वेन्द्र अस्ट्रेलिया गए। तर जुम्लाका डाँडाकाँडा, कर्णालीका जनता र कपडाको बलबाट सुरु भएको खेल उनको मनबाट कहिल्यै टाढा भएन। अब उनले आफ्नो घरको मैदान र सधैं साथ दिने कर्णालीवासीको मायाका लागि फर्कने निर्णय गरेका छन्।",
   ],
   closing_ne: "स्वागत छ, धर्वेन्द्र। अब यो तपाईंको घर हो, र स्नो लेपर्ड्स तपाईंलाई पाएर गर्वित छ।",
-  poster: { src: "/img/news/dharbendra-kunwar-poster.webp", width: 450, height: 600 },
-  share: "img/news/dharbendra-kunwar-share.jpg",
+  poster: { src: "/img/news/dharbendra-kunwar-city-star-poster.webp", width: 720, height: 900 },
+  share: "img/news/dharbendra-kunwar-city-star-share.jpg",
 };
 
 test.describe("news list with Dharbendra Kunwar's welcome", () => {
@@ -1521,7 +1521,7 @@ test.describe("news list with Dharbendra Kunwar's welcome", () => {
     await expect(card.locator(".news-card-media img")).toHaveAttribute("loading", "lazy");
   });
 
-  test("its card photo is the 450 × 600 poster, with matching width and height", async ({ page }) => {
+  test("its card photo is the 720 × 900 poster, with matching width and height", async ({ page }) => {
     expect(imageSize(DHAR_FACTS.poster.src.slice(1)), "the poster file itself").toEqual([DHAR_FACTS.poster.width, DHAR_FACTS.poster.height]);
     await open(page, "news.html");
     const img = cards(page).nth(3).locator(".news-card-media img");
@@ -1618,7 +1618,7 @@ test.describe("Dharbendra Kunwar's welcome article", () => {
     await expect(page.locator("main .news-body:visible")).toContainText("Jawalakhel Youth Club");
   });
 
-  test("the poster is shown at its real size, 450 × 600, and its width/height attributes match", async ({ page }) => {
+  test("the poster is shown at its real size, 720 × 900, and its width/height attributes match", async ({ page }) => {
     await open(page, DHAR_FILE);
     const img = page.locator("figure.news-figure img");
     await expect(img).toHaveAttribute("src", DHAR_FACTS.poster.src);
