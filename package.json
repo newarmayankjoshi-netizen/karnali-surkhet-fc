@@ -13,6 +13,7 @@
     "review:approve": "node scripts/review-gate.js approve",
     "review:status": "node scripts/review-gate.js status",
     "build:news": "node scripts/build-news.js",
+    "build:fixtures": "node scripts/build-fixtures.js",
     "test:news-build": "node --test tests/build-news.test.js",
     "test:images": "node --test tests/image-metadata.test.js"
   },

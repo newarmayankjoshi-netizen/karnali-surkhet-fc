@@ -1,0 +1,154 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Surkhet Karnali FC//Fixtures//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Surkhet Karnali FC
+BEGIN:VEVENT
+UID:2027-leg1-dhangadhi-fc-v-surkhet-karnali-fc@karnalisurkhetfc.com
+DTSTAMP:20270101T000000Z
+SEQUENCE:0
+DTSTART:20270219T091500Z
+DTEND:20270219T111500Z
+SUMMARY:Dhangadhi FC v Surkhet Karnali FC
+DESCRIPTION:Away game. Kick-off 3:00 PM in Nepal. Dates and times may cha
+ nge\, so check https://karnalisurkhetfc.com/matches.html
+URL:https://karnalisurkhetfc.com/matches.html
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT2H
+DESCRIPTION:Dhangadhi FC v Surkhet Karnali FC
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-leg1-surkhet-karnali-fc-v-lalitpur-city-fc@karnalisurkhetfc.com
+DTSTAMP:20270101T000000Z
+SEQUENCE:0
+DTSTART:20270223T091500Z
+DTEND:20270223T111500Z
+SUMMARY:Surkhet Karnali FC v Lalitpur City FC
+DESCRIPTION:Home game. Kick-off 3:00 PM in Nepal. Dates and times may cha
+ nge\, so check https://karnalisurkhetfc.com/matches.html
+URL:https://karnalisurkhetfc.com/matches.html
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT2H
+DESCRIPTION:Surkhet Karnali FC v Lalitpur City FC
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-leg1-surkhet-karnali-fc-v-birgunj-allstars-fc@karnalisurkhetfc.c
+ om
+DTSTAMP:20270101T000000Z
+SEQUENCE:0
+DTSTART:20270228T091500Z
+DTEND:20270228T111500Z
+SUMMARY:Surkhet Karnali FC v Birgunj Allstars FC
+DESCRIPTION:Home game. Kick-off 3:00 PM in Nepal. Dates and times may cha
+ nge\, so check https://karnalisurkhetfc.com/matches.html
+URL:https://karnalisurkhetfc.com/matches.html
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT2H
+DESCRIPTION:Surkhet Karnali FC v Birgunj Allstars FC
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-leg1-chitwan-fc-v-surkhet-karnali-fc@karnalisurkhetfc.com
+DTSTAMP:20270101T000000Z
+SEQUENCE:0
+DTSTART:20270306T121500Z
+DTEND:20270306T141500Z
+SUMMARY:Chitwan FC v Surkhet Karnali FC
+DESCRIPTION:Away game. Kick-off 6:00 PM in Nepal. Dates and times may cha
+ nge\, so check https://karnalisurkhetfc.com/matches.html
+URL:https://karnalisurkhetfc.com/matches.html
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT2H
+DESCRIPTION:Chitwan FC v Surkhet Karnali FC
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-leg1-surkhet-karnali-fc-v-kathmandu-rayzrs-fc@karnalisurkhetfc.c
+ om
+DTSTAMP:20270101T000000Z
+SEQUENCE:0
+DTSTART:20270310T071500Z
+DTEND:20270310T091500Z
+SUMMARY:Surkhet Karnali FC v Kathmandu Rayzrs FC
+DESCRIPTION:Home game. Kick-off 1:00 PM in Nepal. Dates and times may cha
+ nge\, so check https://karnalisurkhetfc.com/matches.html
+URL:https://karnalisurkhetfc.com/matches.html
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT2H
+DESCRIPTION:Surkhet Karnali FC v Kathmandu Rayzrs FC
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-leg1-surkhet-karnali-fc-v-jhapa-fc@karnalisurkhetfc.com
+DTSTAMP:20270101T000000Z
+SEQUENCE:0
+DTSTART:20270317T071500Z
+DTEND:20270317T091500Z
+SUMMARY:Surkhet Karnali FC v Jhapa FC
+DESCRIPTION:Home game. Kick-off 1:00 PM in Nepal. Dates and times may cha
+ nge\, so check https://karnalisurkhetfc.com/matches.html
+URL:https://karnalisurkhetfc.com/matches.html
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT2H
+DESCRIPTION:Surkhet Karnali FC v Jhapa FC
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-leg1-pokhara-thunders-fc-v-surkhet-karnali-fc@karnalisurkhetfc.c
+ om
+DTSTAMP:20270101T000000Z
+SEQUENCE:0
+DTSTART:20270323T071500Z
+DTEND:20270323T091500Z
+SUMMARY:Pokhara Thunders FC v Surkhet Karnali FC
+DESCRIPTION:Away game. Kick-off 1:00 PM in Nepal. Dates and times may cha
+ nge\, so check https://karnalisurkhetfc.com/matches.html
+URL:https://karnalisurkhetfc.com/matches.html
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT2H
+DESCRIPTION:Pokhara Thunders FC v Surkhet Karnali FC
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-leg1-butwal-lumbini-fc-v-surkhet-karnali-fc@karnalisurkhetfc.com
+DTSTAMP:20270101T000000Z
+SEQUENCE:0
+DTSTART:20270327T091500Z
+DTEND:20270327T111500Z
+SUMMARY:Butwal Lumbini FC v Surkhet Karnali FC
+DESCRIPTION:Away game. Kick-off 3:00 PM in Nepal. Dates and times may cha
+ nge\, so check https://karnalisurkhetfc.com/matches.html
+URL:https://karnalisurkhetfc.com/matches.html
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT2H
+DESCRIPTION:Butwal Lumbini FC v Surkhet Karnali FC
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:2027-leg1-surkhet-karnali-fc-v-dharan-bulls-fc@karnalisurkhetfc.com
+DTSTAMP:20270101T000000Z
+SEQUENCE:0
+DTSTART:20270331T091500Z
+DTEND:20270331T111500Z
+SUMMARY:Surkhet Karnali FC v Dharan Bulls FC
+DESCRIPTION:Home game. Kick-off 3:00 PM in Nepal. Dates and times may cha
+ nge\, so check https://karnalisurkhetfc.com/matches.html
+URL:https://karnalisurkhetfc.com/matches.html
+BEGIN:VALARM
+ACTION:DISPLAY
+TRIGGER:-PT2H
+DESCRIPTION:Surkhet Karnali FC v Dharan Bulls FC
+END:VALARM
+END:VEVENT
+END:VCALENDAR

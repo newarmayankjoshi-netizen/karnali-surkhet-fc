@@ -13,7 +13,7 @@ const PUBLIC = path.join(ROOT, config.public);
 const PORT = Number(process.env.PORT || 4173);
 
 const TYPES = {
-  ".mp4": "video/mp4",
+  ".mp4": "video/mp4", ".ics": "text/calendar",
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css",
   ".svg": "image/svg+xml", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg",
   ".pdf": "application/pdf", ".zip": "application/zip", ".jpeg": "image/jpeg",

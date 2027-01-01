@@ -231,17 +231,19 @@ test.describe("only the public/ folder is published", () => {
     expect(files, "public/ looks empty").toEqual(expect.arrayContaining(["index.html", "sitemap.xml", "robots.txt", "security.txt", "fonts/OFL.txt", "img/news/share-default.jpg"]));
     // macOS Finder drops .DS_Store files everywhere; Firebase hides them ("**/.*").
     const real = files.filter(f => !f.endsWith("/") && !/(^|\/)\.DS_Store$/.test(f));
-    // Only the reviewed versions of the player videos may be published.
+    // Only the reviewed versions of these videos may be published.
     const videos = new Map([
       ["video/dharbendra-australia.mp4", "7de437046781973c82052332b734494597887e1b1b3139f124b8ee5e0e46e973"],
       ["video/dharbendra-message-isolated-voice.mp4", "6b3e5dba47592240826054c1cdbe4b1d5b5f9c4933f78afc61aefbf75a669215"],
       ["video/sumit-shrestha-marquee.mp4", "d0b2bbc18ad9f9687b156032757736129173bd2d8ed8e331db43499faa2b9afb"],
+      ["video/happy-new-year-2027.mp4", "fba922b35482e7f874f972995cedf85e0300e7b7bb2f3af90d42e19fd0515bd8"],
     ]);
     for (const [file, digest] of videos) {
       const bytes = fs.readFileSync(path.join(PUBLIC, file));
       expect(require("node:crypto").createHash("sha256").update(bytes).digest("hex"), file).toBe(digest);
     }
-    const wrongType = real.filter(f => !videos.has(f) && !/\.(html|js|css|webp|png|jpe?g|svg|woff2|xml|txt)$/.test(f)
+    // The "Add to my calendar" file: this one only, not every .ics.
+    const wrongType = real.filter(f => !videos.has(f) && f !== "surkhet-karnali-fixtures.ics" && !/\.(html|js|css|webp|png|jpe?g|svg|woff2|xml|txt)$/.test(f)
       && !/^media\/[\w/-]+\.(pdf|zip)$/.test(f));
     expect(wrongType, "website files and approved media downloads only").toEqual([]);
     const txt = real.filter(f => f.endsWith(".txt"));

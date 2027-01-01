@@ -51,6 +51,13 @@ test("security.txt is published", async ({ request }) => {
   expect(await res.text()).toContain("Contact: mailto:admin@karnalisurkhetfc.com");
 });
 
+test("the Add to my calendar file is served as a calendar", async ({ request }) => {
+  const res = await request.get("/surkhet-karnali-fixtures.ics");
+  expect(res.status()).toBe(200);
+  expect(res.headers()["content-type"]).toMatch(/^text\/calendar\b/);
+  expect((await res.text()).match(/^BEGIN:VEVENT\r?$/gm)).toHaveLength(9);
+});
+
 test("contact form server is up and refuses bad requests", async ({ request }) => {
   expect((await request.get("/api/contact/config")).status()).toBe(200);
   expect((await request.get("/api/contact")).status()).toBe(405);

@@ -178,7 +178,7 @@ function shell() {
   const take = (re, what) => { const m = src.match(re); if (!m) fail(`matches.html: can't find ${what}`); return m; };
   const head = take(/^([\s\S]*?)<title>[\s\S]*?(<link rel="icon"[^>]*>)\n?([\s\S]*?<\/style>)/, "the head");
   const body = take(/<\/head><body[^>]*>([\s\S]*?)<main id="top">[\s\S]*?<\/main>([\s\S]*?)(<script[\s\S]*)<\/body><\/html>\s*$/, "the body");
-  const scripts = body[3].split("\n").filter((l) => l.trim() && !l.includes("countdown.js")).join("\n");
+  const scripts = body[3].split("\n").filter((l) => l.trim() && !/countdown\.js|matches-calendar\.js/.test(l)).join("\n");
   const header = body[1].replace(/ aria-current="page"/g, "").replace('<a href="news.html">', '<a href="news.html" aria-current="page">');
   if (!header.includes('aria-current="page"')) fail("matches.html: the header has no News link");
   return { start: head[1], icon: head[2], style: head[3], header, footer: body[2], scripts };

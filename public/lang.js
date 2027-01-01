@@ -51,9 +51,14 @@
     "Follow the Snow Leopards through every matchday.":"हरेक खेल दिन स्नो लेपर्ड्सलाई पछ्याउनुहोस्।",
     "Matchday":"खेल दिन","Be there":"उपस्थित हुनुहोस्",
     "Venue, ticketing and supporter information will be added when available.":"स्थल, टिकट र समर्थकसम्बन्धी जानकारी उपलब्ध भएपछि थपिनेछ।",
-    "Fixtures pending.":"खेल तालिका प्रतिक्षामा।","Details soon.":"विवरण चाँडै।",
-    "Our first set of matches is not finalised yet. Official fixtures, kick-off times and venues will be published here as soon as they are confirmed.":"हाम्रो पहिलो खेल तालिका अझै अन्तिम भएको छैन। आधिकारिक तालिका, खेल सुरु हुने समय र स्थल पुष्टि हुनेबित्तिकै यहाँ प्रकाशित गरिनेछ।",
-    "Status":"स्थिति","Calendar in progress":"तालिका तयार हुँदैछ","The league starts on 13 February 2027. Fixture dates, kick-off times and venues are being finalised with organisers.":"लिग २०८३ फागुन १ गते (१३ फेब्रुअरी २०२७) देखि सुरु हुँदैछ। खेलका मिति, सुरु हुने समय र स्थान आयोजकसँग मिलाएर अन्तिम बनाइँदै छन्।",
+    "Status":"स्थिति",
+    "1:00 PM":"दिउँसो १:०० बजे","3:00 PM":"दिउँसो ३:०० बजे","6:00 PM":"साँझ ६:०० बजे","Dharan Bulls FC":"धरान बुल्स एफसी",
+    "Lalitpur City FC":"ललितपुर सिटी एफसी","Jhapa FC":"झापा एफसी","Kathmandu Rayzrs FC":"काठमाडौं रेजर्स एफसी","Birgunj Allstars FC":"वीरगन्ज अलस्टार्स एफसी","Butwal Lumbini FC":"बुटवल लुम्बिनी एफसी",
+    "Chitwan FC":"चितवन एफसी","Pokhara Thunders FC":"पोखरा थन्डर्स एफसी","Dhangadhi FC":"धनगढी एफसी","First leg fixtures.":"पहिलो चरणका खेलहरू।","Nine matches.":"नौ खेल।",
+    "Surkhet Karnali FC's nine matches in the first leg of the Nepal Football League 2027. All kick-off times are in Nepal time.":"नेपाल फुटबल लिग २०२७ को पहिलो चरणमा सुर्खेत कर्णाली एफसीका नौ खेल। सबै खेल नेपाली समयअनुसार सुरु हुनेछन्।","Our matches":"हाम्रा खेलहरू","See all 45 first leg matches":"पहिलो चरणका सबै ४५ खेल हेर्नुहोस्","13 February to 2 March":"फागुन १ देखि १८ गतेसम्म",
+    "3 to 19 March":"फागुन १९ देखि चैत ५ गतेसम्म","20 March to 4 April":"चैत ६ देखि २१ गतेसम्म","Dates, times and venues may be changed by the NFL Committee, with notice. The organiser may postpone, move or cancel a match in unavoidable circumstances.":"एनएफएल समितिले सूचना दिएर मिति, समय र स्थान परिवर्तन गर्न सक्छ। अपरिहार्य अवस्थामा आयोजकले खेल स्थगित गर्न, सार्न वा रद्द गर्न सक्छ।","First leg published":"पहिलो चरणको तालिका प्रकाशित","The league starts on 13 February 2027. Venues will be added here once they are confirmed.":"लिग २०८३ फागुन १ गते (१३ फेब्रुअरी २०२७) देखि सुरु हुँदैछ। खेल हुने स्थान पुष्टि भएपछि यहाँ थपिनेछ।",
+    "Home game":"घरेलु खेल","Away game":"अवे खेल","The home team is listed first.":"घरेलु टोलीको नाम पहिले दिइएको छ।",
+    "List":"सूची","Calendar":"पात्रो","Add to my calendar":"मेरो पात्रोमा थप्नुहोस्","Saves our nine matches to your phone or computer. Saved matches don't update by themselves, so check this page for changes.":"हाम्रा नौ खेल तपाईंको फोन वा कम्प्युटरमा सुरक्षित हुन्छन्। सुरक्षित गरिएका खेल आफैं अद्यावधिक हुँदैनन्, त्यसैले परिवर्तनका लागि यो पृष्ठ हेर्नुहोस्।",
     "League kick-off":"लिगको सुरुवात","13 February 2027":"२०८३ फागुन १ गते","Days":"दिन","Hours":"घण्टा","Minutes":"मिनेट","Seconds":"सेकेन्ड",
     "The league is under way.":"लिग सुरु भइसकेको छ।",
     "Updates":"अपडेट","Where to check":"कहाँ हेर्ने","Follow this page and our news section for confirmed schedule announcements.":"पुष्टि भएका तालिका सूचनाका लागि यो पृष्ठ र हाम्रो समाचार खण्ड हेर्नुहोस्।",
@@ -680,6 +685,8 @@
     if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:") || href.startsWith("javascript:")) return false;
     const url = new URL(a.href, location.href);
     if (url.origin !== location.origin) return false;
+    // Files download without leaving the page, so the cover would never clear.
+    if (/\.(ics|pdf|zip)$/i.test(url.pathname)) return false;
     if (url.pathname === location.pathname && url.search === location.search && url.hash) return false;
     return true;
   };
