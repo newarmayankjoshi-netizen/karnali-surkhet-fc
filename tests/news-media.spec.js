@@ -61,6 +61,41 @@ for (const width of [375, 390, 768, 1024, 1440, 1920]) {
   });
 }
 
+// The banner stays dark on the light page, so its text must stay light (it was once dark on dark).
+for (const [language, heading, tabs] of [
+  ["en", "News & Media Centre", ["Latest news", "SKFC TV", "Galleries"]],
+  ["ne", "समाचार तथा मिडिया केन्द्र", ["ताजा समाचार", "एसकेएफसी टीभी", "तस्बिर सङ्ग्रह"]],
+]) {
+  test(`the banner's heading and tabs are easy to read on its dark background, in ${language === "ne" ? "Nepali" : "English"}`, async ({ page }) => {
+    await open(page, "news.html", language);
+    const banner = page.locator(".news-masthead");
+    await expect(banner.locator("h1 span:visible")).toHaveText(heading);
+    await expect(banner.locator(".media-nav a span:visible")).toHaveText(tabs);
+    // The gradient runs between these two colours, so text readable on both ends is readable all along it.
+    await expect(banner).toHaveCSS("background-image", /^linear-gradient\(115deg, rgb\(10, 19, 66\), rgb\(4, 9, 33\) 78%\)$/);
+    const spans = banner.locator("h1 span:visible, .media-nav a span:visible");
+    // The page fades in when it opens; once it has, nothing may be left see-through.
+    await expect.poll(() => spans.evaluateAll((all) => all.flatMap((span) => {
+      const faded = [];
+      for (let e = span; e; e = e.parentElement) if (getComputedStyle(e).opacity !== "1") faded.push(e.className || e.tagName);
+      return faded;
+    })), "see-through parts").toEqual([]);
+    const texts = await spans.evaluateAll((all) => all.map((span) => ({ text: span.textContent, color: getComputedStyle(span).color })));
+    expect(texts).toHaveLength(1 + tabs.length);
+    const luminance = (rgb) => {
+      const [r, g, b] = rgb.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    for (const { text, color } of texts) {
+      expect(color, `${text}: a solid colour`).toMatch(/^rgb\(\d+, \d+, \d+\)$/);
+      for (const background of [[10, 19, 66], [4, 9, 33]]) {
+        const [light, dark] = [luminance(color.match(/\d+/g).map(Number)), luminance(background)].sort((a, b) => b - a);
+        expect((light + 0.05) / (dark + 0.05), `${text}: contrast of ${color} on rgb(${background})`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+}
+
 test("search matches both languages, combines with category and provides an empty state", async ({ page }) => {
   await open(page, "news.html");
   const search = page.getByRole("searchbox");
@@ -81,13 +116,14 @@ test("Load more reveals the next group and takes keyboard focus to the first new
   await page.route("**/news.html?lang=en", (route) => route.fulfill({ contentType: "text/html", body: html }));
   await open(page, "news.html");
   await expect(page.locator(".news-card:visible")).toHaveCount(5);
-  // Every card is shown after one click (the real list plus the copy, as long as that is 10 or fewer).
+  // Five more cards with each click, until the whole list (the real one plus the copy) is shown.
   const total = html.match(/<article class="news-card[ "]/g).length;
   expect(total).toBeGreaterThan(5);
-  expect(total).toBeLessThanOrEqual(10);
-  await page.getByRole("button", { name: "Load more" }).click();
-  await expect(page.locator(".news-card:visible")).toHaveCount(total);
-  await expect(page.locator(".news-card").nth(5).locator("a")).toBeFocused();
+  for (let shown = 5; shown < total; shown += 5) {
+    await page.getByRole("button", { name: "Load more" }).click();
+    await expect(page.locator(".news-card:visible")).toHaveCount(Math.min(shown + 5, total));
+    await expect(page.locator(".news-card").nth(shown).locator("a")).toBeFocused();
+  }
   await expect(page.getByRole("button", { name: "Load more" })).toBeHidden();
 });
 

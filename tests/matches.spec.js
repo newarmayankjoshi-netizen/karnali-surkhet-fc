@@ -35,6 +35,20 @@ const CLUBS = {
   "Butwal Lumbini FC": ["butwal-lumbini", "बुटवल लुम्बिनी एफसी"],
   "Dharan Bulls FC": ["dharan-bulls", "धरान बुल्स एफसी"],
 };
+// Each club's home ground (nfl.com.np, 2 Jan 2027): every match is played at the home club's. Four clubs share Dasharath.
+const DASHARATH = ["Dasharath Stadium, Kathmandu", "दशरथ रंगशाला, काठमाडौं"];
+const GROUNDS = {
+  "Surkhet Karnali FC": ["Karnali Stadium, Surkhet", "कर्णाली रंगशाला, सुर्खेत"],
+  "Dhangadhi FC": ["Dhangadhi Stadium", "धनगढी रंगशाला"],
+  "Lalitpur City FC": DASHARATH,
+  "Birgunj Allstars FC": DASHARATH,
+  "Chitwan FC": DASHARATH,
+  "Kathmandu Rayzrs FC": DASHARATH,
+  "Jhapa FC": ["Mechi Stadium, Bhadrapur", "मेची रंगशाला, भद्रपुर"],
+  "Pokhara Thunders FC": ["Pokhara Stadium", "पोखरा रंगशाला"],
+  "Butwal Lumbini FC": ["ANFA Technical Centre, Butwal", "एन्फा टेक्निकल सेन्टर, बुटवल"],
+  "Dharan Bulls FC": ["Dharan Stadium", "धरान रंगशाला"],
+};
 const crestOf = name => `img/clubs/${CLUBS[name][0]}-crest.webp`;
 
 const DAY = 86_400_000;
@@ -69,6 +83,7 @@ function readList(ol) {
       en: text(li.match(/<span class="fx-en">([\s\S]*?)<\/small><\/span>/)[1]),
       ne: text(li.match(/<span class="fx-ne" lang="ne">([\s\S]*?)<\/small><\/span>/)[1]),
       time: li.match(/class="fx-time">([^<]+)</)[1],
+      venues: [...li.matchAll(/<span class="fx-venue">([^<]+)</g)].map(v => v[1]),
       label: (li.match(/<span class="fx-ha [^"]*">([^<]+)</) || [])[1],
     };
   });
@@ -103,8 +118,14 @@ test.describe("fixture facts", () => {
   });
 
   test("our matches are identical in both lists", () => {
-    const pick = m => ({ date: m.date, clock: m.clock, time: m.time, teams: m.teams, crests: m.crests, en: m.en, ne: m.ne });
+    const pick = m => ({ date: m.date, clock: m.clock, time: m.time, teams: m.teams, crests: m.crests, en: m.en, ne: m.ne, venues: m.venues });
     expect(all.filter(m => m.teams.includes(US)).map(pick)).toEqual(ours.map(pick));
+  });
+
+  test("every match in both lists is at the home club's stadium", () => {
+    expect(Object.keys(GROUNDS).sort()).toEqual(Object.keys(CLUBS).sort());
+    for (const m of [...ours, ...all]) expect(m.venues, `${m.date} ${m.teams.join(" v ")}`).toEqual([GROUNDS[m.teams[0]][0]]);
+    expect(html, "the old note that stadiums are still to come").not.toContain("Venues will be added");
   });
 
   test("the English date, Nepali date and time shown match each match's real date", () => {
@@ -139,6 +160,15 @@ test.describe("fixture facts", () => {
 const fixtures = page => page.locator(".fixtures");
 const listButton = (page, lang = "en") => page.locator(".fx-switch").getByRole("button", { name: lang === "ne" ? "सूची" : "List", exact: true });
 const calendarButton = (page, lang = "en") => page.locator(".fx-switch").getByRole("button", { name: lang === "ne" ? "पात्रो" : "Calendar", exact: true });
+
+/** WCAG contrast ratio of two "rgb(r, g, b)" colours. */
+function contrast(a, b) {
+  const [x, y] = [a, b].map(c => {
+    const [r, g, bl] = c.match(/\d+/g).map(v => v / 255).map(v => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+  });
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
 
 /** Things inside the fixtures panel that stick out of the screen or have their text cut off. */
 const layoutProblems = page => page.evaluate(() => {
@@ -187,6 +217,32 @@ for (const lang of LANGS) {
     await expect(more.locator(".fx-hint")).toHaveText(lang === "ne" ? "घरेलु टोलीको नाम पहिले दिइएको छ।" : "The home team is listed first.");
     if (lang === "ne") expect(await fixtures(page).innerText(), "English left in the Nepali fixtures").not.toMatch(/[A-Za-z]{2,}/);
     expect(await layoutProblems(page)).toEqual([]);
+  });
+
+  test(`every match shows its stadium, easy to read, in both lists, in ${words}`, async ({ page }) => {
+    await open(page, "matches.html", lang);
+    await page.locator("details.fx-all summary").click();
+    const venuesFor = matches => matches.map(m => GROUNDS[m.teams[0]][lang === "ne" ? 1 : 0]);
+    await expect(page.locator(".fx-ours .fx-venue:visible")).toHaveText(venuesFor(OURS));
+    await expect(page.locator("details.fx-all .fx-venue:visible")).toHaveText(venuesFor(all));
+    // Axe doesn't give a result for these, so check every colour behind the stadium here.
+    const colours = await page.locator(".fixtures .fx-venue").evaluateAll(venues => venues.map(v => {
+      const behind = [];
+      for (let e = v; e && !behind.length; e = e.parentElement) {
+        const css = getComputedStyle(e);
+        if (css.backgroundImage !== "none") behind.push(...css.backgroundImage.match(/rgba?\([^)]+\)/g));
+        else if (css.backgroundColor !== "rgba(0, 0, 0, 0)") behind.push(css.backgroundColor);
+      }
+      return { text: getComputedStyle(v).color, behind };
+    }));
+    expect(colours).toHaveLength(54);
+    for (const { text: front, behind } of colours) {
+      expect(behind.length).toBeGreaterThan(0);
+      for (const back of behind) {
+        for (const c of [front, back]) expect(c, "a solid colour").toMatch(/^rgb\(\d+, \d+, \d+\)$/);
+        expect(contrast(front, back), `${front} on ${back}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 
   // ---- Calendar view -------------------------------------------------------------------------
@@ -248,6 +304,107 @@ async function expectCalendar(page, lang) {
   await expect(page.locator("#fx-calendar .fx-match")).toHaveCount(9);
   for (const img of await page.locator("#fx-calendar .fx-match img").all()) await expect.poll(() => img.evaluate(i => i.naturalWidth)).toBeGreaterThan(0);
 }
+
+// ---- Match details, opened from the calendar -------------------------------------------------
+
+const FULL_WEEK = {
+  en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+  ne: ["आइतबार", "सोमबार", "मंगलबार", "बुधबार", "बिहीबार", "शुक्रबार", "शनिबार"],
+};
+const matchButtons = page => page.locator("#fx-calendar .fx-open");
+const details = page => page.locator("dialog.fx-dialog");
+const closeDetails = (page, lang = "en") => details(page).getByRole("button", { name: lang === "ne" ? "बन्द गर्नुहोस्" : "Close", exact: true });
+/** What the details window should say about a match, from the facts at the top of this file. */
+function detailsOf(m, lang) {
+  const ne = lang === "ne", day = FULL_WEEK[lang][weekday(m.date)];
+  const names = m.teams.map(t => ne ? CLUBS[t][1] : t);
+  return {
+    title: names.join(ne ? " विरुद्ध " : " v "),
+    label: ne ? (m.home ? "घरेलु खेल" : "अवे खेल") : (m.home ? "Home game" : "Away game"),
+    facts: ne
+      ? [["मिति", `${day}, २०८३ ${m.neMonth} ${toNe(m.neDay)} गते`],
+        ["खेल सुरु", `${m.hour === 18 ? "साँझ" : "दिउँसो"} ${toNe(m.hour - 12)}:०० बजे (नेपाली समय)`],
+        ["रंगशाला", GROUNDS[m.teams[0]][1]]]
+      : [["Date", `${day} ${Number(m.date.slice(8))} ${m.date.slice(5, 7) === "02" ? "February" : "March"} 2027`],
+        ["Kick-off", `${m.hour - 12}:00 PM (Nepal time)`],
+        ["Stadium", GROUNDS[m.teams[0]][0]]],
+    crests: m.teams.map(crestOf),
+  };
+}
+
+for (const lang of LANGS) {
+  const words = lang === "ne" ? "Nepali" : "English";
+
+  test(`pressing each match in the calendar shows its teams, date, kick-off and stadium, fitting the screen, in ${words}`, async ({ page }) => {
+    await open(page, "matches.html", lang);
+    await calendarButton(page, lang).click();
+    await expect(matchButtons(page)).toHaveCount(9);
+    await expect(details(page)).toBeHidden();
+    for (const [i, m] of OURS.entries()) {
+      const expected = detailsOf(m, lang);
+      await matchButtons(page).nth(i).click();
+      await expect(page.getByRole("dialog", { name: expected.title, exact: true })).toBeVisible();
+      await expect(details(page).locator("h3")).toHaveText(expected.title);
+      await expect(details(page).locator(".fx-ha")).toHaveText(expected.label);
+      await expect(details(page).locator("dt")).toHaveText(expected.facts.map(f => f[0]));
+      await expect(details(page).locator("dd")).toHaveText(expected.facts.map(f => f[1]));
+      const crests = details(page).locator("img");
+      expect(await crests.evaluateAll(imgs => imgs.map(img => img.getAttribute("src")))).toEqual(expected.crests);
+      await expect.poll(() => crests.evaluateAll(imgs => imgs.every(img => img.naturalWidth > 0 && img.checkVisibility()))).toBe(true);
+      const problems = await details(page).evaluate(d => [d, ...d.querySelectorAll("*")].filter(e => {
+        const r = e.getBoundingClientRect();
+        if (!r.width) return false;
+        return r.left < 0 || r.right > document.documentElement.clientWidth || r.top < 0 || r.bottom > innerHeight
+          || (getComputedStyle(e).display !== "inline" && e.scrollWidth > e.clientWidth + 2);
+      }).map(e => `${e.tagName}.${e.className} "${e.textContent.slice(0, 30)}"`));
+      expect(problems, `${expected.title}: off the screen or cut off`).toEqual([]);
+      expect((await closeDetails(page, lang).boundingBox()).height).toBeGreaterThanOrEqual(44);
+      await closeDetails(page, lang).click();
+      await expect(details(page)).toBeHidden();
+    }
+  });
+
+  test(`the open match details have no accessibility problems (WCAG 2.2 AA), in ${words}`, async ({ page }, testInfo) => {
+    test.skip(!["desktop-chrome", "small-phone"].includes(testInfo.project.name), "one wide and one narrow screen");
+    await open(page, "matches.html", lang);
+    await calendarButton(page, lang).click();
+    await matchButtons(page).first().click();
+    await expect(details(page)).toBeVisible();
+    const result = await new AxeBuilder({ page }).include("dialog.fx-dialog").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    expect(result.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target).join(", ")}`)).toEqual([]);
+  });
+}
+
+test("match details close with the button, the Escape key or a click outside, returning to the same match each time", async ({ page }) => {
+  await open(page, "matches.html");
+  await calendarButton(page).click();
+  const ways = [() => closeDetails(page).click(), () => page.keyboard.press("Escape"), () => page.mouse.click(3, 3)];
+  for (const [i, close] of ways.entries()) {
+    const match = matchButtons(page).nth(i + 3);
+    await match.click();
+    await expect(details(page).locator("h3")).toHaveText(detailsOf(OURS[i + 3], "en").title);
+    await details(page).locator("dl").click(); // a click inside keeps it open
+    await expect(details(page)).toBeVisible();
+    await close();
+    await expect(details(page)).toBeHidden();
+    await expect(match).toBeFocused();
+  }
+});
+
+test("match details open and close from the keyboard, with Enter or Space", async ({ page }) => {
+  await open(page, "matches.html");
+  await calendarButton(page).click();
+  for (const [i, key] of ["Enter", "Space"].entries()) {
+    const match = matchButtons(page).nth(i);
+    await match.focus();
+    await page.keyboard.press(key);
+    await expect(details(page).locator("h3")).toHaveText(detailsOf(OURS[i], "en").title);
+    await expect(closeDetails(page)).toBeFocused();
+    await page.keyboard.press(key);
+    await expect(details(page)).toBeHidden();
+    await expect(match).toBeFocused();
+  }
+});
 
 test("the List and Calendar buttons swap the view and say which one is on", async ({ page }) => {
   await open(page, "matches.html");
@@ -404,6 +561,9 @@ test.describe("the calendar file", () => {
     const utc = (m, hours) => new Date(Date.parse(`${m.date}T${m.hour}:00:00+05:45`) + hours * 3_600_000).toISOString().replace(/[-:]|\.000/g, "");
     expect(events.map(e => [field(e, "DTSTART"), field(e, "DTEND"), field(e, "SUMMARY"), field(e, "DESCRIPTION").split(" in Nepal")[0]]))
       .toEqual(OURS.map(m => [utc(m, 0), utc(m, 2), m.teams.join(" v "), `${m.home ? "Home" : "Away"} game. Kick-off ${m.hour - 12}:00 PM`]));
+    // The stadium, for the calendar app's map or directions (commas are written "\\," in this format).
+    expect(events.map(e => field(e, "LOCATION").replaceAll("\\,", ","))).toEqual(OURS.map(m => GROUNDS[m.teams[0]][0]));
+    for (const e of events) expect(field(e, "DESCRIPTION")).toContain("Dates\\, times and venues may change");
     // One worked example, so a mistake in the sum above can't hide: 3:00 PM in Nepal = 09:15 UTC.
     expect(field(events[0], "DTSTART")).toBe("20270219T091500Z");
     expect(new Set(events.map(e => field(e, "UID"))).size, "each match needs its own ID").toBe(9);

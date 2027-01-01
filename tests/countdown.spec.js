@@ -130,7 +130,7 @@ test.describe("league countdown", () => {
     await expect(box(page).getByRole("heading", { level: 2 })).toHaveText(TEXT.ne.date);
     await expectShows(page, ["70", "14", "29", "45"], "ne");
     await expect(box(page).locator(".cd-name")).toHaveText(NAMES.ne);
-    await expect(page.locator("#matches .card p").first()).toHaveText("लिग २०८३ फागुन १ गते (१३ फेब्रुअरी २०२७) देखि सुरु हुँदैछ। खेल हुने स्थान पुष्टि भएपछि यहाँ थपिनेछ।");
+    await expect(page.locator("#matches .card p").first()).toHaveText("लिग २०८३ फागुन १ गते सुरु हुन्छ। रंगशालाहरू नेपाल फुटबल लिगले प्रकाशित गरेअनुसार छन्।");
   });
 
   test("switching language changes the digits straight away, and back again", async ({ page }) => {

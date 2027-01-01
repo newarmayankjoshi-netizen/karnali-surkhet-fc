@@ -203,7 +203,7 @@ function page({ sh, title, titleNe, description, descriptionNe, url, type, image
     `<link rel="stylesheet" href="${NEWS_CSS}">`,
     sh.icon,
   ].filter(Boolean).join("\n");
-  let html = `${sh.start}${meta}\n${sh.style}\n<link rel="stylesheet" href="/page-background.css?v=20261222-interior">\n</head><body class="page-news">\n${sh.header}<main id="top">\n${main}\n</main>${sh.footer}${scripts}\n</body></html>\n`;
+  let html = `${sh.start}${meta}\n${sh.style}\n<link rel="stylesheet" href="/page-background.css?v=20270102-masthead">\n</head><body class="page-news">\n${sh.header}<main id="top">\n${main}\n</main>${sh.footer}${scripts}\n</body></html>\n`;
   if (root) html = rootPaths(html);
   return html;
 }

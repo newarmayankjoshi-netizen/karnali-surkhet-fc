@@ -47,7 +47,7 @@ main .btn.alt {
   border-color: currentColor;
 }
 
-main :is(.kv-vm-photo, .media-dialog,
+main :is(.news-masthead, .kv-vm-photo, .media-dialog,
   .news-figure, .news-body blockquote, .news-table thead, .hero-meta div,
   .product-caption) {
   --cream: #faf9ff;

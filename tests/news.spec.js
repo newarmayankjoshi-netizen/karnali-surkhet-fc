@@ -45,11 +45,15 @@ const DHAR_URL = `${SITE}/${DHAR_FILE}`;
 const MESSAGE = ARTICLES.find(a => a.slug === "dharbendra-kunwar-message-to-karnali-fans");
 const MESSAGE_FILE = "news/dharbendra-kunwar-message-to-karnali-fans.html";
 const IDENTITY_FILE = "news/new-visual-identity.html";
-// The NFL Auction signings (27 Dec 2026), the newest and featured; checked in detail in news-auction.spec.js.
+// The NFL Auction signings (27 Dec 2026); checked in detail in news-auction.spec.js.
 const AUCTION = ARTICLES.find(a => a.slug === "nfl-auction-2026-new-players");
 const AUCTION_FILE = `news/${AUCTION.slug}.html`;
+// Kengo Kimura, goalkeeper (2 Jan 2027), the newest and featured.
+const KENGO = ARTICLES.find(a => a.slug === "welcome-kengo-kimura");
+const KENGO_FILE = `news/${KENGO.slug}.html`;
+const KENGO_URL = `${SITE}/${KENGO_FILE}`;
 const IDENTITY = ARTICLES.find(a => a.slug === "new-visual-identity");
-const PLAYER_FILES = [AUCTION_FILE, MESSAGE_FILE, DHAR_FILE, SUMIT_FILE];
+const PLAYER_FILES = [KENGO_FILE, AUCTION_FILE, MESSAGE_FILE, DHAR_FILE, SUMIT_FILE];
 const NEW_TAB = { en: "(opens in a new tab)", ne: "(नयाँ ट्याबमा खुल्छ)" };
 
 const cards = page => page.locator(".news-list .news-card");
@@ -572,7 +576,7 @@ test.describe("news list with several articles", () => {
     await open(page, "news.html");
     await showAllCards(page);
     const hrefs = await cards(page).locator("a.news-card-link").evaluateAll(as => as.map(a => a.getAttribute("href")));
-    expect(hrefs).toEqual([AUCTION_FILE, IDENTITY_FILE, MESSAGE_FILE, DHAR_FILE, AMAN_FILE, SUMIT_FILE, NFL_FILE, COACH_FILE, FIRST_FILE]);
+    expect(hrefs).toEqual([KENGO_FILE, AUCTION_FILE, IDENTITY_FILE, MESSAGE_FILE, DHAR_FILE, AMAN_FILE, SUMIT_FILE, NFL_FILE, COACH_FILE, FIRST_FILE]);
     const coach = cards(page).filter({ has: page.locator(`a[href="${COACH_FILE}"]`) });
     await expect(coach).not.toHaveClass(/news-featured/);
     await expect(page.locator(".news-card.news-featured")).toHaveCount(1);
@@ -622,7 +626,7 @@ test.describe("news list with several articles", () => {
 
     await filter(page, "All").click();
     await expect.poll(visibleHrefs).toEqual(ARTICLES.slice(0, PAGE_SIZE).map(a => `news/${a.slug}.html`));
-    expect(await featuredHrefs()).toEqual([AUCTION_FILE]);
+    expect(await featuredHrefs()).toEqual([KENGO_FILE]);
     await showAllCards(page);
     await expect.poll(visibleHrefs).toEqual(ARTICLES.map(a => `news/${a.slug}.html`));
   });
@@ -756,12 +760,12 @@ const NFL_FACTS = {
 };
 
 test.describe("news list with the partnership news", () => {
-  test("the partnership news is listed seventh and is not featured", async ({ page }) => {
-    expect(ARTICLES[6].slug, "seventh article in the sources").toBe(NFL.slug);
+  test("the partnership news is listed eighth and is not featured", async ({ page }) => {
+    expect(ARTICLES[7].slug, "eighth article in the sources").toBe(NFL.slug);
     expect(NFL.date).toBe("2026-12-08");
     await open(page, "news.html");
     await showAllCards(page);
-    const card = cards(page).nth(6);
+    const card = cards(page).nth(7);
     await expect(card.locator("a.news-card-link")).toHaveAttribute("href", NFL_FILE);
     await expect(card).not.toHaveClass(/news-featured/);
     await expect(page.locator(".news-card.news-featured")).toHaveCount(1);
@@ -988,12 +992,12 @@ const SUMIT_FACTS = {
 };
 
 test.describe("news list with Sumit Shrestha's welcome", () => {
-  test("Sumit Shrestha's welcome is listed sixth and is not featured", async ({ page }) => {
-    expect(ARTICLES[5].slug, "sixth article in the sources").toBe(SUMIT.slug);
+  test("Sumit Shrestha's welcome is listed seventh and is not featured", async ({ page }) => {
+    expect(ARTICLES[6].slug, "seventh article in the sources").toBe(SUMIT.slug);
     expect(SUMIT.date).toBe("2026-12-08");
     await open(page, "news.html");
     await showAllCards(page);
-    const card = cards(page).nth(5);
+    const card = cards(page).nth(6);
     await expect(card.locator("a.news-card-link")).toHaveAttribute("href", SUMIT_FILE);
     await expect(card).not.toHaveClass(/news-featured/);
     await expect(page.locator(".news-card.news-featured")).toHaveCount(1);
@@ -1009,12 +1013,12 @@ test.describe("news list with Sumit Shrestha's welcome", () => {
   test("on the same date as the partnership news, it comes first (sorted by title), in the sources and on the page", async ({ page }) => {
     expect(SUMIT.date).toBe(NFL.date);
     expect(SUMIT.title.localeCompare(NFL.title), "Welcome… sorts before Xtreme…").toBeLessThan(0);
-    expect(ARTICLES.slice(5, 7).map(a => a.slug)).toEqual([SUMIT.slug, NFL.slug]);
+    expect(ARTICLES.slice(6, 8).map(a => a.slug)).toEqual([SUMIT.slug, NFL.slug]);
     await open(page, "news.html");
     const hrefs = await cards(page).locator("a.news-card-link").evaluateAll(as => as.map(a => a.getAttribute("href")));
-    expect(hrefs.slice(5, 7)).toEqual([SUMIT_FILE, NFL_FILE]);
+    expect(hrefs.slice(6, 8)).toEqual([SUMIT_FILE, NFL_FILE]);
+    await expect(cards(page).nth(7)).not.toHaveClass(/news-featured/);
     await expect(cards(page).nth(6)).not.toHaveClass(/news-featured/);
-    await expect(cards(page).nth(5)).not.toHaveClass(/news-featured/);
   });
 
   test("its card photo is the extracted 720 × 900 video cover, with matching dimensions", async ({ page }) => {
@@ -1037,8 +1041,8 @@ test.describe("news list with Sumit Shrestha's welcome", () => {
     await expect(card.locator(".news-summary:visible")).toHaveText(SUMIT.summary_ne);
   });
 
-  test("the Players filter shows the auction signings (featured), Dharbendra Kunwar's message and welcome, then Sumit Shrestha's, and nothing else", async ({ page }) => {
-    expect(ARTICLES.filter(a => a.category === "players").map(a => a.slug), "the four player articles, newest first").toEqual([AUCTION.slug, MESSAGE.slug, DHAR.slug, SUMIT.slug]);
+  test("the Players filter shows Kengo Kimura's welcome (featured), the auction signings, Dharbendra Kunwar's message and welcome, then Sumit Shrestha's, and nothing else", async ({ page }) => {
+    expect(ARTICLES.filter(a => a.category === "players").map(a => a.slug), "the five player articles, newest first").toEqual([KENGO.slug, AUCTION.slug, MESSAGE.slug, DHAR.slug, SUMIT.slug]);
     await open(page, "news.html");
     await expect(page.locator(".news-filter")).toHaveText(["All", "Club announcements", "Players", "Coaching staff"]);
     const visibleHrefs = () => page.locator(".news-card:visible a.news-card-link").evaluateAll(as => as.map(a => a.getAttribute("href")));
@@ -1057,27 +1061,27 @@ test.describe("news list with Sumit Shrestha's welcome", () => {
     await expect.poll(visibleHrefs).not.toContain(SUMIT_FILE);
   });
 
-  test("the Players filter is खेलाडी in Nepali and lists the four player articles with this one last", async ({ page }) => {
+  test("the Players filter is खेलाडी in Nepali and lists the five player articles with this one last", async ({ page }) => {
     await open(page, "news.html", "ne");
     await expect(page.locator(".news-filter")).toHaveText(["सबै", "क्लब घोषणा", "खेलाडी", "प्रशिक्षक टोली"]);
     await filter(page, "खेलाडी").click();
     await expect(filter(page, "खेलाडी")).toHaveAttribute("aria-pressed", "true");
     await expect(page).toHaveURL(/[?&]category=players(&|$)/);
-    await expect(page.locator(".news-card:visible")).toHaveCount(4);
-    await expect(page.locator(".news-card:visible h3:visible")).toHaveText([AUCTION.title_ne, MESSAGE.title_ne, DHAR_FACTS.title_ne, SUMIT_FACTS.title_ne]);
+    await expect(page.locator(".news-card:visible")).toHaveCount(5);
+    await expect(page.locator(".news-card:visible h3:visible")).toHaveText([KENGO.title_ne, AUCTION.title_ne, MESSAGE.title_ne, DHAR_FACTS.title_ne, SUMIT_FACTS.title_ne]);
     await expect(page.locator(".news-empty")).toBeHidden();
   });
 
-  test("a link with ?category=players opens on the auction signings (featured), then Dharbendra Kunwar's and Sumit Shrestha's articles, in English and Nepali", async ({ page }) => {
-    for (const [lang, name, titles] of [["en", "Players", [AUCTION.title, MESSAGE.title, DHAR_FACTS.title, SUMIT_FACTS.title]], ["ne", "खेलाडी", [AUCTION.title_ne, MESSAGE.title_ne, DHAR_FACTS.title_ne, SUMIT_FACTS.title_ne]]]) {
+  test("a link with ?category=players opens on Kengo Kimura's welcome (featured), then the auction signings, Dharbendra Kunwar's and Sumit Shrestha's articles, in English and Nepali", async ({ page }) => {
+    for (const [lang, name, titles] of [["en", "Players", [KENGO.title, AUCTION.title, MESSAGE.title, DHAR_FACTS.title, SUMIT_FACTS.title]], ["ne", "खेलाडी", [KENGO.title_ne, AUCTION.title_ne, MESSAGE.title_ne, DHAR_FACTS.title_ne, SUMIT_FACTS.title_ne]]]) {
       await page.goto(`/news.html?category=players&lang=${lang}`);
       await expect(page.locator("html")).toHaveAttribute("lang", lang);
       await expect(filter(page, name), lang).toHaveAttribute("aria-pressed", "true");
-      await expect(page.locator(".news-card:visible"), lang).toHaveCount(4);
+      await expect(page.locator(".news-card:visible"), lang).toHaveCount(5);
       expect(await page.locator(".news-card:visible a.news-card-link").evaluateAll(as => as.map(a => a.getAttribute("href"))), lang).toEqual(PLAYER_FILES);
       await expect(page.locator(".news-card:visible h3:visible"), lang).toHaveText(titles);
       await expect(page.locator(".news-card:visible").first(), lang).toHaveClass(/news-featured/);
-      for (const i of [1, 2, 3]) await expect(page.locator(".news-card:visible").nth(i), lang).not.toHaveClass(/news-featured/);
+      for (const i of [1, 2, 3, 4]) await expect(page.locator(".news-card:visible").nth(i), lang).not.toHaveClass(/news-featured/);
     }
   });
 });
@@ -1251,11 +1255,12 @@ const AMAN_FACTS = {
 };
 
 test.describe("news list with Aman Pratap Adhikary's appointment", () => {
-  test("Aman Pratap Adhikary's appointment is listed fifth and is not featured", async ({ page }) => {
-    expect(ARTICLES[4].slug, "fifth article in the sources").toBe(AMAN.slug);
+  test("Aman Pratap Adhikary's appointment is listed sixth and is not featured", async ({ page }) => {
+    expect(ARTICLES[5].slug, "sixth article in the sources").toBe(AMAN.slug);
     expect(AMAN.date).toBe("2026-12-09");
     await open(page, "news.html");
-    const card = cards(page).nth(4);
+    await showAllCards(page);
+    const card = cards(page).nth(5);
     await expect(card.locator("a.news-card-link")).toHaveAttribute("href", AMAN_FILE);
     await expect(card).not.toHaveClass(/news-featured/);
     await expect(page.locator(".news-card.news-featured")).toHaveCount(1);
@@ -1268,17 +1273,18 @@ test.describe("news list with Aman Pratap Adhikary's appointment", () => {
     await expect(card.locator(".news-card-media img")).toHaveAttribute("loading", "lazy");
   });
 
-  test("the order is the auction signings (27 Dec), the identity announcement, the message (14 Dec), Dharbendra Kunwar (11 Dec), Aman (9 Dec), Sumit Shrestha (8 Dec), the partnership (8 Dec), the coach (5 Dec), then the 3 Dec article", async ({ page }) => {
-    const expected = [AUCTION_FILE, IDENTITY_FILE, MESSAGE_FILE, DHAR_FILE, AMAN_FILE, SUMIT_FILE, NFL_FILE, COACH_FILE, FIRST_FILE];
+  test("the order is Kengo Kimura (2 Jan), the auction signings (27 Dec), the identity announcement, the message (14 Dec), Dharbendra Kunwar (11 Dec), Aman (9 Dec), Sumit Shrestha (8 Dec), the partnership (8 Dec), the coach (5 Dec), then the 3 Dec article", async ({ page }) => {
+    const expected = [KENGO_FILE, AUCTION_FILE, IDENTITY_FILE, MESSAGE_FILE, DHAR_FILE, AMAN_FILE, SUMIT_FILE, NFL_FILE, COACH_FILE, FIRST_FILE];
     await open(page, "news.html");
     const hrefs = await cards(page).locator("a.news-card-link").evaluateAll(as => as.map(a => a.getAttribute("href")));
     expect(hrefs.filter(h => expected.includes(h))).toEqual(expected);
-    expect(hrefs.slice(0, 5)).toEqual(expected.slice(0, 5));
+    expect(hrefs.slice(0, 6)).toEqual(expected.slice(0, 6));
   });
 
   test("its card photo is the 450 × 600 poster, with matching width and height", async ({ page }) => {
     expect(imageSize(AMAN_FACTS.poster.src.slice(1)), "the poster file itself").toEqual([AMAN_FACTS.poster.width, AMAN_FACTS.poster.height]);
     await open(page, "news.html");
+    await showAllCards(page);
     const img = cards(page).filter({ has: page.locator(`a[href="${AMAN_FILE}"]`) }).locator(".news-card-media img");
     await expect(img).toHaveAttribute("src", AMAN_FACTS.poster.src.slice(1));
     await expect(img).toHaveAttribute("width", String(AMAN_FACTS.poster.width));
@@ -1288,6 +1294,7 @@ test.describe("news list with Aman Pratap Adhikary's appointment", () => {
 
   test("the card is in Nepali with the Club announcements category क्लब घोषणा and its Bikram Sambat date", async ({ page }) => {
     await open(page, "news.html", "ne");
+    await showAllCards(page);
     const card = cards(page).filter({ has: page.locator(`a[href="${AMAN_FILE}"]`) });
     await expect(card.locator("h3:visible")).toHaveText(AMAN_FACTS.title_ne);
     await expect(card.locator(".news-meta")).toContainText("क्लब घोषणा");
@@ -1504,11 +1511,11 @@ const DHAR_FACTS = {
 };
 
 test.describe("news list with Dharbendra Kunwar's welcome", () => {
-  test("Dharbendra Kunwar's welcome (11 Dec) is listed fourth after his video message", async ({ page }) => {
-    expect(ARTICLES[3].slug, "fourth article in the sources").toBe(DHAR.slug);
+  test("Dharbendra Kunwar's welcome (11 Dec) is listed fifth after his video message", async ({ page }) => {
+    expect(ARTICLES[4].slug, "fifth article in the sources").toBe(DHAR.slug);
     expect(DHAR.date).toBe("2026-12-11");
     await open(page, "news.html");
-    const card = cards(page).nth(3);
+    const card = cards(page).nth(4);
     await expect(card.locator("a.news-card-link")).toHaveAttribute("href", DHAR_FILE);
     await expect(card).not.toHaveClass(/news-featured/);
     await expect(page.locator(".news-card.news-featured")).toHaveCount(1);
@@ -1524,7 +1531,7 @@ test.describe("news list with Dharbendra Kunwar's welcome", () => {
   test("its card photo is the 720 × 900 poster, with matching width and height", async ({ page }) => {
     expect(imageSize(DHAR_FACTS.poster.src.slice(1)), "the poster file itself").toEqual([DHAR_FACTS.poster.width, DHAR_FACTS.poster.height]);
     await open(page, "news.html");
-    const img = cards(page).nth(3).locator(".news-card-media img");
+    const img = cards(page).nth(4).locator(".news-card-media img");
     await expect(img).toHaveAttribute("src", DHAR_FACTS.poster.src.slice(1));
     await expect(img).toHaveAttribute("width", String(DHAR_FACTS.poster.width));
     await expect(img).toHaveAttribute("height", String(DHAR_FACTS.poster.height));
@@ -1533,7 +1540,7 @@ test.describe("news list with Dharbendra Kunwar's welcome", () => {
 
   test("the card is in Nepali with the Players category खेलाडी and its Bikram Sambat date", async ({ page }) => {
     await open(page, "news.html", "ne");
-    const card = cards(page).nth(3);
+    const card = cards(page).nth(4);
     await expect(card.locator("a.news-card-link")).toHaveAttribute("href", DHAR_FILE);
     await expect(card.locator("h3:visible")).toHaveText(DHAR_FACTS.title_ne);
     await expect(card.locator(".news-meta")).toContainText("खेलाडी");
@@ -1541,7 +1548,7 @@ test.describe("news list with Dharbendra Kunwar's welcome", () => {
     await expect(card.locator(".news-summary:visible")).toHaveText(DHAR_FACTS.summary_ne);
   });
 
-  test("the Players filter shows it after the auction signings and his video message; Club announcements and Coaching staff don't show it", async ({ page }) => {
+  test("the Players filter shows it after Kengo Kimura's welcome, the auction signings and his video message; Club announcements and Coaching staff don't show it", async ({ page }) => {
     expect(DHAR.category).toBe("players");
     await open(page, "news.html");
     const visibleHrefs = () => page.locator(".news-card:visible a.news-card-link").evaluateAll(as => as.map(a => a.getAttribute("href")));
@@ -1672,6 +1679,139 @@ test.describe("Dharbendra Kunwar's welcome article", () => {
     test.skip(!isPhone(testInfo), "phones only");
     for (const lang of ["en", "ne"]) {
       await open(page, DHAR_FILE, lang);
+      expect(await overflowing(page), lang).toEqual([]);
+    }
+  });
+});
+
+// ---- Kengo Kimura, goalkeeper (2 Jan 2027) --------------------------------------------------
+// The newest article and the featured lead. The facts below are written out here on purpose
+// (not read from the article source), so a change to them in the article makes these tests fail.
+
+const KENGO_FACTS = {
+  poster: { src: "/img/news/kengo-kimura-poster.webp", width: 720, height: 900 },
+  share: "img/news/kengo-kimura-share.jpg",
+  en: {
+    title: "Welcome to Surkhet, Kengo Kimura",
+    site: "Surkhet Karnali FC",
+    heading: "Welcome",
+    subheading: "Kengo Kimura joins Surkhet Karnali FC as goalkeeper",
+    summary: "Goalkeeper Kengo Kimura, who captained Japan at the 2023 minifootball World Cup, joins Surkhet Karnali FC after playing club football in Spain.",
+    category: "Players",
+    date: "2 January 2027",
+    image_alt: "Welcome poster for goalkeeper Kengo Kimura in a purple and white Surkhet Karnali FC shirt and purple gloves, holding a ball, with the words Shot Stopper and the flag of Japan",
+    sections: ["Captain of Japan", "Years in Spain", "A new challenge in Nepal"],
+    facts: [
+      "From Tokyo to Surkhet.",
+      "The 26-year-old Japanese goalkeeper",
+      "Kengo captained Japan at the 2023 WMF World Cup, the world championship of minifootball, in the United Arab Emirates. He wore the number 1 shirt.",
+      "Concepción, Unami CP, CD Calamonte and Pueblonuevo",
+      "At Calamonte he played in the Tercera Federación, the fifth tier of Spanish football.",
+      "Kengo joins Pujan Hona and Amit Tamatta, the two goalkeepers we secured at the NFL Auction, in the squad of head coach Bal Gopal Shahukhala.",
+      "against Dhangadhi FC on 19 February 2027",
+      "Welcome to the family, Kengo!",
+    ],
+  },
+  ne: {
+    title: "सुर्खेतमा स्वागत छ, केन्गो किमुरा",
+    site: "सुर्खेत कर्णाली एफसी",
+    heading: "स्वागत छ",
+    subheading: "गोलकिपर केन्गो किमुरा सुर्खेत कर्णाली एफसीमा",
+    summary: "सन् २०२३ को मिनी फुटबल विश्वकपमा जापानको कप्तानी गरेका र स्पेनी क्लबहरूमा खेलेका गोलकिपर केन्गो किमुरा सुर्खेत कर्णाली एफसीमा आबद्ध भएका छन्।",
+    category: "खेलाडी",
+    date: "२०८३ पुस १८", // 2 January 2027 in Bikram Sambat (27 December = पुस १२)
+    image_alt: "बैजनी र सेतो सुर्खेत कर्णाली एफसीको जर्सी र बैजनी पन्जामा बल समातेका गोलकिपर केन्गो किमुराको स्वागत पोस्टर, साथमा जापानको झन्डा",
+    sections: ["जापानका कप्तान", "स्पेनको अनुभव", "नेपालमा नयाँ चुनौती"],
+    facts: [
+      "टोकियोदेखि सुर्खेतसम्म।",
+      "२६ वर्षीय जापानी गोलकिपर",
+      "संयुक्त अरब इमिरेट्समा भएको मिनी फुटबलको विश्व प्रतियोगिता डब्लुएमएफ विश्वकप २०२३ मा जापानको कप्तानी गरे। उनले १ नम्बरको जर्सी लगाएका थिए।",
+      "कन्सेप्सियोन, उनामी सीपी, सीडी कालामोन्टे र पुएब्लोनुएभो",
+      "स्पेनी फुटबलको पाँचौँ तह टर्सेरा फेडेरासियोनमा खेले",
+      "दुई गोलकिपर पुजन होना र अमित तमट्टासँगै मुख्य प्रशिक्षक बाल गोपाल शाहुखलाको टोलीमा",
+      "२०८३ फागुन ७ गते धनगढी एफसीविरुद्ध", // 19 February 2027 (13 February = फागुन १)
+      "हाम्रो परिवारमा स्वागत छ, केन्गो!",
+    ],
+  },
+};
+
+test.describe("Kengo Kimura's welcome", () => {
+  for (const [lang, language] of [["en", "English"], ["ne", "Nepali"]]) {
+    const facts = KENGO_FACTS[lang];
+
+    test(`leads the news list with his poster, in ${language}`, async ({ page }) => {
+      await open(page, "news.html", lang);
+      const card = cards(page).first();
+      await expect(card.locator("a.news-card-link")).toHaveAttribute("href", KENGO_FILE);
+      await expect(card).toHaveClass(/news-featured/);
+      await expect(card).toHaveAttribute("data-category", "players");
+      await expect(card.locator("h3:visible")).toHaveText(facts.title);
+      await expect(card.locator(".news-summary:visible")).toHaveText(facts.summary);
+      await expect(card.locator(".news-meta")).toContainText(facts.category);
+      await expect(card.locator(".news-meta time span:visible")).toHaveText(facts.date);
+      const img = card.locator(".news-card-media img");
+      await expect(img).toHaveAttribute("src", KENGO_FACTS.poster.src.slice(1));
+      await expectRealSize(img, "Kengo Kimura card");
+    });
+
+    test(`the article gives his headline, category, date, poster and the facts as written, in ${language}`, async ({ page }) => {
+      await open(page, KENGO_FILE, lang);
+      const main = page.locator("main");
+      const body = main.locator(".news-body:visible");
+      await expect(page).toHaveTitle(`${facts.title} | ${facts.site}`);
+      await expect(main.locator("h1:visible")).toHaveText(facts.heading);
+      await expect(main.locator("h2.news-announcement-title:visible")).toHaveText(facts.subheading);
+      await expect(main.locator(".news-meta")).toContainText(facts.category);
+      await expect(main.locator(".news-meta time")).toHaveAttribute("datetime", "2027-01-02");
+      await expect(main.locator(".news-meta time span:visible")).toHaveText(facts.date);
+      await expect(main.locator(".news-lede:visible")).toHaveText(facts.summary);
+      await expect(body).toHaveCount(1);
+      await expect(body.getByRole("heading")).toHaveText(facts.sections);
+      for (const fact of facts.facts) await expect(body, fact).toContainText(fact);
+      if (lang === "ne") await expect(page.locator("main [data-lang-only=en]:visible")).toHaveCount(0);
+      const img = main.locator("figure.news-figure img");
+      await expect(img).toHaveAttribute("src", KENGO_FACTS.poster.src);
+      await expect(img).toHaveAttribute("alt", facts.image_alt);
+      await expectRealSize(img, "Kengo Kimura poster");
+      expect((await sizes(img)).natural).toEqual([KENGO_FACTS.poster.width, KENGO_FACTS.poster.height]);
+    });
+  }
+
+  test("leads on to the auction signings as the older article, which links back to it as the newer one", async ({ page }) => {
+    await open(page, KENGO_FILE);
+    await expect(page.locator('.news-neighbours a[rel="prev"]'), "nothing newer yet").toHaveCount(0);
+    expect(await page.locator(".news-related a").evaluateAll(as => as.map(a => a.getAttribute("href")))).toEqual([AUCTION_FILE, MESSAGE_FILE, DHAR_FILE].map(f => "/" + f));
+    await page.locator('.news-neighbours a[rel="next"]').click();
+    await expect(page).toHaveURL(new RegExp(`/news/${AUCTION.slug}\\.html`));
+    await expect(page.locator('.news-neighbours a[rel="prev"]')).toHaveAttribute("href", "/" + KENGO_FILE);
+    await expect(page.locator('.news-neighbours a[rel="next"]')).toHaveAttribute("href", "/" + IDENTITY_FILE);
+  });
+
+  test("sharing it shows his 1200 × 630 share picture and this article's address", async ({ page }) => {
+    expect(jpegSize(path.join(PUBLIC, KENGO_FACTS.share))).toEqual({ width: 1200, height: 630 });
+    await open(page, KENGO_FILE);
+    const share = `${SITE}/${KENGO_FACTS.share}`;
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", share);
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
+    await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", KENGO_FACTS.en.summary);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", KENGO_URL);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", KENGO_URL);
+    const ld = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+    expect(ld).toMatchObject({ "@type": "NewsArticle", headline: KENGO_FACTS.en.title, datePublished: "2027-01-02", image: [share], mainEntityOfPage: KENGO_URL });
+    const wa = new URL(await page.locator('a.share-link[data-share="whatsapp"]').getAttribute("href"));
+    expect(wa.searchParams.get("text")).toBe(`${KENGO_FACTS.en.title} ${KENGO_URL}`);
+  });
+
+  test("the sitemap lists it, and the news list, with 2 January 2027", ({}, testInfo) => {
+    test.skip(!isDesktopChrome(testInfo), "file check runs once");
+    const sitemap = fs.readFileSync(path.join(PUBLIC, "sitemap.xml"), "utf8");
+    for (const url of [KENGO_URL, `${SITE}/news.html`]) expect(sitemap).toContain(`<loc>${url}</loc><lastmod>2027-01-02</lastmod>`);
+  });
+
+  test("fits phone screens in English and Nepali", async ({ page }, testInfo) => {
+    test.skip(!isPhone(testInfo), "phones only");
+    for (const lang of ["en", "ne"]) {
+      await open(page, KENGO_FILE, lang);
       expect(await overflowing(page), lang).toEqual([]);
     }
   });

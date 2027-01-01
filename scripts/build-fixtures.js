@@ -13,8 +13,8 @@ const path = require("node:path");
 const PUBLIC = path.join(__dirname, "..", "public");
 const OUT = path.join(PUBLIC, "surkhet-karnali-fixtures.ics");
 const PAGE = "https://karnalisurkhetfc.com/matches.html";
-const STAMP = "20270101T000000Z";
-const SEQUENCE = 0;
+const STAMP = "20270102T000000Z";
+const SEQUENCE = 1;
 
 const html = fs.readFileSync(path.join(PUBLIC, "matches.html"), "utf8");
 const ours = html.match(/<ol class="fx-list fx-ours"[^>]*>([\s\S]*?)<\/ol>/);
@@ -29,13 +29,15 @@ const events = ours[1].split("</li>").filter((li) => li.includes("<li>")).map((l
   const when = li.match(/datetime="([^"]+)"/)[1];
   const teams = [...li.matchAll(/class="fx-team[^"]*"><img[^>]*><span>([^<]+)<\/span>/g)].map((m) => m[1]);
   const time = li.match(/class="fx-time">([^<]+)</)[1];
+  const venue = li.match(/class="fx-venue">([^<]+)</)[1];
   const start = Date.parse(when);
   const game = li.includes("fx-ha-home") ? "Home game" : "Away game";
   if (teams.length !== 2 || Number.isNaN(start)) throw new Error(`matches.html: can't read this match: ${li}`);
   const id = teams.join("-v-").toLowerCase().replace(/[^a-z0-9]+/g, "-");
   return ["BEGIN:VEVENT", `UID:2027-leg1-${id}@karnalisurkhetfc.com`, `DTSTAMP:${STAMP}`, `SEQUENCE:${SEQUENCE}`,
     `DTSTART:${utc(start)}`, `DTEND:${utc(start + 2 * 3600000)}`, `SUMMARY:${esc(teams.join(" v "))}`,
-    `DESCRIPTION:${esc(`${game}. Kick-off ${time} in Nepal. Dates and times may change, so check ${PAGE}`)}`, `URL:${PAGE}`,
+    `LOCATION:${esc(venue)}`,
+    `DESCRIPTION:${esc(`${game}. Kick-off ${time} in Nepal. Dates, times and venues may change, so check ${PAGE}`)}`, `URL:${PAGE}`,
     "BEGIN:VALARM", "ACTION:DISPLAY", "TRIGGER:-PT2H", `DESCRIPTION:${esc(teams.join(" v "))}`, "END:VALARM", "END:VEVENT"];
 });
 if (!events.length) throw new Error("matches.html: no matches found");

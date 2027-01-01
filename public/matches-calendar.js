@@ -1,6 +1,7 @@
 /* matches-calendar.js: the List / Calendar switch on matches.html.
    The calendar is drawn from the "Our matches" list on the page (.fx-ours), so a changed
    date or time only needs correcting there. Without JavaScript the list simply stays.
+   Pressing a match in the calendar opens a window with its details, also read from the list.
    After changing a match, also run: npm run build:fixtures (the "Add to my calendar" file). */
 (() => {
   const list = document.querySelector(".fx-ours");
@@ -31,7 +32,7 @@
   const matches = new Map([...list.children].map((li) => {
     const [date, clock] = li.querySelector("time").getAttribute("datetime").split("T");
     const them = li.querySelector(".fx-team:not(.fx-us)");
-    return [date, { hour: Number(clock.slice(0, 2)), minute: clock.slice(3, 5), img: them.querySelector("img"), name: them.querySelector("span"), home: !!li.querySelector(".fx-ha-home") }];
+    return [date, { hour: Number(clock.slice(0, 2)), minute: clock.slice(3, 5), img: them.querySelector("img"), name: them.querySelector("span"), home: !!li.querySelector(".fx-ha-home"), li }];
   }));
   const dates = [...matches.keys()].sort();
 
@@ -50,6 +51,39 @@
     const h = m.hour % 12 || 12;
     const t = digits(m.minute === "00" ? h : `${h}:${m.minute}`, ne);
     return ne ? `${t} बजे` : `${t} ${m.hour < 12 ? "AM" : "PM"}`;
+  }
+
+  const dialog = el("dialog", "fx-dialog");
+  dialog.setAttribute("aria-labelledby", "fx-dialog-title");
+  const canOpen = typeof dialog.showModal === "function"; // not in Safari before 15.4: the calendar then stays plain
+  view.after(dialog);
+  // The dialog has no padding, so a click on the dialog itself is a click outside its panel.
+  dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+
+  function showMatch(m, date, ne) {
+    const names = [...m.li.querySelectorAll(".fx-team > span")].map((s) => s.textContent);
+    const title = el("h3", "fx-dialog-title", names.join(ne ? " विरुद्ध " : " v "));
+    title.id = "fx-dialog-title";
+    const teams = el("div", "fx-dialog-teams");
+    m.li.querySelectorAll(".fx-team").forEach((t) => {
+      const team = t.cloneNode(true);
+      team.querySelector("img").loading = "eager";
+      teams.append(team);
+    });
+    teams.setAttribute("aria-hidden", "true"); // the title already names both teams
+    teams.firstChild.after(el("span", "fx-dialog-v", ne ? "विरुद्ध" : "v"));
+    const facts = el("dl");
+    [[ne ? "मिति" : "Date", date],
+      [ne ? "खेल सुरु" : "Kick-off", `${m.li.querySelector(".fx-time").textContent} ${ne ? "(नेपाली समय)" : "(Nepal time)"}`],
+      [ne ? "रंगशाला" : "Stadium", m.li.querySelector(".fx-venue").textContent],
+    ].forEach(([k, v]) => facts.append(el("dt", "", k), el("dd", "", v)));
+    const close = el("button", "fx-dialog-close", ne ? "बन्द गर्नुहोस्" : "Close");
+    close.type = "button";
+    close.addEventListener("click", () => dialog.close());
+    const panel = el("div", "fx-dialog-panel");
+    panel.append(title, teams, m.li.querySelector(".fx-ha").cloneNode(true), facts, close);
+    dialog.replaceChildren(panel);
+    dialog.showModal();
   }
 
   function monthTable(month, ne) {
@@ -74,14 +108,21 @@
       const td = el("td");
       row.append(td);
       if (n < 1 || n > month.days) { td.className = "fx-blank"; continue; }
-      td.append(el("span", "fx-day", digits(n, ne)));
+      const day = el("span", "fx-day", digits(n, ne));
       const m = matches.get(new Date(first + (n - 1) * DAY).toISOString().slice(0, 10));
-      if (!m) continue;
+      if (!m) { td.append(day); continue; }
       td.className = "fx-match";
+      const open = el(canOpen ? "button" : "div", canOpen ? "fx-open" : "");
+      if (canOpen) { open.type = "button"; open.setAttribute("aria-haspopup", "dialog"); }
       const img = m.img.cloneNode();
       img.loading = "eager";
-      td.append(img, el("span", "fx-opponent", m.name.textContent), el("span", "fx-ko", kickOff(m, ne)),
+      open.append(day, img, el("span", "fx-opponent", m.name.textContent), el("span", "fx-ko", kickOff(m, ne)),
         el("span", `fx-ha ${m.home ? "fx-ha-home" : "fx-ha-away"}`, m.home ? (ne ? "घरेलु" : "Home") : (ne ? "अवे" : "Away")));
+      const weekday = WEEK[ne ? "ne" : "en"][i % 7][1];
+      const [name, year] = month.name.split(" ");
+      // Safari does not focus a clicked button; focus it so it is selected again after closing.
+      if (canOpen) open.addEventListener("click", () => { open.focus(); showMatch(m, ne ? `${weekday}, ${year} ${name} ${digits(n, ne)} गते` : `${weekday} ${n} ${month.name}`, ne); });
+      td.append(open);
     }
     table.append(thead, body);
     return table;
@@ -100,6 +141,6 @@
   }
   listBtn.addEventListener("click", () => choose(false));
   calBtn.addEventListener("click", () => choose(true));
-  document.addEventListener("ksfc:lang-applied", () => { if (!view.hidden) draw(); });
+  document.addEventListener("ksfc:lang-applied", () => { if (dialog.open) dialog.close(); if (!view.hidden) draw(); });
   group.hidden = false;
 })();

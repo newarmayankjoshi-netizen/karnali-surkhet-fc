@@ -51,7 +51,7 @@ const altFor = (p, l) => l === 0
   : `नेपाल फुटबल लिग अक्सन कार्ड: ${p.name_ne}, ${p.position[1]}, ${CATEGORY[p.category][1]}, ${PRICE[p.price][1]}`;
 
 const body = page => page.locator("main .news-body:visible");
-const card = page => page.locator(".news-list .news-card").first();
+const card = page => page.locator(".news-list .news-card").nth(1); // second, after Kengo Kimura's welcome (2 Jan 2027)
 
 test("the squad adds up: 14 players (2, 5, 3 and 4 by position), Rs 44 lakh in total, Pandey and Shankar Tharu the dearest", () => {
   expect(SQUAD.map(g => g.players.length)).toEqual([2, 5, 3, 4]);
@@ -62,11 +62,11 @@ test("the squad adds up: 14 players (2, 5, 3 and 4 by position), Rs 44 lakh in t
   expect(PLAYERS.filter(p => p.price === top).map(p => p.name)).toEqual(["Bimal Pandey", "Shankar Tharu"]);
 });
 
-test("the news list leads with the auction signings, in English and Nepali", async ({ page }) => {
+test("the news list shows the auction signings second, in English and Nepali", async ({ page }) => {
   for (const [lang, title, summary, date, category] of [
     ["en", TITLE, SUMMARY, "27 December 2026", "Players"], ["ne", TITLE_NE, SUMMARY_NE, DATE_NE, "खेलाडी"]]) {
     await open(page, "news.html", lang);
-    await expect(card(page), lang).toHaveClass(/news-featured/);
+    await expect(card(page), lang).not.toHaveClass(/news-featured/);
     await expect(card(page).locator("a.news-card-link"), lang).toHaveAttribute("href", FILE);
     await expect(card(page).locator("h3:visible"), lang).toHaveText(title);
     await expect(card(page).locator(".news-summary:visible"), lang).toHaveText(summary);
